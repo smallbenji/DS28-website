@@ -28,7 +28,10 @@ får brugerens id og effektive rettigheder som en actor-record fra Website (fx
 sideeffekter gennem interfaces, som Infrastructure eller Website implementerer:
 `IMailQueue` (`HangfireMailQueue`), `IFileProcessingQueue`
 (`HangfireFileProcessingQueue`), `IBoardEventPublisher` (SignalR i Website) og
-`IUserAccessCache` (rydder `ClaimsTransformer`-cachen).
+`IUserAccessCache` (rydder `ClaimsTransformer`-cachen). Fillagringen går
+gennem `IFileStorage` med `LocalFileStorage`; en S3-kompatibel implementering
+i Infrastructure er besluttet i DS-93, se
+[files-google-drive.md](features/files-google-drive.md).
 
 ### Opstart og DI
 
