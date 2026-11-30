@@ -151,6 +151,9 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
   ([files-google-drive.md](features/files-google-drive.md))
 - Katalogbilleder: rydning, uploadrettigheder og sletning af billeder i brug.
   ([files-google-drive.md](features/files-google-drive.md))
+- S3-lagring i Garage: version, netværksadgang og backup af bucketen (DS-126),
+  og om Data Protection-nøglerne skal flyttes med hosting.
+  ([files-google-drive.md](features/files-google-drive.md))
 - Admin: om sidebaren skal rumme åbn/luk-funktionerne, om endelig tilmelding
   tæller ledere, og om deltagerudtrækket med navne er godkendt.
   ([admin-exports.md](features/admin-exports.md))
@@ -172,7 +175,7 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
 | MCP og CLI til tavler | [features/mcp.md](features/mcp.md) | DS-33, DS-43, DS-67, DS-102 |
 | Aktiviteter og godkendelse | [features/activities.md](features/activities.md) | |
 | Grupper, forhåndstilmelding, endelig tilmelding, lejrdage | [features/groups-registration.md](features/groups-registration.md) | DS-72, DS-92, DS-96 |
-| Filer, billeder og Google Drev | [features/files-google-drive.md](features/files-google-drive.md) | |
+| Filer, billeder, S3-lagring og Google Drev | [features/files-google-drive.md](features/files-google-drive.md) | DS-93, DS-125 til DS-128 |
 | Adminområde, baggrundsjob, dataudtræk, auditlog | [features/admin-exports.md](features/admin-exports.md) | DS-70, DS-71, DS-83 |
 | Økonomi | [features/finance.md](features/finance.md) | DS-17, DS-72 til DS-82 |
 | Historiske tilmeldinger fra 2024 | [features/historic-registration.md](features/historic-registration.md) | DS-22, DS-32 |
