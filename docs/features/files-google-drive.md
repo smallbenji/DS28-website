@@ -5,8 +5,9 @@
 Implementeret: fil-lager til profil- og katalogbilleder og aktivitetsfiler i
 Google Drev via bruger-OAuth. Ikke bygget: frontend til katalogbilleder,
 skabeloner til Drev-filer og omdøbning, flytning eller sletning af Drev-filer
-fra HQ. Besluttet, men ikke bygget: S3-kompatibel lagring, så udbyderen kan
-skiftes med konfiguration (DS-93, opfølgning i DS-125 til DS-128).
+fra HQ. S3-kompatibel lagring er bygget (DS-125), men produktion bruger
+stadig lokal disk, indtil Garage er sat op og filerne er flyttet (DS-126 til
+DS-128).
 
 ## Nuværende adfærd
 
@@ -14,13 +15,26 @@ skiftes med konfiguration (DS-93, opfølgning i DS-125 til DS-128).
 
 - `FileService` (`src/DS.Application/Services/Files`) håndterer upload,
   læsning og sletning gennem `IDataDbContext` og `IFileStorage`. Metadata
-  ligger i `stored_file` (se [database.md](../database.md)); filerne ligger på
-  lokal disk i Docker-volumen `files` (`/app/files`, `DS__FileStoragePath`)
-  under relative nøgler (`pending/{id}` og `images/{publicId}.webp`), der ikke
-  kan pege uden for lagerroden. `LocalFileStorage` er eneste implementering af
-  `IFileStorage` og registreres både i Application og i `DS.Worker/Program.cs`.
-  Den rå upload gemmes også gennem `IFileStorage`, så konverteringen bruger
-  ingen lokale midlertidige filer.
+  ligger i `stored_file` (se [database.md](../database.md)); filerne ligger
+  under relative nøgler (`pending/{id}` og `images/{publicId}.webp`). Den rå
+  upload gemmes også gennem `IFileStorage`, så konverteringen bruger ingen
+  lokale midlertidige filer.
+- `DS__FileStorageProvider` vælger lageret. `Local` (standard) er
+  `LocalFileStorage` på disk under `DS__FileStoragePath`; i produktion er det
+  Docker-volumen `files` (`/app/files`). `S3` er `S3FileStorage` i
+  Infrastructure med `AWSSDK.S3` og indstillingerne `DS__S3__ServiceUrl`,
+  `DS__S3__Region`, `DS__S3__Bucket`, `DS__S3__AccessKey`,
+  `DS__S3__SecretKey` og `DS__S3__ForcePathStyle` (standard `true`).
+  ServiceUrl, Bucket, AccessKey og SecretKey er påkrævet, ellers fejler
+  opstarten. Checksum-headere sendes kun, når S3-API'et kræver dem, så
+  S3-kompatible udbydere som Garage accepterer kaldene.
+- Website og Worker registrerer lageret samme sted
+  (`AddDsFileStorage` i `ConfigureInfrastructure.cs`) som singleton. Begge
+  implementeringer afviser nøgler, der er absolutte eller indeholder `..`,
+  tomme segmenter eller `\`, så en nøgle betyder det samme på disk og i S3.
+- Det daglige job `prune-pending-uploads` (03:30 UTC) sletter den rå upload
+  for filer, der ikke er `Ready` og ikke er ændret i syv dage. Rækken i
+  `stored_file` bevares med sin status.
 - Upload gemmer den rå fil midlertidigt med status `Pending` og enqueuer
   `FileProcessingJobs.ConvertToWebp`. Jobbet retter EXIF-orientering,
   centercropper profilbilleder til 1:1, skalerer til højst 2000 px, fjerner
@@ -148,8 +162,10 @@ skiftes med konfiguration (DS-93, opfølgning i DS-125 til DS-128).
 - `src/DS.Application/FileStorage/IFileStorage.cs`
 - `src/DS.Application/FileStorage/LocalFileStorage.cs`
 - `src/DS.Application/FileStorage/FileKeys.cs`
-- `src/DS.Application/ConfigureApplication.cs`
-- `src/DS.Worker/Program.cs`
+- `src/DS.Domain/FileStorageSettings.cs`
+- `src/DS.Infrastructure/FileStorage/S3FileStorage.cs`
+- `src/DS.Infrastructure/ConfigureInfrastructure.cs`
+- `src/DS.Infrastructure/RecurringJobRegistrar.cs`
 - `src/DS.Application/FileStorage/WebpImageProcessor.cs`
 - `src/DS.Infrastructure/Jobs/FileProcessingJobs.cs`
 - `src/DS.Backend/Controllers/ApiControllers/FileApiController.cs`

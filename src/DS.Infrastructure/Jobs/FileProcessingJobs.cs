@@ -9,6 +9,25 @@ namespace DS.Infrastructure.Jobs
 {
     public class FileProcessingJobs(DataDbContext dataDb, IFileStorage storage, ILogger<FileProcessingJobs> logger)
     {
+        private static readonly TimeSpan PendingRetention = TimeSpan.FromDays(7);
+
+        public async Task PrunePendingUploads()
+        {
+            var cutoff = DateTime.UtcNow - PendingRetention;
+            var staleFileIds = await dataDb.StoredFiles
+                .AsNoTracking()
+                .Where(f => f.Status != StoredFileStatus.Ready && f.UpdatedAt < cutoff)
+                .Select(f => f.Id)
+                .ToListAsync();
+
+            foreach (var fileId in staleFileIds)
+            {
+                await storage.DeleteAsync(FileKeys.Pending(fileId));
+            }
+
+            logger.LogInformation("Ryddede midlertidige uploads for {Count} filer, der ikke blev færdigbehandlet.", staleFileIds.Count);
+        }
+
         [AutomaticRetry(Attempts = 3, DelaysInSeconds = new[] { 30, 120, 300 })]
         public async Task ConvertToWebp(int fileId)
         {

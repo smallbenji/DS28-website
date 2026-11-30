@@ -1,5 +1,4 @@
 using System.Net;
-using DS.Application.FileStorage;
 using DS.Domain;
 using DS.Infrastructure;
 using DS.Worker;
@@ -12,7 +11,7 @@ if (string.IsNullOrWhiteSpace(settings?.ConnectionString)) throw new InvalidOper
 builder.Services.Configure<DSSettings>(builder.Configuration.GetSection("DS"));
 builder.Services.AddDsDataLayer(settings.ConnectionString);
 builder.Services.ConfigureDsIdentityOptions();
-builder.Services.AddTransient<IFileStorage, LocalFileStorage>();
+builder.Services.AddDsFileStorage(settings);
 builder.Services.AddDsHangfireStorage(settings.ConnectionString);
 
 builder.Services.AddHostedService<MigrationReadiness>();

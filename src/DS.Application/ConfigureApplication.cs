@@ -1,4 +1,3 @@
-using DS.Application.FileStorage;
 using DS.Application.FormTemplates;
 using DS.Application.Seeders;
 using DS.Application.Services.Email;
@@ -51,7 +50,6 @@ public static class ConfigureApplication
         services.AddScoped<GroupAdministrationService>();
         services.AddScoped<GroupMembersService>();
         services.AddScoped<RoleSeeder>();
-        services.AddScoped<IFileStorage, LocalFileStorage>();
 
         return services;
     }
