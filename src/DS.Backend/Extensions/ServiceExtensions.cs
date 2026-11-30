@@ -81,6 +81,7 @@ public static class ServiceExtensions
         services.AddScoped<IGoogleDriveClientFactory>(provider => provider.GetRequiredService<GoogleAuthService>());
         services.AddTransient<IGoogleDriveService, GoogleDriveService>();
         services.AddDsHangfireStorage(dsSettings.ConnectionString);
+        services.AddDsFileStorage(dsSettings);
 
         services.ConfigureDsApplication();
         DS.Infrastructure.ConfigureInfrastructure.ConfigureDsInfrastructure(services);

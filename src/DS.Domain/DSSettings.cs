@@ -16,6 +16,8 @@ namespace DS.Domain
         public string InternalApiKey { get; set; }
         public bool NotificationsEnabled { get; set; }
         public string FileStoragePath { get; set; }
+        public FileStorageProvider FileStorageProvider { get; set; } = FileStorageProvider.Local;
+        public S3StorageSettings S3 { get; set; } = new();
         public long MaxUploadBytes { get; set; } = 10 * 1024 * 1024;
         public string GoogleClientId { get; set; }
         public string GoogleClientSecret { get; set; }

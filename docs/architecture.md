@@ -29,8 +29,8 @@ sideeffekter gennem interfaces, som Infrastructure eller Website implementerer:
 `IMailQueue` (`HangfireMailQueue`), `IFileProcessingQueue`
 (`HangfireFileProcessingQueue`), `IBoardEventPublisher` (SignalR i Website) og
 `IUserAccessCache` (rydder `ClaimsTransformer`-cachen). Fillagringen går
-gennem `IFileStorage` med `LocalFileStorage`; en S3-kompatibel implementering
-i Infrastructure er besluttet i DS-93, se
+gennem `IFileStorage`: `LocalFileStorage` i Application eller `S3FileStorage`
+i Infrastructure, valgt med `DS:FileStorageProvider`, se
 [files-google-drive.md](features/files-google-drive.md).
 
 ### Opstart og DI
@@ -50,6 +50,8 @@ i Infrastructure er besluttet i DS-93, se
     med schema `hangfire` og `PrepareSchemaIfNecessary = false`.
   - `ConfigureDsInfrastructure` registrerer de øvrige Infrastructure-services
     og jobs.
+  - `AddDsFileStorage(settings)` registrerer `IFileStorage` efter
+    `DS:FileStorageProvider`. Website og Worker kalder den begge.
 - Website bruger `AddDsDataLayer`, `AddDsHangfireStorage`, sin fulde
   `AddIdentity<User, Role>` med `NotificationUserManager` og
   `LoginTrackingSignInManager` og til sidst `ConfigureDsIdentityOptions()`, så
@@ -93,8 +95,10 @@ faktiske navne i `ds28`-schemaet (`ds28.registration_settings`,
   oprydningsjobbet og ingen HTTP-server.
 - Jobs: mailafsendelse (`MailJobs.Send`, retry 30/60/120/240 s, 5 forsøg),
   billedkonvertering (`FileProcessingJobs.ConvertToWebp`), historisk import
-  og det daglige `prune-openiddict` (03:00 UTC), som fjerner ugyldige eller
-  udløbne OpenIddict-tokens og -autorisationer, der er mindst syv dage gamle.
+  det daglige `prune-openiddict` (03:00 UTC), som fjerner ugyldige eller
+  udløbne OpenIddict-tokens og -autorisationer, der er mindst syv dage gamle,
+  og det daglige `prune-pending-uploads` (03:30 UTC), som sletter rå uploads
+  for filer, der ikke er færdigbehandlet efter syv dage.
 - Hangfire-schemaet ejes af DbUp (`007_hangfire.sql`), så Hangfire-opgraderinger
   tilføjes som almindelige migrationer.
 - Kørsel lokalt og med Compose er beskrevet i [README.md](../README.md).

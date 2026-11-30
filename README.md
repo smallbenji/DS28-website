@@ -45,7 +45,8 @@ Hangfire-dashboardet.
 dotnet run --project src/DS.Worker/DS.Worker.csproj
 ```
 
-Workeren skal bruge samme `DS__ConnectionString` og `DS__FileStoragePath` som
+Workeren skal bruge samme `DS__ConnectionString` og fillager
+(`DS__FileStoragePath`, eller `DS__FileStorageProvider=S3` med `DS__S3__*`) som
 Website og læser SMTP-indstillinger fra samme `DS`-sektion. Den venter på
 Websites databasemigreringer, før den registrerer tilbagevendende job og starter
 Hangfire, og bruger maskinens hostname som servernavn.
