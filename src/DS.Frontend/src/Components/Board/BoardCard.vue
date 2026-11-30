@@ -36,7 +36,16 @@
                 <UIcon :name="isEpicComplete ? 'i-lucide-circle-check' : 'i-lucide-list-checks'" class="size-3.5" />
                 {{ isEpicComplete ? `Alle ${epicProgress.total} færdige` : `${epicProgress.done} af ${epicProgress.total} færdige` }}
             </p>
-            <UProgress v-if="!compact" class="mt-1" :model-value="epicProgress.done" :max="epicProgress.total" size="2xs" :color="isEpicComplete ? 'success' : 'primary'" />
+            <div
+                v-if="!compact"
+                class="mt-1 h-px w-full overflow-hidden rounded-full bg-accented"
+                role="progressbar"
+                aria-valuemin="0"
+                :aria-valuemax="epicProgress.total"
+                :aria-valuenow="epicProgress.done"
+            >
+                <div class="h-full rounded-full" :class="isEpicComplete ? 'bg-success' : 'bg-primary'" :style="{ width: `${epicProgressPercent}%` }" />
+            </div>
         </div>
         <p v-else-if="isEpic && !compact" class="mt-2 text-xs text-muted">Ingen kort i epic'en endnu</p>
 
@@ -115,6 +124,7 @@ const epicLabel = computed(() => {
 });
 const epicProgress = computed(() => ({ done: Number(props.card.epicProgress?.done ?? 0), total: Number(props.card.epicProgress?.total ?? 0) }));
 const isEpicComplete = computed(() => epicProgress.value.total > 0 && epicProgress.value.done === epicProgress.value.total);
+const epicProgressPercent = computed(() => epicProgress.value.total > 0 ? Math.min(100, Math.round(epicProgress.value.done / epicProgress.value.total * 100)) : 0);
 
 const descriptionPreview = computed(() => htmlToPlainText(props.card.description));
 
