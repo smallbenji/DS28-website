@@ -43,6 +43,14 @@
                     <UCheckbox v-model="includeCompleted" label="Vis klarmeldte og færdige" />
                 </div>
 
+                <UAlert
+                    v-if="grouping === 'order'"
+                    icon="i-lucide-grip-vertical"
+                    color="neutral"
+                    variant="subtle"
+                    :title="isFiltering ? 'Ryd søgning og filtre for at ændre rækkefølgen.' : 'Træk kortene, eller brug pilene, i den rækkefølge du vil tage dem. Rækkefølgen er kun din og ændrer ikke tavlerne.'"
+                />
+
                 <div v-if="loading && cards.length === 0" class="flex flex-col gap-3">
                     <USkeleton v-for="index in 4" :key="index" class="h-16" />
                 </div>
@@ -73,8 +81,17 @@
                             :card="card"
                             :today="today"
                             :busy="completingId === Number(card.id)"
+                            :orderable="group.key === 'order' && !isFiltering"
+                            :can-move-up="group.cards.indexOf(card) > 0"
+                            :can-move-down="group.cards.indexOf(card) < group.cards.length - 1"
+                            :drop-indicator="dropTarget?.id === Number(card.id) ? dropTarget.position : null"
                             @open="openCard"
                             @toggle-completion="toggleCompletion"
+                            @move="moveCard"
+                            @dragstart="onDragStart(card)"
+                            @dragover="onDragOver($event, card)"
+                            @drop="onDrop($event, group.cards)"
+                            @dragend="onDragEnd"
                         />
                     </div>
                 </section>
@@ -96,7 +113,7 @@ import { useNotify } from "@/lib/notify";
 import BoardCardModal from "@/Components/Board/BoardCardModal.vue";
 import MyCardRow from "@/Components/Board/MyCardRow.vue";
 
-type Grouping = "deadline" | "board" | "status";
+type Grouping = "deadline" | "board" | "status" | "order";
 type QuickFilter = "all" | "overdue" | "week" | "waiting";
 
 const boardService = new BoardService();
@@ -114,6 +131,8 @@ const grouping = ref<Grouping>("deadline");
 const quickFilter = ref<QuickFilter>("all");
 const collapsed = ref(new Set<string>(["finished"]));
 const completingId = ref<number | null>(null);
+const draggedId = ref<number | null>(null);
+const dropTarget = ref<{ id: number; position: "before" | "after" } | null>(null);
 const today = ref(currentDate());
 let dateRefresh: ReturnType<typeof setInterval> | undefined;
 
@@ -128,7 +147,8 @@ const openedCard = computed(() => boardStore.SelectedBoard && Number(boardStore.
 const groupingItems = [
     { label: "Deadline", value: "deadline", icon: "i-lucide-calendar" },
     { label: "Tavle", value: "board", icon: "i-lucide-columns-3" },
-    { label: "Kolonne", value: "status", icon: "i-lucide-circle-dot" }
+    { label: "Kolonne", value: "status", icon: "i-lucide-circle-dot" },
+    { label: "Min rækkefølge", value: "order", icon: "i-lucide-grip-vertical" }
 ];
 
 const isFinished = (card: MyCardDto) => !!card.completedAt || card.placements.every((placement) => placement.isDoneColumn);
@@ -173,12 +193,23 @@ const filteredCards = computed(() => {
     });
 });
 
+const isFiltering = computed(() => search.value.trim() !== "" || boardFilter.value !== "all" || quickFilter.value !== "all");
+
+function compareByOwnOrder(first: MyCardDto, second: MyCardDto) {
+    const firstOrder = first.sortOrder === null ? Number.MAX_SAFE_INTEGER : Number(first.sortOrder);
+    const secondOrder = second.sortOrder === null ? Number.MAX_SAFE_INTEGER : Number(second.sortOrder);
+
+    return firstOrder - secondOrder || cards.value.indexOf(first) - cards.value.indexOf(second);
+}
+
 const groups = computed(() => {
     const open = filteredCards.value.filter((card) => !isFinished(card));
     const finished = filteredCards.value.filter(isFinished);
     let result: { key: string; label: string; cards: MyCardDto[] }[];
 
-    if (grouping.value === "board") {
+    if (grouping.value === "order") {
+        result = [{ key: "order", label: "Min rækkefølge", cards: [...open].sort(compareByOwnOrder) }];
+    } else if (grouping.value === "board") {
         result = boardItems.value
             .filter((item) => item.value !== "all")
             .map((item) => ({
@@ -208,6 +239,59 @@ const groups = computed(() => {
 
     return result.filter((group) => group.cards.length > 0);
 });
+
+async function saveOrder(ordered: MyCardDto[]) {
+    ordered.forEach((card, index) => { card.sortOrder = index; });
+    const ok = await boardService.setMyCardOrder(ordered.map((card) => Number(card.id)));
+    if (!ok) {
+        notify.error("Rækkefølgen kunne ikke gemmes.");
+        await loadCards();
+    }
+}
+
+async function moveCard(card: MyCardDto, direction: -1 | 1) {
+    const ordered = cards.value.filter((item) => !isFinished(item)).sort(compareByOwnOrder);
+    const index = ordered.indexOf(card);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= ordered.length) return;
+
+    ordered.splice(index, 1);
+    ordered.splice(target, 0, card);
+    await saveOrder(ordered);
+}
+
+function onDragStart(card: MyCardDto) {
+    draggedId.value = Number(card.id);
+}
+
+function onDragOver(event: DragEvent, card: MyCardDto) {
+    if (draggedId.value === null || grouping.value !== "order") return;
+
+    event.preventDefault();
+    const element = event.currentTarget as HTMLElement;
+    const bounds = element.getBoundingClientRect();
+    dropTarget.value = { id: Number(card.id), position: event.clientY < bounds.top + bounds.height / 2 ? "before" : "after" };
+}
+
+async function onDrop(event: DragEvent, groupCards: MyCardDto[]) {
+    event.preventDefault();
+    const draggedCard = groupCards.find((card) => Number(card.id) === draggedId.value);
+    const target = dropTarget.value;
+    onDragEnd();
+    if (!draggedCard || !target || target.id === Number(draggedCard.id)) return;
+
+    const ordered = groupCards.filter((card) => card !== draggedCard);
+    const targetIndex = ordered.findIndex((card) => Number(card.id) === target.id);
+    if (targetIndex < 0) return;
+
+    ordered.splice(target.position === "before" ? targetIndex : targetIndex + 1, 0, draggedCard);
+    await saveOrder(ordered);
+}
+
+function onDragEnd() {
+    draggedId.value = null;
+    dropTarget.value = null;
+}
 
 function toggleGroup(key: string) {
     const next = new Set(collapsed.value);

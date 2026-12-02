@@ -125,6 +125,7 @@ export interface MyCardDto {
     dueDate: string | null;
     priority: number;
     completedAt: string | null;
+    sortOrder: number | null;
     assignees: WorkItemAssigneeDto[];
     placements: MyCardPlacementDto[];
     waitingOn: WorkItemDependencyDto[];

@@ -1340,6 +1340,7 @@ Kortets ansvarlige brugere.
 | `work_item_id` | `INTEGER` | nej | | PK; FK `work_item.id`, CASCADE |
 | `user_id` | `TEXT` | nej | | PK; FK `asp_net_users.id`, CASCADE |
 | `completed_at` | `TIMESTAMPTZ` | ja | | |
+| `sort_order` | `INTEGER` | ja | | |
 
 **Nøgler og indeks:** `work_item_assignee_pkey` (`work_item_id, user_id`), som
 forhindrer dubletter; `ix_work_item_assignees_user_id` (`user_id`) til opslag
@@ -1349,6 +1350,9 @@ af brugerens opgaver.
 giver ikke tavleadgang. `completed_at` er tidspunktet, hvor den ansvarlige
 klarmeldte sin del af kortet; `NULL` betyder ikke klarmeldt. Klarmeldingen
 hører til tildelingen og forsvinder, når den ansvarlige fjernes fra kortet.
+`sort_order` er kortets plads i den ansvarliges egen rækkefølge på »Mine
+kort« (0 først); `NULL` betyder, at kortet ikke er sorteret endnu og står
+sidst. Den forsvinder ligeledes med tildelingen.
 
 **Soft delete:** nej.
 

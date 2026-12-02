@@ -61,6 +61,14 @@ namespace DS.Backend.Controllers.ApiControllers
             return this.ToActionResult(result);
         }
 
+        [HttpPut("cards/mine/order")]
+        public async Task<IActionResult> SetMyCardOrder([FromBody] List<int> workItemIds)
+        {
+            var result = await service.SetMyCardOrder(GetActor(), workItemIds);
+
+            return this.ToActionResult(result);
+        }
+
         [HttpGet("{id:int}/members")]
         public async Task<IActionResult> GetMembers(int id)
         {

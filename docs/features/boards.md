@@ -159,8 +159,14 @@ arbejdsgangen for kort i udviklingen står i [AGENTS.md](../../AGENTS.md).
 - Siden har tal for åbne, overskredne, deadline inden 7 dage og ventende kort,
   som også er hurtigfiltre, samt søgning, tavlefilter og gruppering efter
   deadline (Overskredet, I dag og i morgen, Denne uge, Senere, Uden
-  deadline), tavle eller kolonne. Tavle og kolonne følger den primære
-  placering.
+  deadline), tavle, kolonne eller »Min rækkefølge«. Tavle og kolonne følger
+  den primære placering.
+- »Min rækkefølge« viser de åbne kort i brugerens egen rækkefølge
+  (`work_item_assignee.sort_order`), og kort uden plads står sidst i
+  standardrækkefølgen. Kortene flyttes med træk og slip eller pilene op og
+  ned, og hele rækkefølgen gemmes med `PUT /api/v1/boards/cards/mine/order`.
+  Endpointet kræver, at brugeren er ansvarlig på alle kortene. Mens der
+  søges eller filtreres, kan intet flyttes.
 - Cirklen klarmelder brugerens del via den primære placering, og beskeden har
   »Fortryd«. Klik åbner kortdialogen på den primære placerings tavle, og
   listen hentes igen, når dialogen lukkes. Listen opdateres ikke live.
@@ -245,7 +251,8 @@ tavleindstillingerne. Deaktivering skjuler data uden at slette dem og afviser
   og supplerer tavlefilteret »Mine kort«, som kun virker på én tavle. Cirklen
   klarmelder kun brugerens egen del og flytter ikke kortet, og klik åbner den
   samme kortdialog som på tavlen. Første version omfatter også personlig
-  rækkefølge (DS-140), en boks på HQ-forsiden (DS-141), live opdatering
+  rækkefølge (DS-140, gemt på tildelingen i stedet for i en ny tabel, så den
+  forsvinder med tildelingen), en boks på HQ-forsiden (DS-141), live opdatering
   (DS-142) og MCP-værktøjet `list_my_cards` (DS-143). DS-139 byggede API'et
   og siden. Grupperingen »Status« blev til »Kolonne«, fordi kolonner ikke
   har en fælles status ud over færdig, og antallet ved menupunktet venter på
