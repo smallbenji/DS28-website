@@ -1,0 +1,773 @@
+<title>DS28 Materialesystem</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg: #ffffff;
+  --bg-muted: #f8fafc;
+  --bg-elevated: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text: #334155;
+  --text-highlighted: #0f172a;
+  --text-muted: #64748b;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --primary-soft-text: #1d4ed8;
+  --on-primary: #ffffff;
+  --success: #16a34a;
+  --success-soft: #f0fdf4;
+  --success-text: #15803d;
+  --warning-soft: #fffbeb;
+  --warning-text: #b45309;
+  --error: #dc2626;
+  --error-soft: #fef2f2;
+  --error-text: #b91c1c;
+  --info-soft: #f5f3ff;
+  --info-text: #6d28d9;
+  --overlay: rgba(15, 23, 42, 0.45);
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+  --font: "Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f172a; --bg-muted: #111c33; --bg-elevated: #1e293b; --border: #1e293b; --border-strong: #334155;
+    --text: #cbd5e1; --text-highlighted: #ffffff; --text-muted: #94a3b8;
+    --primary: #60a5fa; --primary-hover: #93c5fd; --primary-soft: rgba(96, 165, 250, 0.12); --primary-soft-text: #93c5fd; --on-primary: #0f172a;
+    --success: #4ade80; --success-soft: rgba(74, 222, 128, 0.12); --success-text: #86efac;
+    --warning-soft: rgba(251, 191, 36, 0.12); --warning-text: #fcd34d;
+    --error: #f87171; --error-soft: rgba(248, 113, 113, 0.12); --error-text: #fca5a5;
+    --info-soft: rgba(167, 139, 250, 0.14); --info-text: #c4b5fd;
+    --overlay: rgba(2, 6, 23, 0.65); --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f172a; --bg-muted: #111c33; --bg-elevated: #1e293b; --border: #1e293b; --border-strong: #334155;
+  --text: #cbd5e1; --text-highlighted: #ffffff; --text-muted: #94a3b8;
+  --primary: #60a5fa; --primary-hover: #93c5fd; --primary-soft: rgba(96, 165, 250, 0.12); --primary-soft-text: #93c5fd; --on-primary: #0f172a;
+  --success: #4ade80; --success-soft: rgba(74, 222, 128, 0.12); --success-text: #86efac;
+  --warning-soft: rgba(251, 191, 36, 0.12); --warning-text: #fcd34d;
+  --error: #f87171; --error-soft: rgba(248, 113, 113, 0.12); --error-text: #fca5a5;
+  --info-soft: rgba(167, 139, 250, 0.14); --info-text: #c4b5fd;
+  --overlay: rgba(2, 6, 23, 0.65); --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.45; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--primary); }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+svg.lucide { width: 16px; height: 16px; flex-shrink: 0; }
+
+.app { display: flex; min-height: 100%; }
+.sidebar { width: 240px; flex-shrink: 0; border-right: 1px solid var(--border); background: var(--bg-muted); display: flex; flex-direction: column; padding: 14px 10px; padding-left: max(10px, env(safe-area-inset-left, 0px)); gap: 12px; }
+.brand { display: flex; align-items: center; gap: 8px; padding: 4px 6px; font-weight: 600; color: var(--text-highlighted); }
+.brand svg { color: var(--primary); width: 20px; height: 20px; }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); padding: 10px 8px 4px; }
+.nav a { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 6px; color: var(--text); text-decoration: none; font-weight: 500; }
+.nav a:hover { background: var(--bg-elevated); color: var(--text-highlighted); }
+.nav a.active { background: var(--primary-soft); color: var(--primary-soft-text); }
+.nav a.dim { opacity: .55; cursor: default; }
+.nav a.sub { padding-left: 32px; font-weight: 400; }
+.persona { margin-top: auto; border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.persona p { margin: 0; font-size: 12px; color: var(--text-muted); padding: 0 4px; }
+.seg { display: inline-flex; background: var(--bg-elevated); border-radius: 8px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: transparent; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-weight: 500; font-size: 13px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; }
+.seg button.on { background: var(--bg); color: var(--text-highlighted); box-shadow: 0 1px 2px rgba(15,23,42,.12); }
+.persona .seg { display: flex; }
+.persona .seg button { flex: 1; justify-content: center; }
+.user { display: flex; align-items: center; gap: 8px; padding: 4px; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-soft-text); display: grid; place-items: center; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+.user b { display: block; font-size: 13px; color: var(--text-highlighted); font-weight: 500; }
+.user span { display: block; font-size: 12px; color: var(--text-muted); }
+
+.panel { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.navbar { display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--border); padding-block: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); flex-wrap: wrap; }
+.navbar h1 { font-size: 16px; font-weight: 600; color: var(--text-highlighted); margin: 0; display: flex; align-items: center; gap: 8px; }
+.navbar .crumb { color: var(--text-muted); font-weight: 400; }
+.navbar .right { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.body { padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 16px; max-width: 1240px; width: 100%; }
+.mockbar { font-size: 12px; color: var(--info-text); background: var(--info-soft); padding: 8px 12px; border-radius: 8px; display: flex; gap: 8px; align-items: flex-start; }
+
+.btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; padding: 6px 12px; font-weight: 500; font-size: 13px; cursor: pointer; border: 1px solid transparent; background: var(--primary); color: var(--on-primary); white-space: nowrap; }
+.btn:hover { background: var(--primary-hover); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.outline { background: var(--bg); color: var(--text-highlighted); border-color: var(--border-strong); }
+.btn.outline:hover { background: var(--bg-elevated); }
+.btn.ghost { background: transparent; color: var(--text); }
+.btn.ghost:hover { background: var(--bg-elevated); }
+.btn.danger { background: var(--error-soft); color: var(--error-text); }
+.btn.danger:hover { background: var(--error-soft); filter: brightness(.97); }
+.btn.sm { padding: 4px 8px; font-size: 12px; }
+.iconbtn { border: 0; background: transparent; padding: 5px; border-radius: 6px; cursor: pointer; color: var(--text-muted); display: inline-grid; place-items: center; }
+.iconbtn:hover { background: var(--bg-elevated); color: var(--text-highlighted); }
+
+.card { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); min-width: 0; }
+.card-h { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.card-h h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--text-highlighted); }
+.card-h .sub { color: var(--text-muted); font-size: 13px; }
+.card-b { padding: 16px; }
+
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tabs button { border: 0; background: none; padding: 8px 12px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; color: var(--text-muted); font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tabs button.on { color: var(--primary); border-bottom-color: var(--primary); }
+
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+.stat { padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.stat + .stat { border-left: 1px solid var(--border); }
+.stat .k { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+.stat .v { font-size: 22px; font-weight: 600; color: var(--text-highlighted); font-variant-numeric: tabular-nums; }
+.stat .h { font-size: 12px; color: var(--text-muted); }
+.meter { height: 8px; border-radius: 99px; background: var(--bg-elevated); overflow: hidden; display: flex; }
+.meter i { display: block; height: 100%; }
+.meter-wrap { padding: 0 16px 14px; display: flex; flex-direction: column; gap: 6px; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-muted); flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; color: var(--text-highlighted); font-size: 13px; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; background: var(--bg-muted); }
+td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+tr.click { cursor: pointer; }
+tr.click:hover td { background: var(--bg-muted); }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.t-title { color: var(--text-highlighted); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+.t-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.t-sub a { display: inline-flex; align-items: center; gap: 3px; text-decoration: none; }
+.t-sub svg.lucide { width: 12px; height: 12px; }
+.reason { margin-top: 6px; font-size: 12px; color: var(--error-text); background: var(--error-soft); padding: 6px 8px; border-radius: 6px; }
+
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.b-neutral { background: var(--bg-elevated); color: var(--text); }
+.b-warning { background: var(--warning-soft); color: var(--warning-text); }
+.b-success { background: var(--success-soft); color: var(--success-text); }
+.b-error { background: var(--error-soft); color: var(--error-text); }
+.b-primary { background: var(--primary-soft); color: var(--primary-soft-text); }
+.b-info { background: var(--info-soft); color: var(--info-text); }
+.days { display: flex; gap: 3px; flex-wrap: nowrap; }
+.day { font-size: 11px; padding: 1px 5px; border-radius: 4px; background: var(--bg-elevated); color: var(--text-muted); }
+.day.on { background: var(--primary-soft); color: var(--primary-soft-text); font-weight: 600; }
+
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label, .field .lbl { font-size: 13px; font-weight: 500; color: var(--text-highlighted); }
+.field .help { font-size: 12px; color: var(--text-muted); }
+.input, select.input, textarea.input { width: 100%; border: 1px solid var(--border-strong); border-radius: 6px; padding: 7px 10px; background: var(--bg); min-width: 0; }
+textarea.input { resize: vertical; min-height: 70px; }
+.input-icon { position: relative; }
+.input-icon svg { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+.input-icon .input { padding-left: 30px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+.row > .field { flex: 1 1 160px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.daypick { display: flex; gap: 6px; flex-wrap: wrap; }
+.daypick button { border: 1px solid var(--border-strong); background: var(--bg); padding: 5px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; display: flex; flex-direction: column; align-items: center; line-height: 1.2; min-width: 52px; }
+.daypick button small { color: var(--text-muted); font-size: 11px; }
+.daypick button.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.daypick button.on small { color: var(--on-primary); opacity: .8; }
+
+.split { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.list { display: flex; flex-direction: column; }
+.list button { text-align: left; border: 0; background: transparent; padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.list button:hover { background: var(--bg-muted); }
+.list button.on { background: var(--primary-soft); }
+.list button:last-child { border-bottom: 0; }
+.list .l1 { display: flex; justify-content: space-between; gap: 8px; color: var(--text-highlighted); font-weight: 500; }
+.list .l2 { font-size: 12px; color: var(--text-muted); }
+
+.choice { display: flex; flex-direction: column; gap: 8px; }
+.opt { border: 1px solid var(--border-strong); border-radius: 8px; padding: 10px 12px; display: flex; gap: 10px; cursor: pointer; align-items: flex-start; }
+.opt.on { border-color: var(--primary); background: var(--primary-soft); }
+.opt input { margin-top: 3px; accent-color: var(--primary); }
+.opt .o-t { font-weight: 500; color: var(--text-highlighted); }
+.opt .o-d { font-size: 12px; color: var(--text-muted); }
+.opt-body { padding: 4px 0 4px 26px; display: flex; flex-direction: column; gap: 10px; }
+.hint { font-size: 12px; background: var(--warning-soft); color: var(--warning-text); padding: 8px 10px; border-radius: 6px; display: flex; gap: 6px; align-items: flex-start; }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; font-size: 13px; }
+.kv dt { color: var(--text-muted); }
+.kv dd { margin: 0; color: var(--text-highlighted); min-width: 0; overflow-wrap: anywhere; }
+.actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.empty { padding: 32px 16px; text-align: center; color: var(--text-muted); }
+
+.catgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.catitem { border: 1px solid var(--border-strong); border-radius: 8px; padding: 10px 12px; text-align: left; background: var(--bg); cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.catitem:hover { border-color: var(--primary); }
+.catitem.on { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); background: var(--primary-soft); }
+.catitem b { color: var(--text-highlighted); font-weight: 500; }
+.catitem span { font-size: 12px; color: var(--text-muted); }
+
+.statusseg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden; }
+.statusseg button { border: 0; background: var(--bg); padding: 4px 9px; font-size: 12px; cursor: pointer; color: var(--text-muted); display: inline-flex; gap: 4px; align-items: center; }
+.statusseg button + button { border-left: 1px solid var(--border-strong); }
+.statusseg button.on.s-godkendt { background: var(--bg-elevated); color: var(--text-highlighted); font-weight: 600; }
+.statusseg button.on.s-indkobt { background: var(--primary-soft); color: var(--primary-soft-text); font-weight: 600; }
+.statusseg button.on.s-pakket { background: var(--success-soft); color: var(--success-text); font-weight: 600; }
+.progress { display: flex; gap: 10px; align-items: center; font-size: 12px; color: var(--text-muted); }
+.progress .meter { width: 120px; }
+
+.matrix td.c { text-align: center; color: var(--text-highlighted); }
+.matrix td.c.z { color: var(--text-muted); opacity: .5; }
+.matrix td.c.peak { background: var(--primary-soft); color: var(--primary-soft-text); font-weight: 600; }
+
+dialog { border: 0; padding: 0; background: var(--bg); color: var(--text); border-radius: 10px; box-shadow: var(--shadow); width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); }
+dialog::backdrop { background: var(--overlay); }
+dialog.slide { margin: 0 0 0 auto; height: 100%; max-height: 100%; border-radius: 0; width: min(620px, 100vw); }
+.dlg { display: flex; flex-direction: column; max-height: inherit; height: 100%; }
+.dlg-h { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+.dlg-h h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--text-highlighted); flex: 1; }
+.dlg-b { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.dlg-f { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+.toast { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--text-highlighted); color: var(--bg); padding: 10px 14px; border-radius: 8px; box-shadow: var(--shadow); display: flex; gap: 8px; align-items: center; z-index: 50; max-width: calc(100vw - 32px); }
+.mobilebar { display: none; }
+
+@media (max-width: 860px) {
+  .app { flex-direction: column; }
+  .sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--border); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .nav { flex-direction: row; flex-wrap: wrap; }
+  .nav-label { display: none; }
+  .nav a.sub { padding-left: 8px; }
+  .nav a.dim { display: none; }
+  .persona { margin-top: 0; }
+  .user { display: none; }
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: minmax(0, 1fr); }
+  .stat + .stat { border-left: 0; border-top: 1px solid var(--border); }
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><i data-lucide="tent-tree"></i>DS28 HQ</div>
+    <nav class="nav" id="nav"></nav>
+    <div class="persona">
+      <p>Mockup: vis som</p>
+      <div class="seg" role="group" aria-label="Vis som">
+        <button id="p-team" type="button"><i data-lucide="users"></i>Aktivitet</button>
+        <button id="p-mat" type="button"><i data-lucide="package"></i>Materialeansv.</button>
+      </div>
+      <div class="user"><div class="avatar" id="u-av"></div><div><b id="u-name"></b><span id="u-role"></span></div></div>
+    </div>
+  </aside>
+  <main class="panel">
+    <header class="navbar" id="navbar"></header>
+    <div class="body" id="view"></div>
+  </main>
+</div>
+
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+const DAYS = [
+  { id: 1, short: "Dag 1", wd: "lør" }, { id: 2, short: "Dag 2", wd: "søn" }, { id: 3, short: "Dag 3", wd: "man" },
+  { id: 4, short: "Dag 4", wd: "tir" }, { id: 5, short: "Dag 5", wd: "ons" }, { id: 6, short: "Dag 6", wd: "tor" },
+  { id: 7, short: "Dag 7", wd: "fre" }, { id: 8, short: "Dag 8", wd: "lør" }
+];
+const ACTIVITIES = {
+  baal: { name: "Bålmad over åben ild", team: "Team Bål", budget: 4500 },
+  klatre: { name: "Klatretårn", team: "Team Højt", budget: 9000 },
+  pion: { name: "Pionering: svævebane", team: "Team Reb", budget: 6500 },
+  saebe: { name: "Sæbekasseløb", team: "Team Fart", budget: 3000 }
+};
+const ME_ACTIVITY = "baal";
+
+let catalog = [
+  { id: 1, title: "Gaffatape sølv 50 m", unit: "Pakke med 6 ruller", budget: 289, actual: 249, url: "https://www.example.dk/gaffatape", desc: "" },
+  { id: 2, title: "Gaffa tape", unit: "Pakke med 6 ruller", budget: 300, actual: null, url: "", desc: "Oprettet fra ønske fra Sæbekasseløb" },
+  { id: 3, title: "Støbejernsgryde 9 L", unit: "Stk.", budget: 450, actual: 425, url: "https://www.example.dk/gryde", desc: "" },
+  { id: 4, title: "Pionerreb 12 mm, 30 m", unit: "Rulle", budget: 520, actual: null, url: "", desc: "" },
+  { id: 5, title: "Rafter 4 m", unit: "Bundt med 10", budget: 650, actual: 610, url: "", desc: "Stationært materiale" },
+  { id: 6, title: "Tændstikker, storpak", unit: "Pakke med 10 æsker", budget: 39, actual: 35, url: "", desc: "" },
+  { id: 7, title: "Arbejdshandsker str. 8", unit: "Pakke med 12 par", budget: 180, actual: null, url: "", desc: "" },
+  { id: 8, title: "Karabinhage, skruelås", unit: "Stk.", budget: 95, actual: null, url: "", desc: "" }
+];
+let nextCat = 9;
+
+let wishes = [
+  { id: 1, act: "baal", title: "Støbejernsgryde 9 L", url: "", qty: 4, days: [2, 3, 4, 5], note: "", suggested: null, status: "godkendt", materialId: 3, line: "indkobt" },
+  { id: 2, act: "baal", title: "Tændstikker, storpak", url: "", qty: 3, days: [2, 3, 4, 5, 6], note: "", suggested: null, status: "godkendt", materialId: 6, line: "pakket" },
+  { id: 3, act: "baal", title: "Grillriste 60x40 i rustfrit stål", url: "https://www.example.dk/grillrist", qty: 4, days: [2, 3, 4, 5], note: "Skal passe over vores bålfade, ca. 60 cm i diameter.", suggested: 349, status: "afventer", materialId: null, line: null },
+  { id: 4, act: "baal", title: "Ildfaste handsker", url: "", qty: 2, days: [2, 3], note: "", suggested: 120, status: "afvist", materialId: null, line: null, reason: "Vi har 30 par på lageret fra DS24. I får dem udleveret sammen med grydene." },
+  { id: 5, act: "saebe", title: "Gaffa tape", url: "", qty: 1, days: [4], note: "Til reparation af kasser", suggested: 300, status: "godkendt", materialId: 2, line: "godkendt" },
+  { id: 6, act: "klatre", title: "Gaffatape sølv 50 m", url: "https://www.example.dk/gaffatape", qty: 2, days: [1, 2, 3], note: "", suggested: null, status: "godkendt", materialId: 1, line: "indkobt" },
+  { id: 7, act: "klatre", title: "Karabinhage, skruelås", url: "", qty: 24, days: [2, 3, 4, 5, 6, 7], note: "", suggested: null, status: "godkendt", materialId: 8, line: "godkendt" },
+  { id: 8, act: "pion", title: "Pionerreb 12 mm, 30 m", url: "", qty: 6, days: [3, 4, 5, 6], note: "", suggested: null, status: "godkendt", materialId: 4, line: "godkendt" },
+  { id: 9, act: "pion", title: "Rafter 4 m", url: "", qty: 3, days: [3, 4, 5, 6], note: "", suggested: null, status: "godkendt", materialId: 5, line: "pakket" },
+  { id: 10, act: "pion", title: "Gaffer tape sort", url: "https://www.example.dk/gaffer-sort", qty: 1, days: [3, 4], note: "Sort, så den ikke ses på billederne", suggested: 320, status: "afventer", materialId: null, line: null },
+  { id: 11, act: "klatre", title: "Arbejdshandsker", url: "", qty: 2, days: [1], note: "Til opbygning af tårnet", suggested: 180, status: "afventer", materialId: null, line: null },
+  { id: 12, act: "saebe", title: "Hjul til sæbekasse 30 cm", url: "https://www.example.dk/hjul", qty: 8, days: [4, 5], note: "Med kugleleje", suggested: 115, status: "afventer", materialId: null, line: null }
+];
+let nextWish = 13;
+
+let persona = "team";
+let actTab = "materialer";
+let selWish = 3;
+let catSel = new Set();
+let packFilter = { day: "all", act: "all", mode: "act" };
+
+const kr = (n) => n == null ? "" : new Intl.NumberFormat("da-DK", { style: "currency", currency: "DKK", maximumFractionDigits: 0 }).format(n);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const mat = (id) => catalog.find((m) => m.id === id);
+const $ = (id) => document.getElementById(id);
+
+function icons() { try { lucide.createIcons(); } catch (e) {} }
+function toast(msg) {
+  const t = $("toast");
+  t.innerHTML = `<i data-lucide="circle-check"></i>${esc(msg)}`;
+  t.hidden = false; icons();
+  clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2600);
+}
+function daysHtml(days) {
+  return `<div class="days">${DAYS.map((d) => `<span class="day ${days.includes(d.id) ? "on" : ""}" title="${d.short} (${d.wd})">${d.id}</span>`).join("")}</div>`;
+}
+function wishBudget(w) { const m = mat(w.materialId); return m ? m.budget * w.qty : null; }
+function wishActual(w) { const m = mat(w.materialId); return m && m.actual != null ? m.actual * w.qty : null; }
+function statusBadge(w) {
+  if (w.status === "afventer") return `<span class="badge b-warning"><i data-lucide="clock"></i>Afventer</span>`;
+  if (w.status === "afvist") return `<span class="badge b-error"><i data-lucide="x"></i>Afvist</span>`;
+  if (w.line === "pakket") return `<span class="badge b-success"><i data-lucide="package-check"></i>Pakket</span>`;
+  if (w.line === "indkobt") return `<span class="badge b-primary"><i data-lucide="shopping-cart"></i>Indkøbt</span>`;
+  return `<span class="badge b-neutral"><i data-lucide="check"></i>Godkendt</span>`;
+}
+
+function route() { return (location.hash || "").slice(1) || (persona === "team" ? "aktivitet" : "oensker"); }
+function go(r) { if (location.hash.slice(1) === r) render(); else location.hash = r; }
+
+function renderNav() {
+  const r = route();
+  const pending = wishes.filter((w) => w.status === "afventer").length;
+  let h = `<a class="dim"><i data-lucide="house"></i>HQ</a>
+    <a href="#aktivitet" class="${r === "aktivitet" ? "active" : ""}"><i data-lucide="calendar-days"></i>Aktiviteter</a>`;
+  if (persona === "mat") {
+    h += `<div class="nav-label">Materialer</div>
+      <a href="#oensker" class="sub ${r === "oensker" ? "active" : ""}"><i data-lucide="inbox"></i>Ønsker <span class="badge b-warning" style="margin-left:auto">${pending}</span></a>
+      <a href="#katalog" class="sub ${r === "katalog" ? "active" : ""}"><i data-lucide="book-open"></i>Katalog</a>
+      <a href="#pakning" class="sub ${r === "pakning" ? "active" : ""}"><i data-lucide="package-check"></i>Indkøb og pakning</a>`;
+  }
+  h += `<a class="dim"><i data-lucide="columns-3"></i>Tavler</a>`;
+  $("nav").innerHTML = h;
+  $("p-team").classList.toggle("on", persona === "team");
+  $("p-mat").classList.toggle("on", persona === "mat");
+  $("u-av").textContent = persona === "team" ? "SJ" : "MK";
+  $("u-name").textContent = persona === "team" ? "Sofie Jensen" : "Mads Kristensen";
+  $("u-role").textContent = persona === "team" ? "Medlem af Team Bål" : "Materialeansvarlig";
+}
+
+function render() {
+  const r = route();
+  if (persona === "team" && r !== "aktivitet") { location.hash = "aktivitet"; return; }
+  renderNav();
+  ({ aktivitet: viewActivity, oensker: viewWishes, katalog: viewCatalog, pakning: viewPacking }[r] || viewActivity)();
+  icons();
+}
+
+const MOCKNOTE = (t) => `<div class="mockbar"><i data-lucide="info"></i><span>${t}</span></div>`;
+
+function viewActivity() {
+  const a = ACTIVITIES[ME_ACTIVITY];
+  $("navbar").innerHTML = `<h1><span class="crumb">${esc(a.team)} /</span> ${esc(a.name)}</h1>
+    <div class="right"><span class="badge b-success"><i data-lucide="check"></i>Godkendt</span></div>`;
+  const mine = wishes.filter((w) => w.act === ME_ACTIVITY);
+  const approved = mine.filter((w) => w.status === "godkendt");
+  const budgetSum = approved.reduce((s, w) => s + (wishBudget(w) || 0), 0);
+  const actualSum = approved.reduce((s, w) => s + (wishActual(w) || 0), 0);
+  const pendingSuggested = mine.filter((w) => w.status === "afventer").reduce((s, w) => s + (w.suggested || 0) * w.qty, 0);
+  const pct = (n) => Math.min(100, (n / a.budget) * 100);
+  const tabs = [["overblik", "layout-dashboard", "Overblik"], ["katalog", "book-open", "Katalog"], ["filer", "folder", "Filer"], ["materialer", "package", "Materialer"]];
+
+  let body = MOCKNOTE("Aktivitetens dashboard får en ny fane, Materialer. Alle medlemmer af aktivitetsteamet kan ønske materialer. Skift til <b>Materialeansvarlig</b> nederst i menuen for at se den anden side.");
+  body += `<div class="tabs" role="tablist">${tabs.map(([k, ic, l]) => `<button type="button" class="${actTab === k ? "on" : ""}" data-tab="${k}"><i data-lucide="${ic}"></i>${l}</button>`).join("")}</div>`;
+
+  if (actTab !== "materialer") {
+    body += `<div class="card"><div class="empty">Fanen ${esc(tabs.find((t) => t[0] === actTab)[2])} findes allerede og er ikke en del af mockuppen.</div></div>`;
+    $("view").innerHTML = body;
+    bindTabs();
+    return;
+  }
+
+  body += `<div class="card">
+    <div class="stats">
+      <div class="stat"><span class="k">Aktivitetens budget</span><span class="v">${kr(a.budget)}</span><span class="h">Tildelt i økonomien</span></div>
+      <div class="stat"><span class="k">Materialer, budgetpris</span><span class="v">${kr(budgetSum)}</span><span class="h">${approved.length} godkendte ønsker${pendingSuggested ? `, ca. ${kr(pendingSuggested)} afventer` : ""}</span></div>
+      <div class="stat"><span class="k">Materialer, reel pris</span><span class="v">${kr(actualSum)}</span><span class="h">Det, der er købt ind indtil nu</span></div>
+    </div>
+    <div class="meter-wrap">
+      <div class="meter" aria-label="Forbrug af budget">
+        <i style="width:${pct(actualSum)}%;background:var(--primary)"></i>
+        <i style="width:${Math.max(0, pct(budgetSum) - pct(actualSum))}%;background:var(--primary);opacity:.35"></i>
+        <i style="width:${Math.max(0, Math.min(100 - pct(budgetSum), pct(pendingSuggested)))}%;background:var(--warning-text);opacity:.35"></i>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--primary)"></i>Købt ind</span>
+        <span><i style="background:var(--primary);opacity:.35"></i>Godkendt, ikke købt</span>
+        <span><i style="background:var(--warning-text);opacity:.35"></i>Afventer (aktivitetens prisforslag)</span>
+        <span style="margin-left:auto">${kr(a.budget - budgetSum)} tilbage efter budgetpris</span>
+      </div>
+    </div>
+  </div>`;
+
+  body += `<div class="card">
+    <div class="card-h"><h2>Materialeønsker</h2><span class="sub">${mine.length} ønsker</span>
+      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn outline" type="button" id="browse"><i data-lucide="book-open"></i>Se kataloget</button>
+        <button class="btn" type="button" id="newwish"><i data-lucide="plus"></i>Ønsk materiale</button>
+      </div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Materiale</th><th class="num">Antal</th><th>Lejrdage</th><th class="num">Budgetpris</th><th class="num">Reel pris</th><th>Status</th><th></th></tr></thead>
+      <tbody>${mine.map((w) => {
+        const m = mat(w.materialId);
+        const sub = [];
+        if (m && m.title !== w.title) sub.push(`Godkendt som <b>${esc(m.title)}</b>`);
+        if (m) sub.push(esc(m.unit));
+        else if (w.suggested) sub.push(`Dit prisforslag: ${kr(w.suggested)} pr. enhed`);
+        if (w.url) sub.push(`<a href="${esc(w.url)}" target="_blank" rel="noopener"><i data-lucide="external-link"></i>Link</a>`);
+        return `<tr>
+          <td><div class="t-title">${esc(w.title)}</div><div class="t-sub">${sub.join(" · ")}</div>${w.status === "afvist" ? `<div class="reason"><b>Begrundelse:</b> ${esc(w.reason)}</div>` : ""}</td>
+          <td class="num">${w.qty}</td>
+          <td>${daysHtml(w.days)}</td>
+          <td class="num">${w.status === "godkendt" ? kr(wishBudget(w)) : `<span style="color:var(--text-muted)">${w.status === "afventer" && w.suggested ? "ca. " + kr(w.suggested * w.qty) : "-"}</span>`}</td>
+          <td class="num">${w.status === "godkendt" ? (wishActual(w) != null ? kr(wishActual(w)) : `<span style="color:var(--text-muted)">Ikke købt</span>`) : `<span style="color:var(--text-muted)">-</span>`}</td>
+          <td>${statusBadge(w)}</td>
+          <td class="num">${w.status === "afventer" ? `<button class="iconbtn" type="button" data-edit="${w.id}" aria-label="Rediger ønske"><i data-lucide="pencil"></i></button><button class="iconbtn" type="button" data-del="${w.id}" aria-label="Slet ønske"><i data-lucide="trash-2"></i></button>` : ""}</td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table></div>
+  </div>`;
+  $("view").innerHTML = body;
+  bindTabs();
+  $("newwish").onclick = () => openWishForm();
+  $("browse").onclick = () => openWishForm(null, "katalog");
+  document.querySelectorAll("[data-edit]").forEach((b) => (b.onclick = () => openWishForm(+b.dataset.edit)));
+  document.querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => { wishes = wishes.filter((w) => w.id !== +b.dataset.del); toast("Ønsket er slettet"); render(); }));
+}
+function bindTabs() { document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { actTab = b.dataset.tab; render(); })); }
+
+function openWishForm(editId, startMode) {
+  const w = editId ? wishes.find((x) => x.id === editId) : null;
+  const f = w ? { mode: "nyt", catId: null, title: w.title, url: w.url, qty: w.qty, days: [...w.days], note: w.note, suggested: w.suggested ?? "" }
+              : { mode: startMode || "katalog", catId: null, title: "", url: "", qty: 1, days: [], note: "", suggested: "" };
+  let q = "";
+  const dlg = $("dlg");
+  dlg.className = "slide";
+  const usage = (id) => new Set(wishes.filter((x) => x.materialId === id && x.status === "godkendt").map((x) => x.act)).size;
+
+  function draw() {
+    const list = catalog.filter((m) => m.title.toLowerCase().includes(q.toLowerCase()));
+    const sel = mat(f.catId);
+    dlg.innerHTML = `<form class="dlg" id="wf">
+      <div class="dlg-h"><h3>${w ? "Rediger ønske" : "Ønsk materiale"}</h3><button class="iconbtn" type="button" id="x" aria-label="Luk"><i data-lucide="x"></i></button></div>
+      <div class="dlg-b">
+        ${w ? "" : `<div class="seg" role="group"><button type="button" class="${f.mode === "katalog" ? "on" : ""}" data-mode="katalog"><i data-lucide="book-open"></i>Fra kataloget</button><button type="button" class="${f.mode === "nyt" ? "on" : ""}" data-mode="nyt"><i data-lucide="square-pen"></i>Nyt materiale</button></div>`}
+        ${f.mode === "katalog" ? `
+          <div class="input-icon"><i data-lucide="search"></i><input class="input" id="q" placeholder="Søg i kataloget…" value="${esc(q)}"></div>
+          <div class="catgrid">${list.map((m) => `<button type="button" class="catitem ${f.catId === m.id ? "on" : ""}" data-cat="${m.id}">
+              <b>${esc(m.title)}</b><span>${esc(m.unit)}</span><span>${kr(m.budget)} pr. enhed · ${usage(m.id) ? `bruges af ${usage(m.id)} aktivitet${usage(m.id) > 1 ? "er" : ""}` : "ikke i brug endnu"}</span>
+            </button>`).join("") || `<div class="empty">Ingen varer matcher. Brug <b>Nyt materiale</b> i stedet.</div>`}</div>
+          ${sel ? `<div class="hint"><i data-lucide="info"></i><span>Du ønsker <b>${esc(sel.title)}</b>. Prisen er ${kr(sel.budget)} pr. ${esc(sel.unit.toLowerCase())}. Ønsket skal stadig godkendes af en materialeansvarlig.</span></div>` : ""}
+        ` : `
+          <div class="field"><label for="f-title">Hvad skal I bruge?</label><input class="input" id="f-title" required value="${esc(f.title)}" placeholder="Fx Grillrist 60x40 i rustfrit stål"></div>
+          <div class="field"><label for="f-url">Link til varen</label><input class="input" id="f-url" type="url" value="${esc(f.url)}" placeholder="https://"><span class="help">Et link gør det lettere at købe den rigtige vare.</span></div>
+          <div class="field"><label for="f-sug">Prisforslag pr. enhed (kr.)</label><input class="input" id="f-sug" type="number" min="0" step="1" value="${esc(f.suggested)}"><span class="help">Den materialeansvarlige sætter den endelige budgetpris.</span></div>
+        `}
+        <div class="grid2">
+          <div class="field"><label for="f-qty">Antal${sel ? ` (${esc(sel.unit.toLowerCase())})` : " enheder"}</label><input class="input" id="f-qty" type="number" min="1" value="${f.qty}"></div>
+          <div class="field"><span class="lbl">Forventet pris</span><div style="padding:7px 0;color:var(--text-highlighted);font-weight:600">${sel ? kr(sel.budget * f.qty) : f.suggested ? "ca. " + kr(f.suggested * f.qty) : "-"}</div></div>
+        </div>
+        <div class="field"><span class="lbl">Hvilke lejrdage skal I bruge det?</span>
+          <div class="daypick">${DAYS.map((d) => `<button type="button" class="${f.days.includes(d.id) ? "on" : ""}" data-day="${d.id}">${d.short}<small>${d.wd}</small></button>`).join("")}</div>
+        </div>
+        <div class="field"><label for="f-note">Note til materialeansvarlig</label><textarea class="input" id="f-note" placeholder="Fx størrelse, farve eller hvad det skal bruges til">${esc(f.note)}</textarea></div>
+      </div>
+      <div class="dlg-f"><button class="btn outline" type="button" id="cancel">Annuller</button><button class="btn" type="submit" ${f.mode === "katalog" && !sel ? "disabled" : ""}>${w ? "Gem ønske" : "Send ønske"}</button></div>
+    </form>`;
+    icons();
+    const sync = () => {
+      if ($("f-title")) f.title = $("f-title").value;
+      if ($("f-url")) f.url = $("f-url").value;
+      if ($("f-sug")) f.suggested = $("f-sug").value === "" ? "" : +$("f-sug").value;
+      f.qty = Math.max(1, +$("f-qty").value || 1);
+      f.note = $("f-note").value;
+    };
+    $("x").onclick = $("cancel").onclick = () => dlg.close();
+    dlg.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => { sync(); f.mode = b.dataset.mode; draw(); }));
+    dlg.querySelectorAll("[data-cat]").forEach((b) => (b.onclick = () => { sync(); f.catId = +b.dataset.cat; draw(); }));
+    dlg.querySelectorAll("[data-day]").forEach((b) => (b.onclick = () => { sync(); const d = +b.dataset.day; f.days = f.days.includes(d) ? f.days.filter((x) => x !== d) : [...f.days, d].sort((a, b) => a - b); draw(); }));
+    if ($("q")) $("q").oninput = (e) => { sync(); q = e.target.value; draw(); const el = $("q"); el.focus(); el.setSelectionRange(q.length, q.length); };
+    $("f-qty").oninput = () => { sync(); const p = dlg.querySelector(".grid2 .field:last-child div"); p.textContent = sel ? kr(sel.budget * f.qty) : f.suggested ? "ca. " + kr(f.suggested * f.qty) : "-"; };
+    $("wf").onsubmit = (e) => {
+      e.preventDefault(); sync();
+      if (f.mode === "nyt" && !f.title.trim()) return;
+      const data = f.mode === "katalog"
+        ? { title: sel.title, url: sel.url, suggested: sel.budget }
+        : { title: f.title.trim(), url: f.url.trim(), suggested: f.suggested === "" ? null : f.suggested };
+      if (w) Object.assign(w, data, { qty: f.qty, days: f.days, note: f.note });
+      else wishes.push({ id: nextWish++, act: ME_ACTIVITY, ...data, qty: f.qty, days: f.days, note: f.note, status: "afventer", materialId: null, line: null, catalogHint: f.mode === "katalog" ? sel.id : null });
+      dlg.close(); toast(w ? "Ønsket er gemt" : "Ønsket er sendt til de materialeansvarlige"); render();
+    };
+  }
+  draw();
+  dlg.showModal();
+}
+
+function similar(title) {
+  const words = title.toLowerCase().replace(/[^a-zæøå0-9 ]/g, " ").split(/\s+/).filter((x) => x.length > 3);
+  return catalog.filter((m) => {
+    const t = m.title.toLowerCase();
+    return words.some((x) => t.includes(x.slice(0, 5)));
+  });
+}
+
+function viewWishes() {
+  $("navbar").innerHTML = `<h1>Materialeønsker</h1><div class="right"><button class="btn outline" type="button" onclick="go('katalog')"><i data-lucide="book-open"></i>Katalog</button></div>`;
+  const pend = wishes.filter((x) => x.status === "afventer");
+  if (!pend.find((x) => x.id === selWish)) selWish = pend[0]?.id ?? null;
+  const w = wishes.find((x) => x.id === selWish);
+  let body = MOCKNOTE("Indbakken samler ønsker fra alle aktiviteter. Ved godkendelse kobles ønsket til en katalogvare, så to aktiviteter, der ønsker gaffatape, ender på samme vare.");
+  body += `<div class="split">
+    <div class="card"><div class="card-h"><h2>Afventer</h2><span class="badge b-warning">${pend.length}</span></div>
+      <div class="list">${pend.map((x) => `<button type="button" class="${x.id === selWish ? "on" : ""}" data-w="${x.id}">
+        <span class="l1"><span>${esc(x.title)}</span><span>${x.qty} stk.</span></span>
+        <span class="l2">${esc(ACTIVITIES[x.act].name)}${x.suggested ? ` · forslag ${kr(x.suggested)} pr. enhed` : ""}</span>
+      </button>`).join("") || `<div class="empty">Der er ingen ønsker, der venter.</div>`}</div>
+    </div>
+    <div id="detail"></div>
+  </div>`;
+  $("view").innerHTML = body;
+  document.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => { selWish = +b.dataset.w; render(); }));
+  if (w) drawDetail(w);
+}
+
+function drawDetail(w) {
+  const sims = similar(w.title);
+  const st = { mode: w.catalogHint || sims.length ? "existing" : "new", catId: w.catalogHint || sims[0]?.id || catalog[0].id, newTitle: w.title, unit: "Stk.", budget: w.suggested ?? "", rejecting: false, reason: "" };
+  function draw() {
+    const m = mat(st.catId);
+    $("detail").innerHTML = `<div class="card">
+      <div class="card-h"><h2>${esc(w.title)}</h2><span class="badge b-warning" style="margin-left:auto"><i data-lucide="clock"></i>Afventer</span></div>
+      <div class="card-b" style="display:flex;flex-direction:column;gap:16px">
+        <dl class="kv">
+          <dt>Aktivitet</dt><dd>${esc(ACTIVITIES[w.act].name)} <span style="color:var(--text-muted)">(${esc(ACTIVITIES[w.act].team)})</span></dd>
+          <dt>Antal</dt><dd>${w.qty}</dd>
+          <dt>Lejrdage</dt><dd>${daysHtml(w.days)}</dd>
+          <dt>Link</dt><dd>${w.url ? `<a href="${esc(w.url)}" target="_blank" rel="noopener">${esc(w.url)}</a>` : `<span style="color:var(--text-muted)">Intet link</span>`}</dd>
+          <dt>Prisforslag</dt><dd>${w.suggested ? `${kr(w.suggested)} pr. enhed` : `<span style="color:var(--text-muted)">Intet forslag</span>`}</dd>
+          <dt>Note</dt><dd>${w.note ? esc(w.note) : `<span style="color:var(--text-muted)">Ingen note</span>`}</dd>
+          <dt>Aktivitetens budget</dt><dd>${kr(ACTIVITIES[w.act].budget)}, heraf ${kr(wishes.filter((x) => x.act === w.act && x.status === "godkendt").reduce((s, x) => s + (wishBudget(x) || 0), 0))} brugt efter budgetpris</dd>
+        </dl>
+        ${st.rejecting ? `
+          <div class="field"><label for="r-reason">Begrundelse for afvisning</label><textarea class="input" id="r-reason" placeholder="Fx Vi har den på lager, I får den udleveret.">${esc(st.reason)}</textarea><span class="help">Aktiviteten ser begrundelsen ved ønsket.</span></div>
+          <div class="actions"><button class="btn outline" type="button" id="r-cancel">Tilbage</button><button class="btn danger" type="button" id="r-ok"><i data-lucide="x"></i>Afvis ønske</button></div>
+        ` : `
+          <div class="field"><span class="lbl">Kobl ønsket til en katalogvare</span>
+            <div class="choice">
+              <label class="opt ${st.mode === "existing" ? "on" : ""}"><input type="radio" name="mode" value="existing" ${st.mode === "existing" ? "checked" : ""}><div style="flex:1;min-width:0"><div class="o-t">Eksisterende vare</div><div class="o-d">Ønsket lægges på en vare, der allerede er i kataloget.</div>
+                ${st.mode === "existing" ? `<div class="opt-body" style="padding-left:0;padding-top:10px">
+                  ${sims.length ? `<div class="hint"><i data-lucide="sparkles"></i><span>Ligner ${sims.map((s) => `<b>${esc(s.title)}</b>`).join(" og ")} i kataloget.</span></div>` : ""}
+                  <select class="input" id="d-cat">${catalog.map((c) => `<option value="${c.id}" ${c.id === st.catId ? "selected" : ""}>${esc(c.title)} (${esc(c.unit)}, ${kr(c.budget)})</option>`).join("")}</select>
+                  ${m ? `<span class="help">Aktiviteten belastes med ${w.qty} × ${kr(m.budget)} = <b>${kr(w.qty * m.budget)}</b> efter budgetpris.</span>` : ""}
+                </div>` : ""}</div></label>
+              <label class="opt ${st.mode === "new" ? "on" : ""}"><input type="radio" name="mode" value="new" ${st.mode === "new" ? "checked" : ""}><div style="flex:1;min-width:0"><div class="o-t">Opret ny vare</div><div class="o-d">Varen oprettes i kataloget ud fra ønsket, så andre aktiviteter også kan vælge den.</div>
+                ${st.mode === "new" ? `<div class="opt-body" style="padding-left:0;padding-top:10px">
+                  <div class="field"><label for="n-title">Titel i kataloget</label><input class="input" id="n-title" value="${esc(st.newTitle)}"></div>
+                  <div class="grid2">
+                    <div class="field"><label for="n-unit">Enhed</label><input class="input" id="n-unit" value="${esc(st.unit)}"></div>
+                    <div class="field"><label for="n-budget">Budgetpris pr. enhed (kr.)</label><input class="input" id="n-budget" type="number" min="0" value="${esc(st.budget)}"></div>
+                  </div>
+                </div>` : ""}</div></label>
+            </div>
+          </div>
+          <div class="actions"><button class="btn outline" type="button" id="reject"><i data-lucide="x"></i>Afvis</button><button class="btn" type="button" id="approve"><i data-lucide="check"></i>Godkend</button></div>
+        `}
+      </div></div>`;
+    icons();
+    const sync = () => {
+      if ($("n-title")) { st.newTitle = $("n-title").value; st.unit = $("n-unit").value; st.budget = $("n-budget").value === "" ? "" : +$("n-budget").value; }
+      if ($("r-reason")) st.reason = $("r-reason").value;
+    };
+    $("detail").querySelectorAll("input[name=mode]").forEach((r) => (r.onchange = () => { sync(); st.mode = r.value; draw(); }));
+    if ($("d-cat")) $("d-cat").onchange = (e) => { st.catId = +e.target.value; draw(); };
+    if ($("reject")) $("reject").onclick = () => { sync(); st.rejecting = true; draw(); $("r-reason").focus(); };
+    if ($("r-cancel")) $("r-cancel").onclick = () => { sync(); st.rejecting = false; draw(); };
+    if ($("r-ok")) $("r-ok").onclick = () => {
+      sync();
+      if (!st.reason.trim()) { $("r-reason").focus(); $("r-reason").style.borderColor = "var(--error)"; return; }
+      Object.assign(w, { status: "afvist", reason: st.reason.trim() }); toast("Ønsket er afvist"); render();
+    };
+    if ($("approve")) $("approve").onclick = () => {
+      sync();
+      let id = st.catId;
+      if (st.mode === "new") {
+        if (!st.newTitle.trim() || st.budget === "") { ($("n-budget").value === "" ? $("n-budget") : $("n-title")).focus(); return; }
+        id = nextCat++;
+        catalog.push({ id, title: st.newTitle.trim(), unit: st.unit || "Stk.", budget: st.budget, actual: null, url: w.url, desc: `Oprettet fra ønske fra ${ACTIVITIES[w.act].name}` });
+      }
+      Object.assign(w, { status: "godkendt", materialId: id, line: "godkendt" });
+      toast(`Godkendt som ${mat(id).title}`); render();
+    };
+  }
+  draw();
+}
+
+function viewCatalog() {
+  $("navbar").innerHTML = `<h1>Materialekatalog</h1><div class="right">
+    <button class="btn outline" type="button" id="merge" ${catSel.size < 2 ? "disabled" : ""}><i data-lucide="merge"></i>Læg sammen${catSel.size ? ` (${catSel.size})` : ""}</button>
+    <button class="btn" type="button" id="newcat"><i data-lucide="plus"></i>Ny vare</button></div>`;
+  const rows = catalog.map((m) => {
+    const ws = wishes.filter((w) => w.materialId === m.id && w.status === "godkendt");
+    return { m, units: ws.reduce((s, w) => s + w.qty, 0), acts: [...new Set(ws.map((w) => ACTIVITIES[w.act].name))] };
+  });
+  let body = MOCKNOTE("Vælg to varer, fx <b>Gaffatape sølv 50 m</b> og <b>Gaffa tape</b>, og tryk Læg sammen. Klik på en række for at sætte budgetpris og reel indkøbspris.");
+  body += `<div class="card"><div class="tbl-wrap"><table>
+    <thead><tr><th style="width:36px"><span class="sr" aria-hidden="true"></span></th><th>Vare</th><th>Enhed</th><th class="num">Budgetpris</th><th class="num">Reel pris</th><th class="num">Ønsket</th><th>Aktiviteter</th></tr></thead>
+    <tbody>${rows.map(({ m, units, acts }) => `<tr class="click" data-row="${m.id}">
+      <td><input type="checkbox" data-chk="${m.id}" ${catSel.has(m.id) ? "checked" : ""} aria-label="Vælg ${esc(m.title)}" style="accent-color:var(--primary)"></td>
+      <td><div class="t-title">${esc(m.title)}</div>${m.desc ? `<div class="t-sub">${esc(m.desc)}</div>` : ""}</td>
+      <td>${esc(m.unit)}</td>
+      <td class="num">${kr(m.budget)}</td>
+      <td class="num">${m.actual != null ? kr(m.actual) : `<span class="badge b-neutral">Ikke købt</span>`}</td>
+      <td class="num">${units || `<span style="color:var(--text-muted)">0</span>`}</td>
+      <td>${acts.length ? acts.map((a) => `<span class="badge b-neutral" style="margin:0 4px 4px 0">${esc(a)}</span>`).join("") : `<span style="color:var(--text-muted)">Ingen</span>`}</td>
+    </tr>`).join("")}</tbody></table></div></div>`;
+  $("view").innerHTML = body;
+  document.querySelectorAll("[data-chk]").forEach((c) => { c.onclick = (e) => e.stopPropagation(); c.onchange = () => { const id = +c.dataset.chk; c.checked ? catSel.add(id) : catSel.delete(id); render(); }; });
+  document.querySelectorAll("[data-row]").forEach((r) => (r.onclick = () => openCatForm(+r.dataset.row)));
+  $("newcat").onclick = () => openCatForm(null);
+  $("merge").onclick = openMerge;
+}
+
+function openCatForm(id) {
+  const m = id ? mat(id) : { title: "", unit: "Stk.", budget: "", actual: null, url: "", desc: "" };
+  const dlg = $("dlg"); dlg.className = "";
+  dlg.innerHTML = `<form class="dlg" id="cf">
+    <div class="dlg-h"><h3>${id ? "Rediger vare" : "Ny vare"}</h3><button class="iconbtn" type="button" id="x" aria-label="Luk"><i data-lucide="x"></i></button></div>
+    <div class="dlg-b">
+      <div class="field"><label for="c-title">Titel</label><input class="input" id="c-title" required value="${esc(m.title)}"></div>
+      <div class="grid2">
+        <div class="field"><label for="c-unit">Enhed</label><input class="input" id="c-unit" value="${esc(m.unit)}"><span class="help">Aktiviteter køber hele enheder.</span></div>
+        <div class="field"><label for="c-url">Link</label><input class="input" id="c-url" type="url" value="${esc(m.url)}" placeholder="https://"></div>
+        <div class="field"><label for="c-budget">Budgetpris pr. enhed (kr.)</label><input class="input" id="c-budget" type="number" min="0" required value="${esc(m.budget)}"></div>
+        <div class="field"><label for="c-actual">Reel pris pr. enhed (kr.)</label><input class="input" id="c-actual" type="number" min="0" value="${m.actual ?? ""}"><span class="help">Tomt betyder ikke købt endnu.</span></div>
+      </div>
+      <div class="field"><label for="c-desc">Beskrivelse</label><textarea class="input" id="c-desc">${esc(m.desc)}</textarea></div>
+    </div>
+    <div class="dlg-f">${id ? `<button class="btn danger" type="button" id="c-del" style="margin-right:auto"><i data-lucide="trash-2"></i>Slet</button>` : ""}<button class="btn outline" type="button" id="cancel">Annuller</button><button class="btn" type="submit">Gem vare</button></div>
+  </form>`;
+  icons();
+  $("x").onclick = $("cancel").onclick = () => dlg.close();
+  if ($("c-del")) $("c-del").onclick = () => {
+    if (wishes.some((w) => w.materialId === id && w.status === "godkendt")) { toast("Varen er i brug. Læg den sammen med en anden vare i stedet."); return; }
+    catalog = catalog.filter((x) => x.id !== id); dlg.close(); toast("Varen er slettet"); render();
+  };
+  $("cf").onsubmit = (e) => {
+    e.preventDefault();
+    const data = { title: $("c-title").value.trim(), unit: $("c-unit").value.trim() || "Stk.", url: $("c-url").value.trim(), budget: +$("c-budget").value || 0, actual: $("c-actual").value === "" ? null : +$("c-actual").value, desc: $("c-desc").value };
+    if (id) Object.assign(m, data); else catalog.push({ id: nextCat++, ...data });
+    dlg.close(); toast("Varen er gemt"); render();
+  };
+  dlg.showModal();
+}
+
+function openMerge() {
+  const items = [...catSel].map(mat);
+  let keep = items[0].id;
+  const dlg = $("dlg"); dlg.className = "";
+  function draw() {
+    const moved = wishes.filter((w) => catSel.has(w.materialId) && w.materialId !== keep);
+    const k = mat(keep);
+    dlg.innerHTML = `<div class="dlg">
+      <div class="dlg-h"><h3>Læg ${items.length} varer sammen</h3><button class="iconbtn" type="button" id="x" aria-label="Luk"><i data-lucide="x"></i></button></div>
+      <div class="dlg-b">
+        <div class="field"><span class="lbl">Hvilken vare skal beholdes?</span>
+          <div class="choice">${items.map((m) => `<label class="opt ${keep === m.id ? "on" : ""}"><input type="radio" name="keep" value="${m.id}" ${keep === m.id ? "checked" : ""}><div><div class="o-t">${esc(m.title)}</div><div class="o-d">${esc(m.unit)} · budget ${kr(m.budget)} · reel ${m.actual != null ? kr(m.actual) : "ikke købt"}</div></div></label>`).join("")}</div>
+        </div>
+        <div class="field"><span class="lbl">Ønsker, der flyttes til ${esc(k.title)}</span>
+          ${moved.length ? `<div class="card"><div class="tbl-wrap"><table><tbody>${moved.map((w) => `<tr><td>${esc(ACTIVITIES[w.act].name)}</td><td>${esc(w.title)}</td><td class="num">${w.qty} stk.</td><td class="num">${kr(k.budget * w.qty)}</td></tr>`).join("")}</tbody></table></div></div>` : `<span class="help">Ingen ønsker skal flyttes.</span>`}
+        </div>
+        <div class="hint"><i data-lucide="triangle-alert"></i><span>De andre varer slettes. Aktiviteternes budgetpris følger den vare, der beholdes. Aktiviteterne ser deres egen titel ved ønsket, og »Godkendt som ${esc(k.title)}« under den.</span></div>
+      </div>
+      <div class="dlg-f"><button class="btn outline" type="button" id="cancel">Annuller</button><button class="btn" type="button" id="ok"><i data-lucide="merge"></i>Læg sammen</button></div>
+    </div>`;
+    icons();
+    $("x").onclick = $("cancel").onclick = () => dlg.close();
+    dlg.querySelectorAll("input[name=keep]").forEach((r) => (r.onchange = () => { keep = +r.value; draw(); }));
+    $("ok").onclick = () => {
+      wishes.forEach((w) => { if (catSel.has(w.materialId)) w.materialId = keep; });
+      catalog = catalog.filter((m) => !catSel.has(m.id) || m.id === keep);
+      catSel = new Set(); dlg.close(); toast(`Lagt sammen i ${k.title}`); render();
+    };
+  }
+  draw(); dlg.showModal();
+}
+
+function viewPacking() {
+  $("navbar").innerHTML = `<h1>Indkøb og pakning</h1><div class="right">
+    <button class="btn outline" type="button" data-exp="Pakkeliste pr. aktivitet"><i data-lucide="file-spreadsheet"></i>Pakkelister</button>
+    <button class="btn outline" type="button" data-exp="Masterark"><i data-lucide="sheet"></i>Masterark</button></div>`;
+  const ok = wishes.filter((w) => w.status === "godkendt" && (packFilter.act === "all" || w.act === packFilter.act) && (packFilter.day === "all" || w.days.includes(+packFilter.day)));
+  const count = (s) => ok.filter((w) => w.line === s).length;
+  let body = MOCKNOTE("Hver godkendt linje går fra Godkendt til Indkøbt til Pakket. Pakkelister og masterark hentes som Excel. Lager, genbrug og flytteliste hver aften kommer i en senere epic.");
+  body += `<div class="card"><div class="card-h">
+      <div class="seg"><button type="button" data-pm="act" class="${packFilter.mode === "act" ? "on" : ""}"><i data-lucide="list-checks"></i>Pr. aktivitet</button><button type="button" data-pm="vare" class="${packFilter.mode === "vare" ? "on" : ""}"><i data-lucide="calendar-range"></i>Behov pr. dag</button></div>
+      <select class="input" id="pf-act" style="width:auto"><option value="all">Alle aktiviteter</option>${Object.entries(ACTIVITIES).map(([k, a]) => `<option value="${k}" ${packFilter.act === k ? "selected" : ""}>${esc(a.name)}</option>`).join("")}</select>
+      ${packFilter.mode === "act" ? `<select class="input" id="pf-day" style="width:auto"><option value="all">Alle dage</option>${DAYS.map((d) => `<option value="${d.id}" ${packFilter.day == d.id ? "selected" : ""}>${d.short} (${d.wd})</option>`).join("")}</select>` : ""}
+      <div class="progress" style="margin-left:auto"><span>${count("godkendt")} godkendt · ${count("indkobt")} indkøbt · ${count("pakket")} pakket</span>
+        <div class="meter"><i style="width:${ok.length ? (count("pakket") / ok.length) * 100 : 0}%;background:var(--success)"></i><i style="width:${ok.length ? (count("indkobt") / ok.length) * 100 : 0}%;background:var(--primary)"></i></div></div>
+    </div></div>`;
+
+  if (packFilter.mode === "act") {
+    const acts = [...new Set(ok.map((w) => w.act))];
+    body += acts.map((k) => {
+      const lines = ok.filter((w) => w.act === k);
+      return `<div class="card"><div class="card-h"><h2>${esc(ACTIVITIES[k].name)}</h2><span class="sub">${esc(ACTIVITIES[k].team)} · ${lines.length} linjer</span>
+        <button class="btn ghost sm" type="button" style="margin-left:auto" data-exp="Pakkeliste for ${esc(ACTIVITIES[k].name)}"><i data-lucide="download"></i>Pakkeliste</button></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Vare</th><th class="num">Antal</th><th>Lejrdage</th><th class="num">Reel pris</th><th>Status</th></tr></thead><tbody>
+        ${lines.map((w) => { const m = mat(w.materialId); return `<tr>
+          <td><div class="t-title">${esc(m.title)}</div><div class="t-sub">${esc(m.unit)}${m.title !== w.title ? ` · ønsket som »${esc(w.title)}«` : ""}</div></td>
+          <td class="num">${w.qty}</td><td>${daysHtml(w.days)}</td>
+          <td class="num">${wishActual(w) != null ? kr(wishActual(w)) : `<span style="color:var(--text-muted)">-</span>`}</td>
+          <td><div class="statusseg" role="group" aria-label="Status">${[["godkendt", "Godkendt"], ["indkobt", "Indkøbt"], ["pakket", "Pakket"]].map(([s, l]) => `<button type="button" class="s-${s} ${w.line === s ? "on" : ""}" data-line="${w.id}" data-s="${s}">${l}</button>`).join("")}</div></td>
+        </tr>`; }).join("")}</tbody></table></div></div>`;
+    }).join("") || `<div class="card"><div class="empty">Ingen godkendte materialer matcher filtrene.</div></div>`;
+  } else {
+    const ids = [...new Set(ok.map((w) => w.materialId))];
+    body += `<div class="card"><div class="card-h"><h2>Behov pr. vare og lejrdag</h2><span class="sub">Antal enheder i brug pr. dag. Grundlaget for turnus senere.</span></div>
+      <div class="tbl-wrap"><table class="matrix"><thead><tr><th>Vare</th><th class="num">I alt</th>${DAYS.map((d) => `<th class="num">${d.id}<br><span style="font-weight:400;color:var(--text-muted)">${d.wd}</span></th>`).join("")}</tr></thead><tbody>
+      ${ids.map((id) => {
+        const m = mat(id); const ws = ok.filter((w) => w.materialId === id);
+        const per = DAYS.map((d) => ws.filter((w) => w.days.includes(d.id)).reduce((s, w) => s + w.qty, 0));
+        const peak = Math.max(...per); const total = ws.reduce((s, w) => s + w.qty, 0);
+        return `<tr><td><div class="t-title">${esc(m.title)}</div><div class="t-sub">${esc(m.unit)} · ${ws.length} aktivitet${ws.length > 1 ? "er" : ""}</div></td><td class="num">${total}</td>
+          ${per.map((n) => `<td class="c ${n === 0 ? "z" : n === peak && peak < total ? "peak" : ""}">${n || "·"}</td>`).join("")}</tr>`;
+      }).join("")}</tbody></table></div>
+      <div class="card-b" style="border-top:1px solid var(--border);font-size:12px;color:var(--text-muted)">Markeret celle: dagens højeste behov er lavere end det samlede antal. Her kan genbrug på tværs af aktiviteter spare indkøb, når turnus bygges.</div></div>`;
+  }
+  $("view").innerHTML = body;
+  document.querySelectorAll("[data-pm]").forEach((b) => (b.onclick = () => { packFilter.mode = b.dataset.pm; render(); }));
+  $("pf-act").onchange = (e) => { packFilter.act = e.target.value; render(); };
+  if ($("pf-day")) $("pf-day").onchange = (e) => { packFilter.day = e.target.value; render(); };
+  document.querySelectorAll("[data-line]").forEach((b) => (b.onclick = () => { wishes.find((w) => w.id === +b.dataset.line).line = b.dataset.s; render(); }));
+  document.querySelectorAll("[data-exp]").forEach((b) => (b.onclick = () => toast(`${b.dataset.exp} hentes som Excel i den rigtige løsning`)));
+}
+
+$("p-team").onclick = () => { persona = "team"; go("aktivitet"); };
+$("p-mat").onclick = () => { persona = "mat"; go("oensker"); };
+$("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").close(); });
+window.addEventListener("hashchange", () => {
+  const r = route();
+  if (["oensker", "katalog", "pakning"].includes(r)) persona = "mat";
+  render();
+});
+if (["oensker", "katalog", "pakning"].includes(route())) persona = "mat";
+render();
+</script>

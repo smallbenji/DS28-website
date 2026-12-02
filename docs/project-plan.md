@@ -157,8 +157,11 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
 - Om det arkiverede frontend skal slettes, og om der skal skrives en
   designguide for Nuxt UI-frontenden. ([frontend.md](features/frontend.md))
 - Adgang til fremtidige formularskabeloner. ([forms.md](features/forms.md))
-- Materialesystemet og auditloggen er ikke bygget. Om og hvornår de skal
-  bygges, er ikke besluttet. ([admin-exports.md](features/admin-exports.md))
+- Auditloggen er ikke bygget. Om og hvornår den skal bygges, er ikke
+  besluttet. ([admin-exports.md](features/admin-exports.md))
+- Materialer: ændring af godkendte ønsker, frist for ønsker, deling af
+  enheder mellem aktiviteter, turnus og økonomis adgang.
+  ([materials.md](features/materials.md))
 
 ## Beslutningsindeks
 
@@ -175,6 +178,7 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
 | Filer, billeder og Google Drev | [features/files-google-drive.md](features/files-google-drive.md) | |
 | Adminområde, baggrundsjob, dataudtræk, auditlog | [features/admin-exports.md](features/admin-exports.md) | DS-70, DS-71, DS-83 |
 | Økonomi | [features/finance.md](features/finance.md) | DS-17, DS-72 til DS-82 |
+| Materialekatalog, ønsker, godkendelse og pakning | [features/materials.md](features/materials.md) | DS-82, DS-129 til DS-138 |
 | Historiske tilmeldinger fra 2024 | [features/historic-registration.md](features/historic-registration.md) | DS-22, DS-32 |
 | Formularskabeloner | [features/forms.md](features/forms.md) | |
 | Frontend, navigation, søgning, PWA | [features/frontend.md](features/frontend.md) | DS-94 |
