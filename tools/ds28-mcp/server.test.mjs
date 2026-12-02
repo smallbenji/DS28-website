@@ -115,6 +115,12 @@ function startStubServer() {
             if (search === "ingen") return send(200, []);
             return send(200, [{ id: "7", title: "Backend", placements: [{ boardId: "3", boardTitle: "Udvikling", columnTitle: "I gang", isDoneColumn: false }] }]);
         }
+        if (request.method === "GET" && request.url.startsWith("/api/v1/boards/cards/mine")) {
+            const includeCompleted = new URL(request.url, "http://localhost").searchParams.get("includeCompleted");
+            const open = { id: "42", title: "Fejl i tilmelding", priority: "1", dueDate: "2026-12-05", completedAt: null, sortOrder: "0", placements: [{ boardId: "1", boardTitle: "Vejfest", columnId: "2", columnTitle: "I gang", isDoneColumn: false, tags: [{ id: "5", name: "bug" }], isEpic: false, epicTitle: null, pullRequestCount: "2" }], waitingOn: [{ id: "7", isVisible: true, title: "Backend", isDone: false }] };
+            const done = { id: "9", title: "Afsluttet", priority: "0", dueDate: null, completedAt: "2026-12-01T10:00:00Z", sortOrder: null, placements: [{ boardId: "1", boardTitle: "Vejfest", columnId: "3", columnTitle: "Færdig", isDoneColumn: true, tags: [], isEpic: false, epicTitle: null, pullRequestCount: "0" }], waitingOn: [] };
+            return send(200, includeCompleted === "true" ? [open, done] : [open]);
+        }
         if (request.method === "POST" && request.url === "/api/v1/boards/1/cards/42/dependencies") {
             return readBody(body => {
                 if (body.dependsOnWorkItemId === 42) return send(400, "Et kort kan ikke vente på sig selv.");
@@ -222,7 +228,7 @@ test("MCP-serveren læser tavler og opretter kort gennem DS28-API'et", async () 
         assert.equal(init.result.protocolVersion, "2025-06-18");
 
         const tools = await client.call("tools/list", {});
-        assert.deepEqual(tools.result.tools.map(tool => tool.name), ["list_boards", "get_board", "create_card", "move_card", "update_card", "delete_card", "create_tag", "update_tag", "delete_tag", "search_cards", "add_dependency", "remove_dependency", "set_completion", "add_pull_request", "remove_pull_request"]);
+        assert.deepEqual(tools.result.tools.map(tool => tool.name), ["list_boards", "get_board", "create_card", "move_card", "update_card", "delete_card", "create_tag", "update_tag", "delete_tag", "search_cards", "list_my_cards", "add_dependency", "remove_dependency", "set_completion", "add_pull_request", "remove_pull_request"]);
 
         const boards = await client.call("tools/call", { name: "list_boards", arguments: {} });
         assert.match(boards.result.content[0].text, /id 1: Vejfest/);
@@ -242,6 +248,14 @@ test("MCP-serveren læser tavler og opretter kort gennem DS28-API'et", async () 
         assert.match(found.result.content[0].text, /DS-7 Backend \| Udvikling \(id 3\), kolonne I gang/);
         const none = await client.call("tools/call", { name: "search_cards", arguments: { search: "ingen" } });
         assert.equal(none.result.content[0].text, "Ingen kort fundet.");
+
+        const mine = await client.call("tools/call", { name: "list_my_cards", arguments: {} });
+        const mineText = mine.result.content[0].text;
+        assert.match(mineText, /^- DS-42 Fejl i tilmelding \| placeringer: Vejfest \(id 1\), kolonne I gang \(id 2\), tags: bug, 2 PR-links/);
+        assert.match(mineText, /høj prioritet \| frist 2026-12-05 \| venter på: DS-7 Backend \(ikke færdig\) \| egen plads 1$/);
+        assert.doesNotMatch(mineText, /DS-9/);
+        const mineAll = await client.call("tools/call", { name: "list_my_cards", arguments: { includeCompleted: true } });
+        assert.match(mineAll.result.content[0].text, /DS-9 Afsluttet \| placeringer: Vejfest \(id 1\), kolonne Færdig \(id 3\) \(færdig\) \| din del er klarmeldt/);
 
         const added = await client.call("tools/call", { name: "add_dependency", arguments: { boardId: 1, cardId: 42, dependsOnCardId: 7 } });
         assert.equal(added.result.content[0].text, "DS-42 venter nu på DS-7.");

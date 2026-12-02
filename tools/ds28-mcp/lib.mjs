@@ -175,6 +175,33 @@ export function formatCardSearch(cards) {
         .join("\n");
 }
 
+export function formatMyCards(cards) {
+    if (!cards?.length) return "Du har ingen kort.";
+
+    return cards
+        .map(card => {
+            const placements = (card.placements ?? [])
+                .map(placement => {
+                    const details = [`${placement.boardTitle} (id ${placement.boardId}), kolonne ${placement.columnTitle} (id ${placement.columnId})${placement.isDoneColumn ? " (færdig)" : ""}`];
+                    if (placement.tags?.length) details.push(`tags: ${placement.tags.map(tag => tag.name).join(", ")}`);
+                    if (placement.isEpic) details.push("epic");
+                    if (placement.epicTitle) details.push(`epic: ${placement.epicTitle}`);
+                    if (Number(placement.pullRequestCount) > 0) details.push(`${placement.pullRequestCount} PR-links`);
+                    return details.join(", ");
+                })
+                .join("; ");
+            const meta = [`placeringer: ${placements}`];
+            if (Number(card.priority) > 0) meta.push("høj prioritet");
+            if (Number(card.priority) < 0) meta.push("lav prioritet");
+            if (card.dueDate) meta.push(`frist ${card.dueDate}`);
+            if (card.waitingOn?.length) meta.push(`venter på: ${card.waitingOn.map(formatDependency).join(", ")}`);
+            if (card.completedAt) meta.push("din del er klarmeldt");
+            if (card.sortOrder !== null && card.sortOrder !== undefined) meta.push(`egen plads ${Number(card.sortOrder) + 1}`);
+            return `- DS-${card.id} ${card.title} | ${meta.join(" | ")}`;
+        })
+        .join("\n");
+}
+
 export function parseCliArguments(inputSchema, pairs) {
     const properties = inputSchema?.properties ?? {};
     const args = {};
