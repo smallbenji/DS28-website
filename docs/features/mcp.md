@@ -18,8 +18,8 @@ ansvarlige, PR-links), står kun i [AGENTS.md](../../AGENTS.md).
 
 - Værktøjerne er `list_boards`, `get_board`, `create_card`, `update_card`,
   `move_card`, `delete_card`, `create_tag`, `update_tag`, `delete_tag`,
-  `search_cards`, `add_dependency`, `remove_dependency`, `add_pull_request`,
-  `remove_pull_request` og `set_completion`. Navne, parametre og dansk tekst er
+  `search_cards`, `list_my_cards`, `add_dependency`, `remove_dependency`,
+  `add_pull_request`, `remove_pull_request` og `set_completion`. Navne, parametre og dansk tekst er
   ens i remote og stdio, så en agent kan skifte mellem dem.
 - Alle veje har samme adgang som brugerens egen konto: medlemskab,
   SysAdmin/CampAdmin og validering gælder uændret. Remote kalder `BoardService`
@@ -47,6 +47,12 @@ ansvarlige, PR-links), står kun i [AGENTS.md](../../AGENTS.md).
 - `get_board` viser kolonner, farver, tags, ansvarlige med »(klarmeldt)«,
   »venter på« og »blokerer« (skjulte kort som »(skjult kort)«), PR-links og
   epics (»epic: 3 af 7 færdige«, »epic: DS-17 <titel>«).
+- `list_my_cards` lister brugerens egne kort fra `GET
+  /api/v1/boards/cards/mine` i samme rækkefølge som siden »Mine kort«
+  (deadline, prioritet, nummer) med placeringer og kolonne-id'er, frist,
+  prioritet, tags, epic, antal PR-links, »venter på«, egen klarmelding og
+  »egen plads«. Klarmeldte og færdige kort kommer kun med
+  `includeCompleted=true`.
 - `set_completion` klarmelder kun ens egen del. `remove_dependency` fjerner
   relationen uanset retning.
 - Epic-parametre afvises på tavler uden udviklerfunktion, og målet kontrolleres
@@ -97,8 +103,9 @@ argumentparser, stdio-protokol og CLI mod en stub-API.
   Projects.
 - 2026-11-21, DS-40: `set_completion` og »(klarmeldt)« i `get_board`.
 - 2026-11-23, DS-102: Epics i MCP.
-- 2026-12-02, DS-143: Værktøjet `list_my_cards` skal liste brugerens kort på
-  tværs af tavler som siden »Mine kort« (DS-139). Ikke bygget endnu.
+- 2026-12-02, DS-143: Værktøjet `list_my_cards` lister brugerens kort på
+  tværs af tavler som siden »Mine kort« (DS-139), så agenter ikke skal hente
+  hele tavler for at finde dem.
 
 ## Åbne spørgsmål
 

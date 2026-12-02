@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline";
 import http from "node:http";
 import https from "node:https";
-import { formatBoard, formatBoards, formatCardSearch, matchUser, parseEnvFile, resolveColumn, resolveTagIds, toHtml, validateEpicArguments } from "./lib.mjs";
+import { formatBoard, formatBoards, formatCardSearch, formatMyCards, matchUser, parseEnvFile, resolveColumn, resolveTagIds, toHtml, validateEpicArguments } from "./lib.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const envPath = join(here, ".env");
@@ -435,6 +435,20 @@ const tools = [
         },
     },
     {
+        name: "list_my_cards",
+        description: "List the logged-in user's own DS28 cards across all boards the user can see: cards where the user is an assignee, sorted by due date (none last), priority and number. Each card shows its placements with board and column ids, due date, priority, tags, epic, PR count, the cards it waits on, the user's own completion and own sort position.",
+        inputSchema: {
+            type: "object",
+            properties: { includeCompleted: { type: "boolean", description: "true also includes cards where the user's part is completed or every placement is in a done column. Defaults to false." } },
+            additionalProperties: false,
+        },
+        handler: async args => {
+            const includeCompleted = args.includeCompleted === true || args.includeCompleted === "true";
+
+            return formatMyCards(await api("GET", `/api/v1/boards/cards/mine?includeCompleted=${includeCompleted}`));
+        },
+    },
+    {
         name: "add_dependency",
         description: "Make a DS28 card wait on another card, for example a frontend card waiting on a backend card. The other card may be on another board the user can see. Rejects self-dependencies, duplicates and cycles.",
         inputSchema: {
@@ -557,7 +571,7 @@ async function handleLine(line) {
                 protocolVersion: message.params?.protocolVersion ?? "2025-06-18",
                 capabilities: { tools: {} },
                 serverInfo: { name: "ds28-boards", version: "1.0.0" },
-                instructions: "Værktøjer til at læse og ændre kort på DS28 Kanban-tavler. Brug list_boards, derefter get_board for kolonne-id'er, kortnumre, farver og tag-id'er. Brug create_card, update_card, move_card eller delete_card til kort og create_tag, update_tag eller delete_tag til tavlens tags. Udeladte/null tagIds bevares ved opdatering; [] fjerner tags på denne tavle. Brug search_cards til at finde kort på tværs af tavler og add_dependency eller remove_dependency til at styre, hvilke kort et kort venter på. På udviklertavler styrer isEpic og epicCardId i create_card og update_card epics, og add_pull_request eller remove_pull_request styrer PR-links.",
+                instructions: "Værktøjer til at læse og ændre kort på DS28 Kanban-tavler. Brug list_boards, derefter get_board for kolonne-id'er, kortnumre, farver og tag-id'er. Brug create_card, update_card, move_card eller delete_card til kort og create_tag, update_tag eller delete_tag til tavlens tags. Udeladte/null tagIds bevares ved opdatering; [] fjerner tags på denne tavle. Brug search_cards til at finde kort på tværs af tavler, list_my_cards til brugerens egne kort og add_dependency eller remove_dependency til at styre, hvilke kort et kort venter på. På udviklertavler styrer isEpic og epicCardId i create_card og update_card epics, og add_pull_request eller remove_pull_request styrer PR-links.",
             });
         case "ping":
             return respond(message.id, {});

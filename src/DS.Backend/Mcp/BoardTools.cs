@@ -284,6 +284,15 @@ namespace DS.Backend.Mcp
             return BoardText.SearchResults(Unwrap(result));
         }
 
+        [McpServerTool(Name = "list_my_cards", ReadOnly = true)]
+        [Description("List the logged-in user's own DS28 cards across all boards the user can see: cards where the user is an assignee, sorted by due date (none last), priority and number. Each card shows its placements with board and column ids, due date, priority, tags, epic, PR count, the cards it waits on, the user's own completion and own sort position.")]
+        public async Task<string> ListMyCards([Description("true also includes cards where the user's part is completed or every placement is in a done column. Defaults to false.")] bool includeCompleted = false)
+        {
+            var result = await boards.GetMyCards(await ActorAsync(), includeCompleted);
+
+            return BoardText.MyCards(Unwrap(result));
+        }
+
         [McpServerTool(Name = "add_dependency")]
         [Description("Make a DS28 card wait on another card, for example a frontend card waiting on a backend card. The other card may be on another board the user can see. Rejects self-dependencies, duplicates and cycles.")]
         public async Task<string> AddDependency(
@@ -468,6 +477,35 @@ namespace DS.Backend.Mcp
             }).ToList();
 
             return lines.Count == 0 ? "Ingen kort fundet." : string.Join("\n", lines);
+        }
+
+        public static string MyCards(IEnumerable<MyCardDto> cards)
+        {
+            var lines = cards.Select(card =>
+            {
+                var placements = card.Placements.Select(placement =>
+                {
+                    var details = new List<string> { $"{placement.BoardTitle} (id {placement.BoardId}), kolonne {placement.ColumnTitle} (id {placement.ColumnId}){(placement.IsDoneColumn ? " (færdig)" : "")}" };
+                    if (placement.Tags.Count > 0) details.Add($"tags: {string.Join(", ", placement.Tags.Select(tag => tag.Name))}");
+                    if (placement.IsEpic) details.Add("epic");
+                    if (!string.IsNullOrEmpty(placement.EpicTitle)) details.Add($"epic: {placement.EpicTitle}");
+                    if (placement.PullRequestCount > 0) details.Add($"{placement.PullRequestCount} PR-links");
+
+                    return string.Join(", ", details);
+                });
+                var meta = new List<string> { $"placeringer: {string.Join("; ", placements)}" };
+
+                if (card.Priority > 0) meta.Add("høj prioritet");
+                if (card.Priority < 0) meta.Add("lav prioritet");
+                if (card.DueDate.HasValue) meta.Add($"frist {card.DueDate.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
+                if (card.WaitingOn.Count > 0) meta.Add($"venter på: {string.Join(", ", card.WaitingOn.Select(Dependency))}");
+                if (card.CompletedAt.HasValue) meta.Add("din del er klarmeldt");
+                if (card.SortOrder.HasValue) meta.Add($"egen plads {card.SortOrder.Value + 1}");
+
+                return $"- DS-{card.Id} {card.Title} | {string.Join(" | ", meta)}";
+            }).ToList();
+
+            return lines.Count == 0 ? "Du har ingen kort." : string.Join("\n", lines);
         }
 
         private static string Epic(IEnumerable<WorkItemDto> cards, int epicCardId)
