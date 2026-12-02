@@ -109,6 +109,7 @@ import BoardService from "@/Services/BoardService";
 import { useBoardStore } from "@/Stores/BoardStore";
 import { useNotify } from "@/lib/notify";
 import { currentCopenhagenDate, useMyCardCompletion } from "@/lib/board/myCardCompletion";
+import { useMyBoardsLiveUpdates } from "@/lib/board/boardLiveUpdates";
 import BoardCardModal from "@/Components/Board/BoardCardModal.vue";
 import MyCardRow from "@/Components/Board/MyCardRow.vue";
 
@@ -297,6 +298,9 @@ function toggleGroup(key: string) {
 }
 
 const { completingId, toggleCompletion } = useMyCardCompletion(loadCards);
+const liveUpdates = useMyBoardsLiveUpdates(() => {
+    if (draggedId.value === null) void loadCards();
+});
 
 async function loadCards() {
     loading.value = true;
@@ -332,6 +336,7 @@ watch(cardOpen, (open) => {
 onMounted(() => {
     dateRefresh = setInterval(() => { today.value = currentCopenhagenDate(); }, 60000);
     void loadCards();
+    void liveUpdates.connect();
 });
 
 onBeforeUnmount(() => clearInterval(dateRefresh));

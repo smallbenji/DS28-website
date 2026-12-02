@@ -13,12 +13,25 @@ namespace DS.Backend.Services
     {
         public async Task JoinBoard(int boardId)
         {
-            var actor = new BoardActor(
-                userManager.GetUserId(Context.User),
-                Context.User.IsInRole(nameof(AppGroups.SysAdmin)) || Context.User.IsInRole(nameof(AppGroups.CampAdmin)));
-            if (!await boardService.VisibleBoards(actor).AnyAsync(board => board.Id == boardId)) return;
+            if (!await boardService.VisibleBoards(GetActor()).AnyAsync(board => board.Id == boardId)) return;
 
             await Groups.AddToGroupAsync(Context.ConnectionId, GroupName(boardId));
+        }
+
+        public async Task JoinMyBoards()
+        {
+            var boardIds = await boardService.VisibleBoards(GetActor()).Select(board => board.Id).ToListAsync();
+            foreach (var boardId in boardIds)
+            {
+                await Groups.AddToGroupAsync(Context.ConnectionId, GroupName(boardId));
+            }
+        }
+
+        private BoardActor GetActor()
+        {
+            return new BoardActor(
+                userManager.GetUserId(Context.User),
+                Context.User.IsInRole(nameof(AppGroups.SysAdmin)) || Context.User.IsInRole(nameof(AppGroups.CampAdmin)));
         }
 
         public static string GroupName(int boardId)

@@ -147,8 +147,9 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
 - Board: oprydning af døde domænelinks, "smart boards", visning af hvem der
   klarmeldte for en anden, og om kortdialogen også skal ændre adressen.
   ([boards.md](features/boards.md))
-- Mine kort (DS-139): skjules klarmeldte og færdige kort som standard, og
-  hvilken tavle åbnes et kort på flere tavler på?
+- Mine kort (DS-139): skjules klarmeldte og færdige kort som standard,
+  hvilken tavle åbnes et kort på flere tavler på, og skal menupunktet vise
+  antallet af åbne kort?
   ([boards.md](features/boards.md))
 - Google Drev: konfiguration, skabeloner, omdøbning, deling og udløbne tokens.
   ([files-google-drive.md](features/files-google-drive.md))
