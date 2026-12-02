@@ -157,6 +157,27 @@ namespace DS.Domain.DTOs
         public bool IsDoneColumn { get; set; }
     }
 
+    public class MyCardDto
+    {
+        public int Id { get; set; }
+        public string Title { get; set; }
+        public string Color { get; set; }
+        public DateOnly? DueDate { get; set; }
+        public int Priority { get; set; }
+        public DateTime? CompletedAt { get; set; }
+        public List<WorkItemAssigneeDto> Assignees { get; set; } = [];
+        public List<MyCardPlacementDto> Placements { get; set; } = [];
+        public List<WorkItemDependencyDto> WaitingOn { get; set; } = [];
+    }
+
+    public class MyCardPlacementDto : WorkItemPlacementDto
+    {
+        public List<BoardTagDto> Tags { get; set; } = [];
+        public bool IsEpic { get; set; }
+        public string EpicTitle { get; set; }
+        public int PullRequestCount { get; set; }
+    }
+
     public class BoardCreateDto
     {
         public string Title { get; set; }

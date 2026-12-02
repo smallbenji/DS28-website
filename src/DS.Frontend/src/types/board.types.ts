@@ -111,6 +111,25 @@ export interface WorkItemPlacementDto {
     isDoneColumn: boolean;
 }
 
+export interface MyCardPlacementDto extends WorkItemPlacementDto {
+    tags: BoardTagDto[];
+    isEpic: boolean;
+    epicTitle: string | null;
+    pullRequestCount: number;
+}
+
+export interface MyCardDto {
+    id: number;
+    title: string;
+    color: string | null;
+    dueDate: string | null;
+    priority: number;
+    completedAt: string | null;
+    assignees: WorkItemAssigneeDto[];
+    placements: MyCardPlacementDto[];
+    waitingOn: WorkItemDependencyDto[];
+}
+
 export interface BoardCreateDto {
     title: string;
     description: string | null;

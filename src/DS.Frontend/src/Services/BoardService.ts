@@ -9,6 +9,7 @@ import type {
     BoardSummaryDto,
     BoardUpdateDto,
     BoardMemberDto,
+    MyCardDto,
     WorkItemCreateDto,
     WorkItemMoveDto,
     WorkItemPlacementCreateDto,
@@ -70,6 +71,13 @@ export default class BoardService {
     public async searchAssignees(search: string, boardId: number): Promise<BoardMemberDto[]> {
         return safeApiCall(async () => {
             const data = await apiGet<BoardMemberDto[]>("/api/v1/boards/assignees", { params: { search, boardId } });
+            return Array.isArray(data) ? data : [];
+        }, []);
+    }
+
+    public async getMyCards(includeCompleted: boolean): Promise<MyCardDto[]> {
+        return safeApiCall(async () => {
+            const data = await apiGet<MyCardDto[]>("/api/v1/boards/cards/mine", { params: { includeCompleted } });
             return Array.isArray(data) ? data : [];
         }, []);
     }

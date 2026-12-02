@@ -97,6 +97,8 @@ argumentparser, stdio-protokol og CLI mod en stub-API.
   Projects.
 - 2026-11-21, DS-40: `set_completion` og »(klarmeldt)« i `get_board`.
 - 2026-11-23, DS-102: Epics i MCP.
+- 2026-12-02, DS-143: Værktøjet `list_my_cards` skal liste brugerens kort på
+  tværs af tavler som siden »Mine kort« (DS-139). Ikke bygget endnu.
 
 ## Åbne spørgsmål
 
