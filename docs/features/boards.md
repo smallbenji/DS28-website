@@ -168,12 +168,12 @@ arbejdsgangen for kort i udviklingen står i [AGENTS.md](../../AGENTS.md).
   Endpointet kræver, at brugeren er ansvarlig på alle kortene. Mens der
   søges eller filtreres, kan intet flyttes.
 - Cirklen klarmelder brugerens del via den primære placering, og beskeden har
-  »Fortryd«.
-- HQ-forsiden viser for brugere med `BoardView` boksen »Dine næste kort« med
-  de første fem åbne kort i standardrækkefølgen (deadline, prioritet), samme
-  klarmelding og et link til siden. Klik åbner kortets side på den primære
-  placerings tavle. Klik åbner kortdialogen på den primære placerings tavle, og
+  »Fortryd«. Klik åbner kortdialogen på den primære placerings tavle, og
   listen hentes igen, når dialogen lukkes. Listen opdateres ikke live.
+- HQ-forsiden viser for brugere med `BoardView` boksen »Dine næste kort« under
+  genvejene med de første fem åbne kort i standardrækkefølgen (deadline,
+  prioritet), samme klarmelding og et link til siden. Klik åbner kortets side
+  på den primære placerings tavle.
 
 ### Live opdatering
 

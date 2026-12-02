@@ -13,8 +13,6 @@
                 <h1 class="text-2xl font-semibold text-highlighted">Hej {{ firstName }}</h1>
                 <p class="mt-1 text-muted">Her er dine genveje i HQ.</p>
 
-                <MyCardsWidget v-if="canSeeBoards" class="mt-6" />
-
                 <div v-if="loading" class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <USkeleton v-for="index in 6" :key="index" class="h-24" />
                 </div>
@@ -26,6 +24,8 @@
                 <div v-else class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <ShortcutCard v-for="shortcut in shortcuts" :key="shortcut.to" :shortcut="shortcut" />
                 </div>
+
+                <MyCardsWidget v-if="canSeeBoards" class="mt-6" />
 
                 <p v-if="Version.version" class="mt-8 text-center text-sm text-muted">{{ Version.version }}</p>
             </div>
