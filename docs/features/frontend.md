@@ -34,7 +34,9 @@ Frontend i [AGENTS.md](../../AGENTS.md).
 
 ### Forsiden og søgning
 
-- `/` viser HQ-genvejene fra `/api/v1/home` og versionen. Backendens Font
+- `/` viser HQ-genvejene fra `/api/v1/home`, derunder boksen »Dine næste
+  kort« for brugere med `BoardView` (se [boards.md](boards.md)), og
+  versionen. Backendens Font
   Awesome-navne oversættes til Lucide-ikoner i `lib/hqShortcuts.ts`. Interne
   genveje åbner i routeren, eksterne med almindelig sideindlæsning.
 - Den globale søgning er Nuxt UI's `UDashboardSearch` (`GlobalSearch.vue`),

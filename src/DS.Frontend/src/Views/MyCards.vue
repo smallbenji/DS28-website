@@ -104,12 +104,11 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { useToast } from "@nuxt/ui/composables";
 import type { MyCardDto } from "@/types";
 import BoardService from "@/Services/BoardService";
 import { useBoardStore } from "@/Stores/BoardStore";
-import { useMeStore } from "@/Stores/MeStore";
 import { useNotify } from "@/lib/notify";
+import { currentCopenhagenDate, useMyCardCompletion } from "@/lib/board/myCardCompletion";
 import BoardCardModal from "@/Components/Board/BoardCardModal.vue";
 import MyCardRow from "@/Components/Board/MyCardRow.vue";
 
@@ -118,9 +117,7 @@ type QuickFilter = "all" | "overdue" | "week" | "waiting";
 
 const boardService = new BoardService();
 const boardStore = useBoardStore();
-const meStore = useMeStore();
 const notify = useNotify();
-const toast = useToast();
 
 const cards = ref<MyCardDto[]>([]);
 const loading = ref(false);
@@ -130,10 +127,9 @@ const boardFilter = ref("all");
 const grouping = ref<Grouping>("deadline");
 const quickFilter = ref<QuickFilter>("all");
 const collapsed = ref(new Set<string>(["finished"]));
-const completingId = ref<number | null>(null);
 const draggedId = ref<number | null>(null);
 const dropTarget = ref<{ id: number; position: "before" | "after" } | null>(null);
-const today = ref(currentDate());
+const today = ref(currentCopenhagenDate());
 let dateRefresh: ReturnType<typeof setInterval> | undefined;
 
 const cardOpen = ref(false);
@@ -300,6 +296,8 @@ function toggleGroup(key: string) {
     collapsed.value = next;
 }
 
+const { completingId, toggleCompletion } = useMyCardCompletion(loadCards);
+
 async function loadCards() {
     loading.value = true;
     try {
@@ -307,46 +305,6 @@ async function loadCards() {
     } finally {
         loading.value = false;
     }
-}
-
-async function setCompletion(card: MyCardDto, completed: boolean) {
-    const userId = meStore.Me?.id;
-    const placement = card.placements[0];
-    if (!userId || !placement) return false;
-
-    completingId.value = Number(card.id);
-    try {
-        await boardService.setCompletion(Number(placement.boardId), Number(card.id), userId, completed);
-        return true;
-    } catch {
-        notify.error("Klarmeldingen kunne ikke gemmes.");
-        return false;
-    } finally {
-        completingId.value = null;
-    }
-}
-
-async function toggleCompletion(card: MyCardDto) {
-    const completed = !card.completedAt;
-    if (!await setCompletion(card, completed)) return;
-
-    await loadCards();
-    if (!completed) return;
-
-    toast.add({
-        title: `DS-${card.id}: din del er klarmeldt`,
-        description: "Kortet bliver i sin kolonne.",
-        color: "success",
-        icon: "i-lucide-circle-check",
-        actions: [{
-            label: "Fortryd",
-            color: "neutral",
-            variant: "outline",
-            onClick: async () => {
-                if (await setCompletion(card, false)) await loadCards();
-            }
-        }]
-    });
 }
 
 async function openCard(card: MyCardDto) {
@@ -365,10 +323,6 @@ async function openCard(card: MyCardDto) {
     cardOpen.value = true;
 }
 
-function currentDate() {
-    return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Copenhagen" }).format(new Date());
-}
-
 watch(includeCompleted, () => { void loadCards(); });
 
 watch(cardOpen, (open) => {
@@ -376,7 +330,7 @@ watch(cardOpen, (open) => {
 });
 
 onMounted(() => {
-    dateRefresh = setInterval(() => { today.value = currentDate(); }, 60000);
+    dateRefresh = setInterval(() => { today.value = currentCopenhagenDate(); }, 60000);
     void loadCards();
 });
 

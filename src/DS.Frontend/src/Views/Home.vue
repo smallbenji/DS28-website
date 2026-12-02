@@ -25,6 +25,8 @@
                     <ShortcutCard v-for="shortcut in shortcuts" :key="shortcut.to" :shortcut="shortcut" />
                 </div>
 
+                <MyCardsWidget v-if="canSeeBoards" class="mt-6" />
+
                 <p v-if="Version.version" class="mt-8 text-center text-sm text-muted">{{ Version.version }}</p>
             </div>
         </template>
@@ -38,6 +40,7 @@ import { useMeStore } from "@/Stores/MeStore";
 import { useVersionStore } from "@/Stores/VersionStore";
 import { toHqShortcut } from "@/lib/hqShortcuts";
 import ShortcutCard from "@/Components/ShortcutCard.vue";
+import MyCardsWidget from "@/Components/Board/MyCardsWidget.vue";
 
 const meStore = useMeStore();
 const versionStore = useVersionStore();
@@ -57,6 +60,7 @@ onMounted(async () => {
     }
 });
 
+const canSeeBoards = computed(() => Me.value?.appRoles.includes("BoardView") ?? false);
 const firstName = computed(() => Me.value?.name.split(" ")[0] ?? "");
 const shortcuts = computed(() => Hq.value.shortcuts.map(toHqShortcut));
 </script>
