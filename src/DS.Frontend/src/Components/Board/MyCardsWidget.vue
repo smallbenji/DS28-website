@@ -32,6 +32,7 @@ import { useRouter } from "vue-router";
 import type { MyCardDto } from "@/types";
 import BoardService from "@/Services/BoardService";
 import { currentCopenhagenDate, useMyCardCompletion } from "@/lib/board/myCardCompletion";
+import { useMyBoardsLiveUpdates } from "@/lib/board/boardLiveUpdates";
 import MyCardRow from "@/Components/Board/MyCardRow.vue";
 
 const maxCards = 5;
@@ -48,6 +49,7 @@ const openCount = computed(() => cards.value.length);
 const nextCards = computed(() => cards.value.slice(0, maxCards));
 
 const { completingId, toggleCompletion } = useMyCardCompletion(loadCards);
+const liveUpdates = useMyBoardsLiveUpdates(() => { void loadCards(); });
 
 async function loadCards() {
     loading.value = true;
@@ -68,6 +70,7 @@ async function openCard(card: MyCardDto) {
 onMounted(() => {
     dateRefresh = setInterval(() => { today.value = currentCopenhagenDate(); }, 60000);
     void loadCards();
+    void liveUpdates.connect();
 });
 
 onBeforeUnmount(() => clearInterval(dateRefresh));

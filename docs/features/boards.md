@@ -169,7 +169,7 @@ arbejdsgangen for kort i udviklingen står i [AGENTS.md](../../AGENTS.md).
   søges eller filtreres, kan intet flyttes.
 - Cirklen klarmelder brugerens del via den primære placering, og beskeden har
   »Fortryd«. Klik åbner kortdialogen på den primære placerings tavle, og
-  listen hentes igen, når dialogen lukkes. Listen opdateres ikke live.
+  listen hentes igen, når dialogen lukkes.
 - HQ-forsiden viser for brugere med `BoardView` boksen »Dine næste kort« under
   genvejene med de første fem åbne kort i standardrækkefølgen (deadline,
   prioritet), samme klarmelding og et link til siden. Klik åbner kortets side
@@ -180,6 +180,10 @@ arbejdsgangen for kort i udviklingen står i [AGENTS.md](../../AGENTS.md).
 - En åben tavle opdaterer sig gennem SignalR på `/api/v1/boards/hub`.
   `BoardService` udsender hændelser gennem `IBoardEventPublisher`, så ændringer
   fra MCP og andre brugere også vises. Hubben bruger samme synlighed som API'et.
+- »Mine kort« og boksen på HQ-forsiden kalder `JoinMyBoards`, som melder
+  forbindelsen ind på alle tavler, brugeren kan se, og henter listen igen, når
+  en af dem ændres. Hændelsen indeholder kun tavlens id. Tavler, brugeren får
+  adgang til efter indlæsning, følges først ved næste indlæsning.
 - Frontenden genindlæser tavlen samlet med kort forsinkelse, springer over
   under træk og genopretter forbindelsen automatisk. Kortdialogen beholder
   sine egne felter; sidste gemning vinder.
@@ -259,8 +263,8 @@ tavleindstillingerne. Deaktivering skjuler data uden at slette dem og afviser
   forsvinder med tildelingen), en boks på HQ-forsiden (DS-141), live opdatering
   (DS-142) og MCP-værktøjet `list_my_cards` (DS-143). DS-139 byggede API'et
   og siden. Grupperingen »Status« blev til »Kolonne«, fordi kolonner ikke
-  har en fælles status ud over færdig, og antallet ved menupunktet venter på
-  live opdatering.
+  har en fælles status ud over færdig. Antallet ved menupunktet fra
+  mockuppen er ikke bygget.
 
 ## Åbne spørgsmål
 
@@ -268,6 +272,8 @@ tavleindstillingerne. Deaktivering skjuler data uden at slette dem og afviser
   placeringer skjules som standard, og et kort på flere tavler åbnes på den
   første placering, der ikke er færdig. Det er bygget sådan efter mockuppen,
   men ikke bekræftet.
+- Skal menupunktet »Mine kort« vise antallet af åbne kort som i mockuppen? Det
+  kræver en live forbindelse i sidebaren på alle sider.
 
 - `BoardView` gater brugerfladen, men API'et kræver kun login og medlemskab.
   Er det tilsigtet, at en bruger uden `BoardView` kan være medlem af en tavle
