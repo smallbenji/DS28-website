@@ -55,7 +55,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import type { DropdownMenuItem, NavigationMenuItem } from "@nuxt/ui";
 import { storeToRefs } from "pinia";
 import { useMeStore } from "@/Stores/MeStore";
@@ -65,6 +65,7 @@ import ImpersonationModal from "@/Components/ImpersonationModal.vue";
 import AuthService from "@/Services/AuthService";
 import { useNotify } from "@/lib/notify";
 
+const route = useRoute();
 const router = useRouter();
 const meStore = useMeStore();
 const { Me } = storeToRefs(meStore);
@@ -88,7 +89,13 @@ const moduleItems = computed<NavigationMenuItem[]>(() => {
         items.push({
             label: "Tavler",
             icon: "i-lucide-columns-3",
-            to: "/board"
+            to: "/board",
+            active: route.path.startsWith("/board") && !route.path.startsWith("/board/mine")
+        });
+        items.push({
+            label: "Mine kort",
+            icon: "i-lucide-list-todo",
+            to: "/board/mine"
         });
     }
 

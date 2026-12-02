@@ -88,6 +88,84 @@ namespace DS.Application.Services.Boards
             return new ServiceResult<List<WorkItemSearchResultDto>>(ServiceOutcome.Success, results);
         }
 
+        public async Task<ServiceResult<List<MyCardDto>>> GetMyCards(BoardActor actor, bool includeCompleted)
+        {
+            var userId = actor.UserId;
+            var visibleBoardIds = VisibleBoards(actor).Select(board => board.Id);
+            var cards = await dataDb.BoardCards
+                .AsNoTracking()
+                .Where(card => visibleBoardIds.Contains(card.BoardId) && card.WorkItem.DeletedAt == null)
+                .Where(card => card.WorkItem.Assignees.Any(assignee => assignee.UserId == userId))
+                .Include(card => card.Board)
+                .Include(card => card.Column)
+                .Include(card => card.WorkItem).ThenInclude(item => item.Assignees).ThenInclude(assignee => assignee.User).ThenInclude(user => user.ProfilePicture)
+                .Include(card => card.Tags).ThenInclude(link => link.BoardTag)
+                .Include(card => card.PullRequests)
+                .Include(card => card.EpicBoardCard).ThenInclude(epic => epic.WorkItem)
+                .AsSplitQuery()
+                .ToListAsync();
+
+            var myCards = new List<MyCardDto>();
+            foreach (var group in cards.GroupBy(card => card.WorkItemId))
+            {
+                var item = group.First().WorkItem;
+                var completedAt = item.Assignees.First(assignee => assignee.UserId == userId).CompletedAt;
+                var placements = group
+                    .OrderBy(card => card.Column.IsDoneColumn).ThenBy(card => card.Board.Title).ThenBy(card => card.Id)
+                    .Select(ToMyCardPlacementDto)
+                    .ToList();
+                var isFinished = completedAt.HasValue || placements.All(placement => placement.IsDoneColumn);
+                if (isFinished && !includeCompleted) continue;
+
+                myCards.Add(new MyCardDto
+                {
+                    Id = item.Id,
+                    Title = item.Title,
+                    Color = item.Color,
+                    DueDate = item.DueDate,
+                    Priority = item.Priority,
+                    CompletedAt = completedAt,
+                    Assignees = item.Assignees.OrderBy(assignee => assignee.User.FirstName)
+                        .ThenBy(assignee => assignee.User.LastName).ThenBy(assignee => assignee.UserId)
+                        .Select(assignee => new WorkItemAssigneeDto(assignee)).ToList(),
+                    Placements = placements,
+                });
+            }
+
+            var dependencies = await LoadDependenciesAsync(actor, myCards.Select(card => card.Id).ToList());
+            foreach (var card in myCards)
+            {
+                if (dependencies.TryGetValue(card.Id, out var cardDependencies)) card.WaitingOn = cardDependencies.WaitingOn;
+            }
+
+            var ordered = myCards
+                .OrderBy(card => card.DueDate == null).ThenBy(card => card.DueDate)
+                .ThenByDescending(card => card.Priority).ThenBy(card => card.Id)
+                .ToList();
+
+            return new ServiceResult<List<MyCardDto>>(ServiceOutcome.Success, ordered);
+        }
+
+        private static MyCardPlacementDto ToMyCardPlacementDto(BoardCard card)
+        {
+            var isDeveloperBoard = card.Board.IsDeveloperBoard;
+
+            return new MyCardPlacementDto
+            {
+                BoardId = card.BoardId,
+                BoardTitle = card.Board.Title,
+                BoardIcon = card.Board.Icon,
+                ColumnId = card.ColumnId,
+                ColumnTitle = card.Column.Title,
+                IsDoneColumn = card.Column.IsDoneColumn,
+                Tags = card.Tags.OrderBy(link => link.BoardTag.Name).ThenBy(link => link.BoardTagId)
+                    .Select(link => new BoardTagDto { Id = link.BoardTagId, Name = link.BoardTag.Name, Color = link.BoardTag.Color }).ToList(),
+                IsEpic = isDeveloperBoard && card.IsEpic,
+                EpicTitle = isDeveloperBoard ? card.EpicBoardCard?.WorkItem?.Title : null,
+                PullRequestCount = isDeveloperBoard ? card.PullRequests.Count : 0,
+            };
+        }
+
         public async Task<ServiceResult> UpdatePullRequestLink(BoardActor actor, int id, int workItemId, string url, bool remove)
         {
             var board = await GetBoardAsync(id);

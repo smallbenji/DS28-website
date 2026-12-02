@@ -101,6 +101,11 @@ const routes: RouteRecordRaw[] = [
                 meta: { pageTitle: "Tavler", requiredRole: "BoardView" }
             },
             {
+                path: "board/mine",
+                component: () => import("@/Views/MyCards.vue"),
+                meta: { pageTitle: "Mine kort", requiredRole: "BoardView" }
+            },
+            {
                 path: "board/:id",
                 component: () => import("@/Views/BoardDetail.vue"),
                 meta: { pageTitle: "Tavle", requiredRole: "BoardView" }

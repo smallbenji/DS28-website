@@ -143,6 +143,28 @@ arbejdsgangen for kort i udviklingen står i [AGENTS.md](../../AGENTS.md).
 - Kortsøgningen (`GET /api/v1/boards/cards/search`) finder ikke-slettede kort
   på synlige tavler, højst 10.
 
+### Mine kort
+
+- `/board/mine` (menupunktet »Mine kort« under Tavler) kræver `BoardView`
+  og viser kort, hvor brugeren er ansvarlig, på alle tavler brugeren kan se.
+  SysAdmin og CampAdmin ser derfor også egne kort på tavler, de ikke er
+  medlem af.
+- `GET /api/v1/boards/cards/mine` returnerer ét element pr. kort med
+  brugerens klarmelding, ansvarlige, »Venter på« og placeringerne med kolonne,
+  tags, epic og antal PR-links. Placeringer, der ikke er færdige, står først;
+  den første er kortets primære placering. Uden `includeCompleted=true`
+  udelades kort med egen klarmelding og kort, hvis placeringer alle står i en
+  færdig-kolonne. Listen sorteres efter deadline (uden deadline sidst),
+  prioritet og nummer.
+- Siden har tal for åbne, overskredne, deadline inden 7 dage og ventende kort,
+  som også er hurtigfiltre, samt søgning, tavlefilter og gruppering efter
+  deadline (Overskredet, I dag og i morgen, Denne uge, Senere, Uden
+  deadline), tavle eller kolonne. Tavle og kolonne følger den primære
+  placering.
+- Cirklen klarmelder brugerens del via den primære placering, og beskeden har
+  »Fortryd«. Klik åbner kortdialogen på den primære placerings tavle, og
+  listen hentes igen, når dialogen lukkes. Listen opdateres ikke live.
+
 ### Live opdatering
 
 - En åben tavle opdaterer sig gennem SignalR på `/api/v1/boards/hub`.
@@ -218,8 +240,23 @@ tavleindstillingerne. Deaktivering skjuler data uden at slette dem og afviser
   domænemodel, API, MCP og frontendtyper. DS-122 dropper kolonnen i en
   senere migration (expand/contract), som først må udgives efter DS-121, så
   den forrige udgivelse kan redeployes.
+- 2026-12-02, DS-139: Mockuppen af »Mine kort« (`docs/mockups/mine-kort.html`)
+  er godkendt. Siden samler brugerens kort fra alle tavler, brugeren kan se,
+  og supplerer tavlefilteret »Mine kort«, som kun virker på én tavle. Cirklen
+  klarmelder kun brugerens egen del og flytter ikke kortet, og klik åbner den
+  samme kortdialog som på tavlen. Første version omfatter også personlig
+  rækkefølge (DS-140), en boks på HQ-forsiden (DS-141), live opdatering
+  (DS-142) og MCP-værktøjet `list_my_cards` (DS-143). DS-139 byggede API'et
+  og siden. Grupperingen »Status« blev til »Kolonne«, fordi kolonner ikke
+  har en fælles status ud over færdig, og antallet ved menupunktet venter på
+  live opdatering.
 
 ## Åbne spørgsmål
+
+- DS-139 »Mine kort«: kort med egen klarmelding eller kun færdige
+  placeringer skjules som standard, og et kort på flere tavler åbnes på den
+  første placering, der ikke er færdig. Det er bygget sådan efter mockuppen,
+  men ikke bekræftet.
 
 - `BoardView` gater brugerfladen, men API'et kræver kun login og medlemskab.
   Er det tilsigtet, at en bruger uden `BoardView` kan være medlem af en tavle
@@ -251,6 +288,8 @@ tavleindstillingerne. Deaktivering skjuler data uden at slette dem og afviser
 - `src/DS.Frontend/src/Views/Boards.vue`
 - `src/DS.Frontend/src/Views/BoardDetail.vue`
 - `src/DS.Frontend/src/Views/BoardCardPage.vue`
+- `src/DS.Frontend/src/Views/MyCards.vue`
+- `src/DS.Frontend/src/Components/Board/MyCardRow.vue`
 - `src/DS.Frontend/src/Components/Board/BoardCard.vue`
 - `src/DS.Frontend/src/Components/Board/BoardCardDetail.vue`
 - `src/DS.Frontend/src/Components/Board/BoardCardModal.vue`

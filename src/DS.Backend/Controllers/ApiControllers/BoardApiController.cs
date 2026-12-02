@@ -53,6 +53,14 @@ namespace DS.Backend.Controllers.ApiControllers
             return this.ToActionResult(result);
         }
 
+        [HttpGet("cards/mine")]
+        public async Task<IActionResult> GetMyCards([FromQuery] bool includeCompleted = false)
+        {
+            var result = await service.GetMyCards(GetActor(), includeCompleted);
+
+            return this.ToActionResult(result);
+        }
+
         [HttpGet("{id:int}/members")]
         public async Task<IActionResult> GetMembers(int id)
         {
