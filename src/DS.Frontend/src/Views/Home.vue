@@ -13,6 +13,8 @@
                 <h1 class="text-2xl font-semibold text-highlighted">Hej {{ firstName }}</h1>
                 <p class="mt-1 text-muted">Her er dine genveje i HQ.</p>
 
+                <MyCardsWidget v-if="canSeeBoards" class="mt-6" />
+
                 <div v-if="loading" class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <USkeleton v-for="index in 6" :key="index" class="h-24" />
                 </div>
@@ -38,6 +40,7 @@ import { useMeStore } from "@/Stores/MeStore";
 import { useVersionStore } from "@/Stores/VersionStore";
 import { toHqShortcut } from "@/lib/hqShortcuts";
 import ShortcutCard from "@/Components/ShortcutCard.vue";
+import MyCardsWidget from "@/Components/Board/MyCardsWidget.vue";
 
 const meStore = useMeStore();
 const versionStore = useVersionStore();
@@ -57,6 +60,7 @@ onMounted(async () => {
     }
 });
 
+const canSeeBoards = computed(() => Me.value?.appRoles.includes("BoardView") ?? false);
 const firstName = computed(() => Me.value?.name.split(" ")[0] ?? "");
 const shortcuts = computed(() => Hq.value.shortcuts.map(toHqShortcut));
 </script>
