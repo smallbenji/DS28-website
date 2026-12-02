@@ -109,7 +109,8 @@ namespace DS.Application.Services.Boards
             foreach (var group in cards.GroupBy(card => card.WorkItemId))
             {
                 var item = group.First().WorkItem;
-                var completedAt = item.Assignees.First(assignee => assignee.UserId == userId).CompletedAt;
+                var myAssignment = item.Assignees.First(assignee => assignee.UserId == userId);
+                var completedAt = myAssignment.CompletedAt;
                 var placements = group
                     .OrderBy(card => card.Column.IsDoneColumn).ThenBy(card => card.Board.Title).ThenBy(card => card.Id)
                     .Select(ToMyCardPlacementDto)
@@ -125,6 +126,7 @@ namespace DS.Application.Services.Boards
                     DueDate = item.DueDate,
                     Priority = item.Priority,
                     CompletedAt = completedAt,
+                    SortOrder = myAssignment.SortOrder,
                     Assignees = item.Assignees.OrderBy(assignee => assignee.User.FirstName)
                         .ThenBy(assignee => assignee.User.LastName).ThenBy(assignee => assignee.UserId)
                         .Select(assignee => new WorkItemAssigneeDto(assignee)).ToList(),
@@ -144,6 +146,28 @@ namespace DS.Application.Services.Boards
                 .ToList();
 
             return new ServiceResult<List<MyCardDto>>(ServiceOutcome.Success, ordered);
+        }
+
+        public async Task<ServiceResult> SetMyCardOrder(BoardActor actor, List<int> workItemIds)
+        {
+            if (workItemIds == null || workItemIds.Count == 0) return new ServiceResult(ServiceOutcome.Invalid, "Rækkefølgen er tom.");
+            if (workItemIds.Count > 1000) return new ServiceResult(ServiceOutcome.Invalid, "Rækkefølgen må højst have 1000 kort.");
+            if (workItemIds.Distinct().Count() != workItemIds.Count) return new ServiceResult(ServiceOutcome.Invalid, "Et kort må kun stå én gang i rækkefølgen.");
+
+            var assignments = await dataDb.WorkItemAssignees
+                .Where(assignee => assignee.UserId == actor.UserId && workItemIds.Contains(assignee.WorkItemId))
+                .ToListAsync();
+            if (assignments.Count != workItemIds.Count) return new ServiceResult(ServiceOutcome.Invalid, "Du er ikke ansvarlig på alle kortene.");
+
+            var positions = workItemIds.Select((workItemId, index) => (workItemId, index)).ToDictionary(entry => entry.workItemId, entry => entry.index);
+            foreach (var assignment in assignments)
+            {
+                assignment.SortOrder = positions[assignment.WorkItemId];
+            }
+
+            await dataDb.SaveChangesAsync();
+
+            return new ServiceResult(ServiceOutcome.Success);
         }
 
         private static MyCardPlacementDto ToMyCardPlacementDto(BoardCard card)

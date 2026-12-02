@@ -82,6 +82,13 @@ export default class BoardService {
         }, []);
     }
 
+    public async setMyCardOrder(workItemIds: number[]): Promise<boolean> {
+        return safeApiCall(async () => {
+            await apiPut<void>("/api/v1/boards/cards/mine/order", workItemIds.map((workItemId) => Number(workItemId)));
+            return true;
+        }, false);
+    }
+
     public async getBoard(id: number): Promise<BoardDetailDto | null> {
         return safeApiCall(async () => {
             const data = await apiGet<BoardDetailDto>(`/api/v1/boards/${id}`);

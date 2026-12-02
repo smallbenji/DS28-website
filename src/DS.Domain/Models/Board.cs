@@ -101,6 +101,7 @@ public class WorkItemAssignee
     public string UserId { get; set; }
     public User User { get; set; }
     public DateTime? CompletedAt { get; set; }
+    public int? SortOrder { get; set; }
 }
 
 public class WorkItemDependency

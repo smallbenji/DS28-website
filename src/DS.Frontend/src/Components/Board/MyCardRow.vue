@@ -2,23 +2,28 @@
     <div
         class="relative grid cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-3 border-b border-default py-2.5 pe-4 ps-4 last:border-b-0 hover:bg-elevated/50 focus-visible:outline-2 focus-visible:outline-primary"
         tabindex="0"
+        :draggable="orderable"
         @click="emit('open', card)"
         @keydown.enter.self="emit('open', card)"
     >
         <span v-if="card.color" class="absolute inset-y-0 start-0 w-1" :style="{ backgroundColor: card.color }" aria-hidden="true" />
+        <span v-if="dropIndicator" class="pointer-events-none absolute inset-x-0 h-0.5 bg-primary" :class="dropIndicator === 'before' ? 'top-0' : 'bottom-0'" aria-hidden="true" />
 
-        <UTooltip :text="completionLabel">
-            <UButton
-                :icon="isCompleted ? 'i-lucide-circle-check' : 'i-lucide-circle'"
-                :color="isCompleted ? 'success' : 'neutral'"
-                variant="ghost"
-                size="sm"
-                :loading="busy"
-                :aria-label="completionLabel"
-                :aria-pressed="isCompleted"
-                @click.stop="emit('toggleCompletion', card)"
-            />
-        </UTooltip>
+        <div class="flex items-center gap-1">
+            <UIcon v-if="orderable" name="i-lucide-grip-vertical" class="hidden size-4 cursor-grab text-muted sm:block" aria-hidden="true" />
+            <UTooltip :text="completionLabel">
+                <UButton
+                    :icon="isCompleted ? 'i-lucide-circle-check' : 'i-lucide-circle'"
+                    :color="isCompleted ? 'success' : 'neutral'"
+                    variant="ghost"
+                    size="sm"
+                    :loading="busy"
+                    :aria-label="completionLabel"
+                    :aria-pressed="isCompleted"
+                    @click.stop="emit('toggleCompletion', card)"
+                />
+            </UTooltip>
+        </div>
 
         <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
@@ -55,7 +60,11 @@
             </div>
         </div>
 
-        <UAvatarGroup v-if="otherAssignees.length" size="2xs" :max="3" class="hidden sm:flex">
+        <div v-if="orderable" class="flex flex-col">
+            <UButton icon="i-lucide-chevron-up" color="neutral" variant="ghost" size="xs" :disabled="!canMoveUp" aria-label="Flyt op" @click.stop="emit('move', card, -1)" />
+            <UButton icon="i-lucide-chevron-down" color="neutral" variant="ghost" size="xs" :disabled="!canMoveDown" aria-label="Flyt ned" @click.stop="emit('move', card, 1)" />
+        </div>
+        <UAvatarGroup v-else-if="otherAssignees.length" size="2xs" :max="3" class="hidden sm:flex">
             <UTooltip v-for="user in otherAssignees" :key="user.id" :text="`${user.firstName} ${user.lastName}${user.completedAt ? ' (klarmeldt)' : ''}`">
                 <UAvatar
                     :src="user.profilePicture?.url"
@@ -74,8 +83,16 @@ import type { MyCardDto } from "@/types";
 import { useMeStore } from "@/Stores/MeStore";
 import BoardTagBadge from "@/Components/Board/BoardTagBadge.vue";
 
-const props = defineProps<{ card: MyCardDto; today: string; busy?: boolean }>();
-const emit = defineEmits<{ open: [card: MyCardDto]; toggleCompletion: [card: MyCardDto] }>();
+const props = defineProps<{
+    card: MyCardDto;
+    today: string;
+    busy?: boolean;
+    orderable?: boolean;
+    canMoveUp?: boolean;
+    canMoveDown?: boolean;
+    dropIndicator?: "before" | "after" | null;
+}>();
+const emit = defineEmits<{ open: [card: MyCardDto]; toggleCompletion: [card: MyCardDto]; move: [card: MyCardDto, direction: -1 | 1] }>();
 
 const meStore = useMeStore();
 

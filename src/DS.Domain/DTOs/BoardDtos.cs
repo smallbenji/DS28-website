@@ -165,6 +165,7 @@ namespace DS.Domain.DTOs
         public DateOnly? DueDate { get; set; }
         public int Priority { get; set; }
         public DateTime? CompletedAt { get; set; }
+        public int? SortOrder { get; set; }
         public List<WorkItemAssigneeDto> Assignees { get; set; } = [];
         public List<MyCardPlacementDto> Placements { get; set; } = [];
         public List<WorkItemDependencyDto> WaitingOn { get; set; } = [];
