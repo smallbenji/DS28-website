@@ -5,10 +5,9 @@
         :to="shortcut.to"
         :target="shortcut.opensNewWindow ? '_blank' : undefined"
         :aria-label="shortcut.opensNewWindow ? `${shortcut.title} (åbner i nyt vindue)` : shortcut.title"
-        orientation="horizontal"
         variant="outline"
         spotlight
-        :ui="{ container: 'lg:items-center', leadingIcon: 'size-6', title: 'flex items-center gap-1.5' }"
+        :ui="{ leadingIcon: 'size-6', title: 'flex items-center gap-1.5' }"
     >
         <template #title>
             {{ shortcut.title }}
