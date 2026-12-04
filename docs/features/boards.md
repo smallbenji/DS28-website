@@ -145,7 +145,11 @@ arbejdsgangen for kort i udviklingen står i [AGENTS.md](../../AGENTS.md).
 
 ### Mine kort
 
-- `/board/mine` (menupunktet »Mine kort« under Tavler) kræver `BoardView`
+- Menupunktet »Tavler« i sidebaren er en foldbar gruppe med underpunkterne
+  »Alle tavler« (`/board`) og »Mine kort« (`/board/mine`). Gruppen er foldet
+  ud som standard, og i en sammenklappet sidebar vises underpunkterne i en
+  popover.
+- `/board/mine` kræver `BoardView`
   og viser kort, hvor brugeren er ansvarlig, på alle tavler brugeren kan se.
   SysAdmin og CampAdmin ser derfor også egne kort på tavler, de ikke er
   medlem af.
@@ -265,6 +269,9 @@ tavleindstillingerne. Deaktivering skjuler data uden at slette dem og afviser
   og siden. Grupperingen »Status« blev til »Kolonne«, fordi kolonner ikke
   har en fælles status ud over færdig. Antallet ved menupunktet fra
   mockuppen er ikke bygget.
+- 2026-12-04, DS-149: »Mine kort« flyttes ind som underpunkt under »Tavler« i
+  sidebaren sammen med »Alle tavler«. Afløser DS-139's eget menupunkt ved
+  siden af »Tavler«.
 
 ## Åbne spørgsmål
 

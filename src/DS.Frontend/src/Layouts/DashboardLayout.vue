@@ -22,7 +22,7 @@
                     :actions="[{ label: 'Stop visning', color: 'warning', variant: 'outline', size: 'xs', loading: stopping, onClick: stopImpersonation }]"
                     :ui="{ root: 'p-2', title: 'text-xs' }"
                 />
-                <UNavigationMenu :collapsed="collapsed" :items="moduleItems" orientation="vertical" tooltip />
+                <UNavigationMenu :collapsed="collapsed" :items="moduleItems" orientation="vertical" tooltip popover />
             </template>
 
             <template #footer="{ collapsed }">
@@ -89,16 +89,25 @@ const moduleItems = computed<NavigationMenuItem[]>(() => {
     ];
 
     if (hasAppRole(AppRole.BoardView)) {
+        const onMyCards = route.path.startsWith("/board/mine");
         items.push({
             label: "Tavler",
             icon: "i-lucide-columns-3",
-            to: "/board",
-            active: route.path.startsWith("/board") && !route.path.startsWith("/board/mine")
-        });
-        items.push({
-            label: "Mine kort",
-            icon: "i-lucide-list-todo",
-            to: "/board/mine"
+            defaultOpen: true,
+            active: route.path.startsWith("/board"),
+            children: [
+                {
+                    label: "Alle tavler",
+                    icon: "i-lucide-columns-3",
+                    to: "/board",
+                    active: route.path.startsWith("/board") && !onMyCards
+                },
+                {
+                    label: "Mine kort",
+                    icon: "i-lucide-list-todo",
+                    to: "/board/mine"
+                }
+            ]
         });
     }
 
