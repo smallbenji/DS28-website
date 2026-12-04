@@ -1,11 +1,21 @@
 using DS.Application.Data;
+using DS.Domain.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace DS.Application.Services.Organization
 {
-    public static class OrgPositionAccess
+    public class EffectiveGroupResolver(IDataDbContext dataDb, UserManager<User> userManager)
     {
-        public static IQueryable<string> GetEffectiveGroups(IDataDbContext dataDb, string userId)
+        public async Task<List<string>> GetEffectiveGroupsAsync(User user)
+        {
+            var directGroups = await userManager.GetRolesAsync(user);
+            var positionGroups = await GetPositionGroups(user.Id).ToListAsync();
+
+            return directGroups.Concat(positionGroups).Distinct().ToList();
+        }
+
+        private IQueryable<string> GetPositionGroups(string userId)
         {
             var ownGroups = dataDb.OrgPositionHolders
                 .Where(holder => holder.UserId == userId && holder.Position.DeletedAt == null)

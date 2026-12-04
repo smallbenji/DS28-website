@@ -5,10 +5,11 @@ using DS.Domain.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using DS.Application.Services.Notifications;
+using DS.Application.Services.Organization;
 
 namespace DS.Application.Services.Profile
 {
-    public class MeService(IDataDbContext dataDb, UserManager<User> userManager, NotificationPreferenceService notificationPreferences)
+    public class MeService(IDataDbContext dataDb, UserManager<User> userManager, NotificationPreferenceService notificationPreferences, EffectiveGroupResolver effectiveGroupResolver)
     {
         public async Task<ServiceResult<MeDto>> Index(MeActor actor)
         {
@@ -41,6 +42,8 @@ namespace DS.Application.Services.Profile
                         && f.DeletedAt == null)
                 : null;
 
+            var isSysAdmin = (await effectiveGroupResolver.GetEffectiveGroupsAsync(user)).Contains(nameof(AppGroups.SysAdmin));
+
             var model = new MeDto
             {
                 IsAuthenticated = actor.IsAuthenticated,
@@ -51,10 +54,7 @@ namespace DS.Application.Services.Profile
                 Email = user.Email ?? string.Empty,
                 Title = positionTitle ?? AppAccess.ResolveGroupTitle(roles),
                 Phone = user.PhoneNumber ?? string.Empty,
-                MustEnableTwoFactor = await userManager.IsInRoleAsync(
-                    user,
-                    nameof(AppGroups.SysAdmin)
-                ) && !user.TwoFactorEnabled,
+                MustEnableTwoFactor = isSysAdmin && !user.TwoFactorEnabled,
                 Roles = roles,
                 AppRoles = appRoles,
                 IsImpersonating = actor.IsImpersonating,

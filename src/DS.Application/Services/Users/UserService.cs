@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DS.Application.Services.Users
 {
-    public class UserService(IDataDbContext dataDb, UserManager<User> userManager, RoleManager<Role> roleManager, IUserAccessCache accessCache, EmailService emailService, NotificationPreferenceService notificationPreferences)
+    public class UserService(IDataDbContext dataDb, UserManager<User> userManager, RoleManager<Role> roleManager, IUserAccessCache accessCache, EmailService emailService, NotificationPreferenceService notificationPreferences, EffectiveGroupResolver effectiveGroupResolver)
     {
         public async Task<ServiceResult<List<UserDto>>> GetUsers()
         {
@@ -147,7 +147,7 @@ namespace DS.Application.Services.Users
             var user = await userManager.FindByIdAsync(id);
             if (user == null) return new ServiceResult(ServiceOutcome.NotFound);
 
-            var appRoles = AppAccess.ResolveAppRoles(await userManager.GetRolesAsync(user));
+            var appRoles = AppAccess.ResolveAppRoles(await effectiveGroupResolver.GetEffectiveGroupsAsync(user));
             var preferences = await notificationPreferences.GetPreferences(user.Id, appRoles);
 
             return new ServiceResult<List<NotificationPreferenceDto>>(ServiceOutcome.Success, preferences);
@@ -158,7 +158,7 @@ namespace DS.Application.Services.Users
             var user = await userManager.FindByIdAsync(id);
             if (user == null) return new ServiceResult(ServiceOutcome.NotFound);
 
-            var appRoles = AppAccess.ResolveAppRoles(await userManager.GetRolesAsync(user));
+            var appRoles = AppAccess.ResolveAppRoles(await effectiveGroupResolver.GetEffectiveGroupsAsync(user));
 
             return await notificationPreferences.UpdatePreferences(user.Id, appRoles, data);
         }
@@ -168,7 +168,7 @@ namespace DS.Application.Services.Users
             var currentUser = await GetCurrentUserAsync(currentUserId);
             if (currentUser == null) return new ServiceResult(ServiceOutcome.Forbidden);
 
-            var currentUserRoles = await userManager.GetRolesAsync(currentUser);
+            var currentUserRoles = await effectiveGroupResolver.GetEffectiveGroupsAsync(currentUser);
             if (!AppAccess.CanAssignRole(currentUserRoles, role)) return new ServiceResult(ServiceOutcome.Forbidden);
 
             var user = await userManager.FindByIdAsync(id);
@@ -187,7 +187,7 @@ namespace DS.Application.Services.Users
             var currentUser = await GetCurrentUserAsync(currentUserId);
             if (currentUser == null) return new ServiceResult(ServiceOutcome.Forbidden);
 
-            var currentUserRoles = await userManager.GetRolesAsync(currentUser);
+            var currentUserRoles = await effectiveGroupResolver.GetEffectiveGroupsAsync(currentUser);
             if (!AppAccess.CanAssignRole(currentUserRoles, role)) return new ServiceResult(ServiceOutcome.Forbidden);
 
             var user = await userManager.FindByIdAsync(id);
@@ -240,7 +240,7 @@ namespace DS.Application.Services.Users
             var currentUser = await GetCurrentUserAsync(currentUserId);
             if (currentUser == null) return new ServiceResult(ServiceOutcome.Forbidden);
 
-            var currentUserRoles = await userManager.GetRolesAsync(currentUser);
+            var currentUserRoles = await effectiveGroupResolver.GetEffectiveGroupsAsync(currentUser);
             var assignable = Enum.GetValues<AppGroups>()
                 .Where(g => AppAccess.CanAssignRole(currentUserRoles, g.ToString()))
                 .Select(g => g.ToString())
@@ -284,7 +284,7 @@ namespace DS.Application.Services.Users
             var currentUser = await GetCurrentUserAsync(currentUserId);
             if (currentUser == null) return new ServiceResult(ServiceOutcome.Forbidden);
 
-            var currentUserRoles = await userManager.GetRolesAsync(currentUser);
+            var currentUserRoles = await effectiveGroupResolver.GetEffectiveGroupsAsync(currentUser);
             var allowedRoles = data.Roles
                 .Where(r => AppAccess.CanAssignRole(currentUserRoles, r))
                 .ToList();

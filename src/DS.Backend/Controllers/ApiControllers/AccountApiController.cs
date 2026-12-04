@@ -1,3 +1,4 @@
+using DS.Application.Services.Organization;
 using DS.Application.Services.Profile;
 using DS.Domain.Models;
 using DS.Domain.DTOs;
@@ -12,7 +13,7 @@ namespace DS.Backend.Controllers.ApiControllers
 {
     [Authorize]
     [Route("/api/v1/account")]
-    public class AccountApiController(UserManager<User> userManager, SignInManager<User> signInManager) : Controller
+    public class AccountApiController(UserManager<User> userManager, SignInManager<User> signInManager, EffectiveGroupResolver effectiveGroupResolver) : Controller
     {
         private readonly int MAX_PASSKEY_COUNT = 3;
 
@@ -138,7 +139,7 @@ namespace DS.Backend.Controllers.ApiControllers
 
             if (data == null || string.IsNullOrWhiteSpace(data.Password)) return BadRequest("Adgangskode skal udfyldes.");
 
-            if (await userManager.IsInRoleAsync(user, nameof(AppGroups.SysAdmin)))
+            if ((await effectiveGroupResolver.GetEffectiveGroupsAsync(user)).Contains(nameof(AppGroups.SysAdmin)))
             {
                 return BadRequest("SysAdmin-kontoen kan ikke deaktivere tofaktorautentificering.");
             }

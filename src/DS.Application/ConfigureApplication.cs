@@ -34,6 +34,7 @@ public static class ConfigureApplication
         services.AddScoped<MaterialService>();
         services.AddScoped<FileService>();
         services.AddScoped<OrgService>();
+        services.AddScoped<EffectiveGroupResolver>();
         services.AddScoped<RegistrationSettingsService>();
         services.AddScoped<CampDayService>();
         services.AddScoped<UserService>();

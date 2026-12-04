@@ -1,11 +1,9 @@
 using DS.Application.Services.Organization;
-using DS.Infrastructure.Data;
 using DS.Domain.Models;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using DS.Domain;
 
@@ -13,7 +11,7 @@ namespace DS.Backend;
 
 public class ClaimsTransformer(
     UserManager<User> userManager,
-    DataDbContext dataDb,
+    EffectiveGroupResolver effectiveGroupResolver,
     IMemoryCache memoryCache,
     IHttpContextAccessor httpContextAccessor,
     IDataProtectionProvider dataProtectionProvider) : IClaimsTransformation
@@ -92,11 +90,7 @@ public class ClaimsTransformer(
             return null;
         }
 
-        var userRoles = (await userManager.GetRolesAsync(user)).ToList();
-
-        var positionGroups = await OrgPositionAccess.GetEffectiveGroups(dataDb, userId).ToListAsync();
-
-        userRoles = userRoles.Concat(positionGroups).Distinct().ToList();
+        var userRoles = await effectiveGroupResolver.GetEffectiveGroupsAsync(user);
 
         var appRoles = AppAccess.ResolveAppRoles(userRoles);
 

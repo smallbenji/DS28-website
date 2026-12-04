@@ -1,9 +1,7 @@
 using DS.Application.Services.Organization;
-using DS.Infrastructure.Data;
 using DS.Domain.Models;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using DS.Domain;
 
@@ -11,16 +9,16 @@ namespace DS.Backend;
 
 public class AppClaimsPrincipalFactory : UserClaimsPrincipalFactory<User, Role>
 {
-    private readonly DataDbContext dataDb;
+    private readonly EffectiveGroupResolver effectiveGroupResolver;
 
     public AppClaimsPrincipalFactory(
         UserManager<User> userManager,
         RoleManager<Role> roleManager,
         IOptions<IdentityOptions> optionsAccessor,
-        DataDbContext dataDb)
+        EffectiveGroupResolver effectiveGroupResolver)
         : base(userManager, roleManager, optionsAccessor)
     {
-        this.dataDb = dataDb;
+        this.effectiveGroupResolver = effectiveGroupResolver;
     }
 
     protected override async Task<ClaimsIdentity> GenerateClaimsAsync(User user)
@@ -35,11 +33,9 @@ public class AppClaimsPrincipalFactory : UserClaimsPrincipalFactory<User, Role>
             identity.AddClaim(new Claim("full_name", fullName));
         }
 
-        var userRoles = (await UserManager.GetRolesAsync(user)).ToList();
+        var effectiveGroups = await effectiveGroupResolver.GetEffectiveGroupsAsync(user);
 
-        var positionGroups = await OrgPositionAccess.GetEffectiveGroups(dataDb, user.Id).ToListAsync();
-
-        foreach (var group in positionGroups)
+        foreach (var group in effectiveGroups)
         {
             if (!identity.HasClaim(identity.RoleClaimType, group))
             {
@@ -47,7 +43,7 @@ public class AppClaimsPrincipalFactory : UserClaimsPrincipalFactory<User, Role>
             }
         }
 
-        foreach (var subRole in AppAccess.ResolveAppRoles(userRoles.Concat(positionGroups)))
+        foreach (var subRole in AppAccess.ResolveAppRoles(effectiveGroups))
         {
             if (!identity.HasClaim(identity.RoleClaimType, subRole))
             {
