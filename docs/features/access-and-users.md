@@ -31,6 +31,9 @@ Stillinger står i [organization.md](organization.md), login og tokens i
   `ClaimsTransformer` bygger claims pr. request og cacher dem pr. bruger
   (`user-roles:{id}`).
 - Kun `McpUser` tjekkes bevidst mod den direkte rolle, se nedenfor.
+- Frontend spejler `AppGroups` og `AppRoles` i
+  `src/DS.Frontend/src/lib/roles.ts` og tjekker dem kun gennem
+  `lib/permissions.ts`, se [frontend.md](frontend.md).
 - `McpUser` er en særskilt gruppe uden rettigheder i matricen. Den tildeles
   eksplicit og kan ikke arves gennem stillinger, se [mcp.md](mcp.md).
 - `AuditLogView` er tildelt SysAdmin og CampAdmin, men auditloggen findes

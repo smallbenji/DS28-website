@@ -59,6 +59,8 @@ import { useRoute, useRouter } from "vue-router";
 import type { DropdownMenuItem, NavigationMenuItem } from "@nuxt/ui";
 import { storeToRefs } from "pinia";
 import { useMeStore } from "@/Stores/MeStore";
+import { usePermissions } from "@/lib/permissions";
+import { AppGroup, AppRole } from "@/lib/roles";
 import ColorModeMenu from "@/Components/ColorModeMenu.vue";
 import GlobalSearch from "@/Components/GlobalSearch.vue";
 import ImpersonationModal from "@/Components/ImpersonationModal.vue";
@@ -68,6 +70,7 @@ import { useNotify } from "@/lib/notify";
 const route = useRoute();
 const router = useRouter();
 const meStore = useMeStore();
+const { hasAppRole, hasGroup } = usePermissions();
 const { Me } = storeToRefs(meStore);
 
 const moduleItems = computed<NavigationMenuItem[]>(() => {
@@ -85,7 +88,7 @@ const moduleItems = computed<NavigationMenuItem[]>(() => {
         }
     ];
 
-    if (Me.value?.appRoles.includes("BoardView")) {
+    if (hasAppRole(AppRole.BoardView)) {
         items.push({
             label: "Tavler",
             icon: "i-lucide-columns-3",
@@ -99,7 +102,7 @@ const moduleItems = computed<NavigationMenuItem[]>(() => {
         });
     }
 
-    if (Me.value?.appRoles.includes("OrgView")) {
+    if (hasAppRole(AppRole.OrgView)) {
         items.push({
             label: "Organisation",
             icon: "i-lucide-network",
@@ -107,7 +110,7 @@ const moduleItems = computed<NavigationMenuItem[]>(() => {
         });
     }
 
-    if (Me.value?.appRoles.includes("AdminAccess")) {
+    if (hasAppRole(AppRole.AdminAccess)) {
         items.push({
             label: "Admin",
             icon: "i-lucide-settings",
@@ -158,7 +161,7 @@ const userMenu = computed<DropdownMenuItem[][]>(() => {
 
     if (Me.value?.isImpersonating) {
         account.push({ label: `Stop visning som ${impersonationTitle.value}`, icon: "i-lucide-user-x", color: "warning", onSelect: () => { void stopImpersonation(); } });
-    } else if (Me.value?.roles.includes("SysAdmin")) {
+    } else if (hasGroup(AppGroup.SysAdmin)) {
         account.push({ label: "Vis som …", icon: "i-lucide-user-cog", onSelect: () => { impersonationOpen.value = true; } });
     }
 

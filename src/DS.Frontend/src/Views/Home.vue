@@ -37,12 +37,15 @@
 import { computed, onMounted, ref } from "vue";
 import { storeToRefs } from "pinia";
 import { useMeStore } from "@/Stores/MeStore";
+import { usePermissions } from "@/lib/permissions";
+import { AppRole } from "@/lib/roles";
 import { useVersionStore } from "@/Stores/VersionStore";
 import { toHqShortcut } from "@/lib/hqShortcuts";
 import ShortcutCard from "@/Components/ShortcutCard.vue";
 import MyCardsWidget from "@/Components/Board/MyCardsWidget.vue";
 
 const meStore = useMeStore();
+const { hasAppRole } = usePermissions();
 const versionStore = useVersionStore();
 const { Me, Hq } = storeToRefs(meStore);
 const { Version } = storeToRefs(versionStore);
@@ -60,7 +63,7 @@ onMounted(async () => {
     }
 });
 
-const canSeeBoards = computed(() => Me.value?.appRoles.includes("BoardView") ?? false);
+const canSeeBoards = computed(() => hasAppRole(AppRole.BoardView));
 const firstName = computed(() => Me.value?.name.split(" ")[0] ?? "");
 const shortcuts = computed(() => Hq.value.shortcuts.map(toHqShortcut));
 </script>

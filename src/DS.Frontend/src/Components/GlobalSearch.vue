@@ -17,6 +17,8 @@ import { useRouter } from "vue-router";
 import { storeToRefs } from "pinia";
 import type { CommandPaletteGroup, CommandPaletteItem } from "@nuxt/ui";
 import { useMeStore } from "@/Stores/MeStore";
+import { usePermissions } from "@/lib/permissions";
+import { AppRole } from "@/lib/roles";
 import SearchService from "@/Services/SearchService";
 import AdminService from "@/Services/AdminService";
 import { toHqShortcut } from "@/lib/hqShortcuts";
@@ -26,7 +28,8 @@ const open = defineModel<boolean>("open", { default: false });
 
 const router = useRouter();
 const meStore = useMeStore();
-const { Hq, Me } = storeToRefs(meStore);
+const { hasAppRole } = usePermissions();
+const { Hq } = storeToRefs(meStore);
 const searchService = new SearchService();
 const adminService = new AdminService();
 
@@ -48,7 +51,7 @@ const resultSections: Record<SearchResultType, { label: string; icon: string }> 
 };
 
 async function loadAdminSections() {
-    if (!Me.value?.appRoles.includes("AdminAccess")) {
+    if (!hasAppRole(AppRole.AdminAccess)) {
         adminSections.value = [];
         return;
     }

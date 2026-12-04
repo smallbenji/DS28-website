@@ -88,6 +88,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useActivityStore } from "@/Stores/ActivityStore";
 import { useMeStore } from "@/Stores/MeStore";
+import { usePermissions } from "@/lib/permissions";
 import { useNotify } from "@/lib/notify";
 import ConfirmModal from "@/Components/ConfirmModal.vue";
 import type { ActivityTeamDto, ActivityTeamInviteLinkDto, ActivityTeamMemberDto, UserDto } from "@/types";
@@ -96,6 +97,7 @@ const props = defineProps<{ team: ActivityTeamDto }>();
 
 const activityStore = useActivityStore();
 const meStore = useMeStore();
+const { canManageTeam } = usePermissions();
 const { SearchResults } = storeToRefs(activityStore);
 const notify = useNotify();
 
@@ -111,11 +113,7 @@ const removeOpen = ref(false);
 const memberToRemove = ref<ActivityTeamMemberDto | null>(null);
 let searchTimeout: ReturnType<typeof setTimeout> | null = null;
 
-const canManageMembers = computed(() => {
-    if (meStore.Me?.appRoles.includes("ActivityAdmin")) return true;
-
-    return props.team.members.some((member) => member.userId === meStore.Me?.id && member.isAdmin);
-});
+const canManageMembers = computed(() => canManageTeam(props.team));
 
 function initials(name: string) {
     return name.split(" ").filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toLocaleUpperCase("da-DK") || "?";

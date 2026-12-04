@@ -184,6 +184,6 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
 | Økonomi | [features/finance.md](features/finance.md) | DS-17, DS-72 til DS-82 |
 | Historiske tilmeldinger fra 2024 | [features/historic-registration.md](features/historic-registration.md) | DS-22, DS-32 |
 | Formularskabeloner | [features/forms.md](features/forms.md) | |
-| Frontend, navigation, søgning, PWA | [features/frontend.md](features/frontend.md) | DS-94 |
+| Frontend, navigation, søgning, PWA, rolletjek | [features/frontend.md](features/frontend.md) | DS-94, DS-145 |
 | Databaseskema | [database.md](database.md) | DS-117 |
 | Kort, pull requests, udgivelse og deploy | [AGENTS.md](../AGENTS.md) | |

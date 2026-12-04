@@ -20,13 +20,13 @@
                 </div>
             </div>
             <div class="flex flex-wrap gap-2">
-                <template v-if="hasRole('UsersEditProfilePicture')">
+                <template v-if="hasAppRole(AppRole.UsersEditProfilePicture)">
                     <ProfilePictureUpload :has-picture="!!user.profilePicture" :disabled="updatingPicture" @confirm="updatePicture" />
                     <UButton v-if="user.profilePicture" color="error" variant="ghost" label="Fjern billede" :disabled="updatingPicture" @click="removePicture" />
                 </template>
-                <UButton v-if="hasRole('UsersLock')" color="warning" variant="outline" :icon="isLocked ? 'i-lucide-lock-open' : 'i-lucide-lock'" :label="isLocked ? 'Lås op' : 'Lås'" @click="lockOpen = true" />
-                <UButton v-if="hasRole('UsersResetPassword')" color="neutral" variant="outline" icon="i-lucide-key-round" label="Nulstil adgangskode" :loading="generatingLink" @click="generateResetLink" />
-                <UButton v-if="hasRole('UsersDelete')" color="error" variant="outline" icon="i-lucide-trash-2" label="Slet" @click="deleteOpen = true" />
+                <UButton v-if="hasAppRole(AppRole.UsersLock)" color="warning" variant="outline" :icon="isLocked ? 'i-lucide-lock-open' : 'i-lucide-lock'" :label="isLocked ? 'Lås op' : 'Lås'" @click="lockOpen = true" />
+                <UButton v-if="hasAppRole(AppRole.UsersResetPassword)" color="neutral" variant="outline" icon="i-lucide-key-round" label="Nulstil adgangskode" :loading="generatingLink" @click="generateResetLink" />
+                <UButton v-if="hasAppRole(AppRole.UsersDelete)" color="error" variant="outline" icon="i-lucide-trash-2" label="Slet" @click="deleteOpen = true" />
             </div>
         </div>
 
@@ -235,7 +235,8 @@ import { computed, ref, toRaw, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useToast } from "@nuxt/ui/composables";
 import { useUserStore } from "@/Stores/UserStore";
-import { useHasRole } from "@/lib/permissions";
+import { usePermissions } from "@/lib/permissions";
+import { AppRole } from "@/lib/roles";
 import { useGroupOptions } from "@/lib/groupOptions";
 import ConfirmModal from "@/Components/ConfirmModal.vue";
 import CopyableValue from "@/Components/CopyableValue.vue";
@@ -253,7 +254,7 @@ const emit = defineEmits<{ (e: "deleted"): void }>();
 const userStore = useUserStore();
 const { Groups, AssignableGroups } = storeToRefs(userStore);
 const toast = useToast();
-const hasRole = useHasRole();
+const { hasAppRole } = usePermissions();
 const { groupItems, findGroup, groupValue } = useGroupOptions();
 
 const isLocked = computed(() => !!props.user.lockoutEnd && new Date(props.user.lockoutEnd).getTime() > Date.now());
@@ -365,7 +366,7 @@ async function toggleNotification(notification: NotificationPreferenceDto, subsc
     }
 }
 
-const canManageAccessTokens = computed(() => hasRole("UsersLock"));
+const canManageAccessTokens = computed(() => hasAppRole(AppRole.UsersLock));
 const accessTokens = ref<AccessTokenDto[]>([]);
 const revokeTokenOpen = ref(false);
 const revokeAllTokensOpen = ref(false);

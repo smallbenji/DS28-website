@@ -54,7 +54,7 @@
             </div>
 
             <div class="flex min-w-0 flex-col gap-6">
-                <GroupRegistrationHistory v-if="hasRole('AdminAccess')" :key="group.id" :group-id="group.id" />
+                <GroupRegistrationHistory v-if="hasAppRole(AppRole.AdminAccess)" :key="group.id" :group-id="group.id" />
 
                 <UCard :ui="{ body: 'p-0 sm:p-0' }">
                     <template #header>
@@ -151,7 +151,8 @@ import { storeToRefs } from "pinia";
 import GroupsService from "@/Services/GroupsService";
 import CopyableValue from "@/Components/CopyableValue.vue";
 import { useGroupsStore } from "@/Stores/GroupsStore";
-import { useHasRole } from "@/lib/permissions";
+import { usePermissions } from "@/lib/permissions";
+import { AppRole } from "@/lib/roles";
 import { useNotify } from "@/lib/notify";
 import { districtItems, formatBirthday, genderLabel } from "@/lib/scouts";
 import ConfirmModal from "@/Components/ConfirmModal.vue";
@@ -166,7 +167,7 @@ const props = defineProps<{ group: GroupDto }>();
 const groupsService = new GroupsService();
 const groupsStore = useGroupsStore();
 const { Groups } = storeToRefs(groupsStore);
-const hasRole = useHasRole();
+const { hasAppRole } = usePermissions();
 const notify = useNotify();
 
 const users = computed(() => Groups.value.users[String(props.group.id)] ?? []);
