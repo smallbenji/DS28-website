@@ -19,8 +19,9 @@ Implementeret. Siden ligger på `/org` og kræver `OrgView`.
   stillingen er data-ejet. To stillinger kan dele en gruppe, og titlen behøver
   ikke matche gruppen.
 - Effektive grupper = direkte Identity-roller plus grupper fra alle
-  stillinger, brugeren beklæder, opløst dynamisk i `ClaimsTransformer` og
-  `AppClaimsPrincipalFactory` via `OrgPositionAccess`. Ændres en stillings
+  stillinger, brugeren beklæder, opløst dynamisk af `EffectiveGroupResolver`.
+  Alle steder, der afgør adgang ud fra grupper, bruger den, undtagen
+  `McpUser`, som kun gives direkte. Ændres en stillings
   grupper, ryddes rollecachen for indehaverne og for deres personlige
   assistenter.
 - `OrgView` giver læseadgang til `/api/v1/org`. Mutationer afgøres af
@@ -93,6 +94,10 @@ Implementeret. Siden ligger på `/org` og kræver `OrgView`.
 - 2026-11-22, DS-89: Ny brugerflade efter godkendt mockup med oprettelse fra
   noden, faner i skuffen, træk og slip og listevisning. Afløser én samlet
   skuffe og en flyt-modal. Rettighederne er uændrede.
+- 2026-12-04, DS-144: Grupper fra stillinger gælder overalt gennem
+  `EffectiveGroupResolver`, også rolletildeling, `userinfo`-roller og
+  SysAdmins 2FA-krav. Afløser tre kopier af reglen og steder, der kun så
+  direkte roller.
 
 ## Åbne spørgsmål
 
@@ -106,7 +111,7 @@ Implementeret. Siden ligger på `/org` og kræver `OrgView`.
 ## Kodehenvisninger
 
 - `src/DS.Application/Services/Organization/OrgService.cs`
-- `src/DS.Application/Services/Organization/OrgPositionAccess.cs`
+- `src/DS.Application/Services/Organization/EffectiveGroupResolver.cs`
 - `src/DS.Backend/Controllers/ApiControllers/OrgApiController.cs`
 - `src/DS.Backend/ClaimsTransformer.cs`
 - `src/DS.Domain/Migrations/011_org_positions.sql`

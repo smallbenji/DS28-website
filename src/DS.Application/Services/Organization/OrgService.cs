@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DS.Application.Services.Organization
 {
-    public class OrgService(IDataDbContext dataDb, UserManager<User> userManager, EmailService emailService, IUserAccessCache accessCache)
+    public class OrgService(IDataDbContext dataDb, UserManager<User> userManager, EmailService emailService, IUserAccessCache accessCache, EffectiveGroupResolver effectiveGroupResolver)
     {
         public async Task<ServiceResult<List<OrgPositionDto>>> GetPositions(OrgActor actor)
         {
@@ -275,11 +275,7 @@ namespace DS.Application.Services.Organization
             var user = await userManager.FindByIdAsync(actor.UserId);
             if (user == null) return [];
 
-            var direct = (await userManager.GetRolesAsync(user)).ToList();
-
-            var fromPositions = await OrgPositionAccess.GetEffectiveGroups(dataDb, user.Id).ToListAsync();
-
-            return direct.Concat(fromPositions).Distinct().ToList();
+            return await effectiveGroupResolver.GetEffectiveGroupsAsync(user);
         }
 
         private async Task<bool> CanManageParentAsync(OrgActor actor, int? parentPositionId)

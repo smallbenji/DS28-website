@@ -1,4 +1,5 @@
 using DS.Application.Services.OpenIddict;
+using DS.Application.Services.Organization;
 using System.Security.Claims;
 using DS.Domain;
 using DS.Domain.Models;
@@ -13,7 +14,7 @@ using OpenIddict.Server.AspNetCore;
 namespace DS.Backend.Controllers
 {
     [IgnoreAntiforgeryToken]
-    public class AuthorizationController(SignInManager<User> signInManager, UserManager<User> userManager, IOpenIddictApplicationManager applications) : Controller
+    public class AuthorizationController(SignInManager<User> signInManager, UserManager<User> userManager, IOpenIddictApplicationManager applications, EffectiveGroupResolver effectiveGroupResolver) : Controller
     {
         [HttpGet("~/connect/authorize")]
         [HttpPost("~/connect/authorize")]
@@ -150,9 +151,9 @@ namespace DS.Backend.Controllers
 
             if (User.HasScope(OpenIddictConstants.Scopes.Roles))
             {
-                var userRoles = await userManager.GetRolesAsync(user);
+                var effectiveGroups = await effectiveGroupResolver.GetEffectiveGroupsAsync(user);
 
-                var wordpressRoles = AppAccess.ResolveAppRoles(userRoles)
+                var wordpressRoles = AppAccess.ResolveAppRoles(effectiveGroups)
                     .Where(role => role is nameof(AppRoles.WordPressEditor) or nameof(AppRoles.WordPressAdmin))
                     .ToList();
 

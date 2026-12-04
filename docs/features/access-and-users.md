@@ -25,8 +25,12 @@ Stillinger står i [organization.md](organization.md), login og tokens i
   gruppeadministrator. Aktivitets-teamlederrollen giver ikke en lederrolle i
   spejdergrupper.
 - Effektive grupper er direkte Identity-roller plus grupper fra stillinger,
-  se [organization.md](organization.md). `ClaimsTransformer` bygger claims
-  pr. request og cacher dem pr. bruger (`user-roles:{id}`).
+  se [organization.md](organization.md). Reglen findes ét sted,
+  `EffectiveGroupResolver`, som bruges af claims, rolletildeling,
+  notifikationer, `userinfo`-roller og SysAdmins 2FA-krav.
+  `ClaimsTransformer` bygger claims pr. request og cacher dem pr. bruger
+  (`user-roles:{id}`).
+- Kun `McpUser` tjekkes bevidst mod den direkte rolle, se nedenfor.
 - `McpUser` er en særskilt gruppe uden rettigheder i matricen. Den tildeles
   eksplicit og kan ikke arves gennem stillinger, se [mcp.md](mcp.md).
 - `AuditLogView` er tildelt SysAdmin og CampAdmin, men auditloggen findes
@@ -38,8 +42,10 @@ Stillinger står i [organization.md](organization.md), login og tokens i
   (`src/DS.Application/Services/Users`) gennem `UserApiController`: liste med
   søgning, detaljer, oprettelse, invitation, roller, stillinger, låsning,
   nulstillingslink, sletning, profilbillede, notifikationer og adgangstokens.
-  Rolletildeling tjekkes mod brugerens direkte Identity-roller, ikke mod
-  stillinger eller "Vis som". Stamdata gemmes fra en kladde med »Gem«.
+  Rolletildeling og invitationens roller tjekkes mod den aktuelle brugers
+  reelle effektive grupper, dvs. direkte roller og stillinger, men ikke "Vis
+  som". En SysAdmin via systemstillingen kan derfor tildele roller. Stamdata
+  gemmes fra en kladde med »Gem«.
 - Invitationer uden gruppetilknytning accepteres gennem `InvitationService`
   (`src/DS.Application/Services/Invitations`), som opretter brugeren med
   roller, aktivitetsteam og stilling. Brugernavnet er invitationens email,
@@ -98,7 +104,7 @@ Stillinger står i [organization.md](organization.md), login og tokens i
   `user_notification_preference`, og `NotificationPermissions` afgør, hvilke
   typer en bruger må vælge (`canSubscribe`). Brugerstyringen kan se og ændre en
   anden brugers valg (`/api/v1/user/{id}/notifications`, kræver `UsersView`);
-  målbrugerens roller afgør de mulige typer. Logikken deles i
+  målbrugerens effektive grupper afgør de mulige typer. Logikken deles i
   `NotificationPreferenceService`.
 - `NewUser` kræver `UsersView` og sendes fra `NotificationUserManager`, som
   overskriver `CreateAsync`, så alle oprettelsesveje fanges.
@@ -132,6 +138,11 @@ Stillinger står i [organization.md](organization.md), login og tokens i
   `BoardViewAll` (SysAdmin og CampAdmin).
 - 2026-11-22, DS-84 og DS-85: Seneste login og seneste aktivitet med ét
   tidsstempel hver af hensyn til dataminimering.
+- 2026-12-04, DS-144: Effektive grupper opløses ét sted
+  (`EffectiveGroupResolver`) og bruges også til rolletildeling, invitation,
+  notifikationer, `userinfo`-roller og SysAdmins 2FA-krav. Afløser, at
+  rolletildeling kun tjekkede direkte Identity-roller. `McpUser` er fortsat
+  kun direkte.
 
 ## Åbne spørgsmål
 
@@ -151,6 +162,7 @@ Stillinger står i [organization.md](organization.md), login og tokens i
 - `src/DS.Domain/Roles.cs`
 - `src/DS.Backend/ClaimsTransformer.cs`
 - `src/DS.Backend/AppClaimsPrincipalFactory.cs`
+- `src/DS.Application/Services/Organization/EffectiveGroupResolver.cs`
 - `src/DS.Backend/Controllers/ApiControllers/UserApiController.cs`
 - `src/DS.Backend/Controllers/ApiControllers/ImpersonationApiController.cs`
 - `src/DS.Backend/services/UserActivityMiddleware.cs`

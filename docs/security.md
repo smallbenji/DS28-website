@@ -23,6 +23,9 @@ antiforgery, personlige adgangstokens og hærdning. MCP-adgang står i
   `AuthApiController` til 20 kald pr. minut pr. IP (login, registrering, glemt
   adgangskode og 2FA).
 - Adgangskodepolitikken er `RequiredLength = 4` uden kompleksitetskrav.
+- En bruger, hvis reelle effektive grupper indeholder `SysAdmin` (direkte
+  eller via systemstillingen), skal slå 2FA til (`MeDto.MustEnableTwoFactor`)
+  og kan ikke slå det fra. "Vis som" ændrer ikke kravet.
 - Glemt adgangskode svarer ens for kendte og ukendte emails. Linket bruger
   `DS.PublicBaseUrl` og Identitys `DataProtectorTokenProvider` (24 timer) uden
   streng engangsbrug ud over security stamp.
@@ -58,8 +61,9 @@ antiforgery, personlige adgangstokens og hærdning. MCP-adgang står i
   ressourcerettigheder pr. klient ignoreres (`IgnoreResourcePermissions`),
   fordi der kun er én API og kun operatør-oprettede klienter. Kommer der en
   ressource mere, skal begge dele ændres sammen.
-- `userinfo`-svarets `roles` er WordPress-specifikt. DCR og CIMD er ikke
-  implementeret.
+- `userinfo`-svarets `roles` er WordPress-specifikt og beregnes ud fra
+  brugerens effektive grupper, også grupper fra stillinger. DCR og CIMD er
+  ikke implementeret.
 
 ### Antiforgery
 
@@ -146,6 +150,9 @@ beskrivelser.
 - 2026-11-22: Adgangstokens kræver `McpUser`. Afløser, at alle indloggede
   kunne oprette tokens.
 - DS-91: Admins kan se og tilbagekalde andres tokens med `UsersLock`.
+- 2026-12-04, DS-144: 2FA-kravet og `userinfo`-roller bruger de effektive
+  grupper. Afløser, at en SysAdmin via stilling kunne undgå 2FA og ikke fik
+  WordPress-roller fra stillinger.
 
 ## Åbne spørgsmål
 
