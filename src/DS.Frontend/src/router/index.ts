@@ -1,5 +1,14 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
 import { useMeStore } from "@/Stores/MeStore";
+import { hasAnyAppRole, hasAppRole } from "@/lib/permissions";
+import { AppRole, type AppRoleName } from "@/lib/roles";
+
+declare module "vue-router" {
+    interface RouteMeta {
+        requiredRole?: AppRoleName;
+        requiredAnyRole?: AppRoleName[];
+    }
+}
 
 const routes: RouteRecordRaw[] = [
     {
@@ -19,7 +28,7 @@ const routes: RouteRecordRaw[] = [
             {
                 path: "activity/teams/:id?",
                 component: () => import("@/Views/TeamManagement.vue"),
-                meta: { pageTitle: "Teamstyring", requiredRole: "ActivityAdmin" }
+                meta: { pageTitle: "Teamstyring", requiredRole: AppRole.ActivityAdmin }
             },
             {
                 path: "activity/:id",
@@ -29,7 +38,7 @@ const routes: RouteRecordRaw[] = [
             {
                 path: "admin",
                 component: () => import("@/Views/Admin.vue"),
-                meta: { pageTitle: "Admin", requiredRole: "AdminAccess" }
+                meta: { pageTitle: "Admin", requiredRole: AppRole.AdminAccess }
             },
             {
                 path: "admin/user/:id?",
@@ -44,7 +53,7 @@ const routes: RouteRecordRaw[] = [
             {
                 path: "admin/camp-settings",
                 component: () => import("@/Views/CampSettings.vue"),
-                meta: { pageTitle: "Lejrindstillinger", requiredAnyRole: ["PreSignupManage", "AdminAccess"] }
+                meta: { pageTitle: "Lejrindstillinger", requiredAnyRole: [AppRole.PreSignupManage, AppRole.AdminAccess] }
             },
             {
                 path: "admin/google",
@@ -53,22 +62,22 @@ const routes: RouteRecordRaw[] = [
             {
                 path: "admin/exports",
                 component: () => import("@/Views/Exports.vue"),
-                meta: { pageTitle: "Dataudtræk", requiredRole: "ExportsView" }
+                meta: { pageTitle: "Dataudtræk", requiredRole: AppRole.ExportsView }
             },
             {
                 path: "admin/jobs",
                 component: () => import("@/Views/BackgroundJobs.vue"),
-                meta: { pageTitle: "Baggrundsjob", requiredRole: "HangfireView" }
+                meta: { pageTitle: "Baggrundsjob", requiredRole: AppRole.HangfireView }
             },
             {
                 path: "admin/openiddict",
                 component: () => import("@/Views/OpenIddictClients.vue"),
-                meta: { pageTitle: "OpenIddict-klienter", requiredRole: "OpenIddictManage" }
+                meta: { pageTitle: "OpenIddict-klienter", requiredRole: AppRole.OpenIddictManage }
             },
             {
                 path: "org",
                 component: () => import("@/Views/OrgChart.vue"),
-                meta: { pageTitle: "Organisation", requiredRole: "OrgView" }
+                meta: { pageTitle: "Organisation", requiredRole: AppRole.OrgView }
             },
             {
                 path: "group",
@@ -98,22 +107,22 @@ const routes: RouteRecordRaw[] = [
             {
                 path: "board",
                 component: () => import("@/Views/Boards.vue"),
-                meta: { pageTitle: "Tavler", requiredRole: "BoardView" }
+                meta: { pageTitle: "Tavler", requiredRole: AppRole.BoardView }
             },
             {
                 path: "board/mine",
                 component: () => import("@/Views/MyCards.vue"),
-                meta: { pageTitle: "Mine kort", requiredRole: "BoardView" }
+                meta: { pageTitle: "Mine kort", requiredRole: AppRole.BoardView }
             },
             {
                 path: "board/:id",
                 component: () => import("@/Views/BoardDetail.vue"),
-                meta: { pageTitle: "Tavle", requiredRole: "BoardView" }
+                meta: { pageTitle: "Tavle", requiredRole: AppRole.BoardView }
             },
             {
                 path: "board/:id/card/:cardId",
                 component: () => import("@/Views/BoardCardPage.vue"),
-                meta: { pageTitle: "Kort", requiredRole: "BoardView" }
+                meta: { pageTitle: "Kort", requiredRole: AppRole.BoardView }
             }
         ]
     },
@@ -174,12 +183,11 @@ router.beforeEach(async (to) => {
     if (mustSetupTwoFactor && to.path !== "/twofactor-setup") return "/twofactor-setup";
     if (!mustSetupTwoFactor && to.path === "/twofactor-setup") return "/";
 
-    if (typeof to.meta.requiredRole === "string" && !meStore.Me.appRoles.includes(to.meta.requiredRole)) {
+    if (to.meta.requiredRole && !hasAppRole(meStore.Me, to.meta.requiredRole)) {
         return { path: "/access-denied", query: { from: to.fullPath } };
     }
 
-    const requiredAnyRole = to.meta.requiredAnyRole;
-    if (Array.isArray(requiredAnyRole) && !requiredAnyRole.some((role) => meStore.Me!.appRoles.includes(role))) {
+    if (to.meta.requiredAnyRole && !hasAnyAppRole(meStore.Me, to.meta.requiredAnyRole)) {
         return { path: "/access-denied", query: { from: to.fullPath } };
     }
 

@@ -341,6 +341,8 @@ import { computed, onMounted, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useAccountStore } from "@/Stores/AccountStore";
 import { useMeStore } from "@/Stores/MeStore";
+import { usePermissions } from "@/lib/permissions";
+import { AppGroup } from "@/lib/roles";
 import NotificationService from "@/Services/NotificationService";
 import { notificationLabels } from "@/lib/notifications";
 import AccessTokenService from "@/Services/AccessTokenService";
@@ -356,6 +358,7 @@ import type { AccessTokenDto, NotificationPreferenceDto, PasskeyDto } from "@/ty
 
 const accountStore = useAccountStore();
 const meStore = useMeStore();
+const { hasGroup } = usePermissions();
 const notificationService = new NotificationService();
 const accessTokenService = new AccessTokenService();
 const fileService = new FileService();
@@ -376,7 +379,7 @@ async function copyText(value: string, success: string, failure: string) {
     }
 }
 
-const isMcpUser = computed(() => Me.value?.roles.includes("McpUser") ?? false);
+const isMcpUser = computed(() => hasGroup(AppGroup.McpUser));
 
 const mcpUrl = new URL("/mcp", window.location.origin).href;
 const mcpClient = ref<"Claude" | "ChatGPT" | null>(null);

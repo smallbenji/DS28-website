@@ -124,6 +124,8 @@ import { useLocalStorage } from "@vueuse/core";
 import type { DropdownMenuItem } from "@nuxt/ui";
 import { useBoardStore } from "@/Stores/BoardStore";
 import { useMeStore } from "@/Stores/MeStore";
+import { usePermissions } from "@/lib/permissions";
+import { AppGroup } from "@/lib/roles";
 import { useNotify } from "@/lib/notify";
 import { boardDragKey, type BoardDragState } from "@/lib/board/boardDrag";
 import { boardCompactKey, useBoardFilters } from "@/lib/board/boardFilters";
@@ -142,10 +144,11 @@ import type { BoardColumnDto, BoardColumnUpdateDto, BoardMemberDto, WorkItemDto 
 const route = useRoute();
 const store = useBoardStore();
 const meStore = useMeStore();
+const { hasGroup } = usePermissions();
 const notify = useNotify();
 
 const boardId = Number(route.params.id);
-const isSysAdmin = computed(() => meStore.Me?.roles.includes("SysAdmin") ?? false);
+const isSysAdmin = computed(() => hasGroup(AppGroup.SysAdmin));
 const loading = ref(true);
 
 const drag = ref<BoardDragState | null>(null);

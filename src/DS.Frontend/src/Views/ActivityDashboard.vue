@@ -89,7 +89,8 @@ import { storeToRefs } from "pinia";
 import type { SortingState } from "@tanstack/vue-table";
 import type { TableColumn } from "@nuxt/ui";
 import { useActivityStore } from "@/Stores/ActivityStore";
-import { useMeStore } from "@/Stores/MeStore";
+import { usePermissions } from "@/lib/permissions";
+import { AppRole } from "@/lib/roles";
 import { activityReviewStatus, activityReviewStatuses } from "@/lib/activityReview";
 import { activityReviewBadgeColor } from "@/lib/activityReviewBadge";
 import TeamBrowser from "@/Components/Activity/TeamBrowser.vue";
@@ -101,11 +102,11 @@ const UBadge = resolveComponent("UBadge");
 const UButton = resolveComponent("UButton");
 const ULink = resolveComponent("ULink");
 
-const { Me } = storeToRefs(useMeStore());
+const { hasAppRole } = usePermissions();
 const activityStore = useActivityStore();
 const { ALL_ACTIVITIES, Teams, SelectedTeamId } = storeToRefs(activityStore);
 
-const isActivityAdmin = computed(() => Me.value?.appRoles.includes("ActivityAdmin") ?? false);
+const isActivityAdmin = computed(() => hasAppRole(AppRole.ActivityAdmin));
 
 const loading = ref(true);
 const loadFailed = ref(false);

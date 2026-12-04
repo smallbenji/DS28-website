@@ -40,7 +40,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useActivityStore } from "@/Stores/ActivityStore";
-import { useMeStore } from "@/Stores/MeStore";
+import { usePermissions } from "@/lib/permissions";
 import { useNotify } from "@/lib/notify";
 import { activityReviewStatus } from "@/lib/activityReview";
 import { activityReviewBadgeColor } from "@/lib/activityReviewBadge";
@@ -49,7 +49,7 @@ import type { ActivityTeamDto } from "@/types";
 const props = defineProps<{ team: ActivityTeamDto }>();
 
 const activityStore = useActivityStore();
-const meStore = useMeStore();
+const { canManageTeam } = usePermissions();
 const notify = useNotify();
 
 const currency = new Intl.NumberFormat("da-DK", { style: "currency", currency: "DKK", minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -58,11 +58,7 @@ const createOpen = ref(false);
 const creating = ref(false);
 const activityName = ref("");
 
-const canManageActivities = computed(() => {
-    if (meStore.Me?.appRoles.includes("ActivityAdmin")) return true;
-
-    return props.team.members.some((member) => member.userId === meStore.Me?.id && member.isAdmin);
-});
+const canManageActivities = computed(() => canManageTeam(props.team));
 
 function openCreate() {
     activityName.value = "";

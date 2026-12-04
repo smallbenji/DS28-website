@@ -53,8 +53,24 @@ Frontend i [AGENTS.md](../../AGENTS.md).
 
 - `/access-denied` er den eneste skærm for manglende adgang, også for
   cookie-auth'ens `AccessDeniedPath`.
-- Routeren sender dertil, når `requiredRole` eller `requiresActivityAdmin`
-  ikke er opfyldt. Login tjekkes først, så en udlogget bruger møder login.
+- Routeren sender dertil, når `requiredRole` eller `requiredAnyRole` ikke er
+  opfyldt. Login tjekkes først, så en udlogget bruger møder login.
+
+### Roller og rettigheder i frontend
+
+- `MeDto.roles` er brugerens effektive grupper (`AppGroups`), og
+  `MeDto.appRoles` er de rettigheder (`AppRoles`), grupperne giver.
+- `lib/roles.ts` spejler navnene i `src/DS.Domain/Roles.cs` som konstanterne
+  `AppGroup` og `AppRole`. Listen holdes i hånden og skal følge `Roles.cs`.
+- `lib/permissions.ts` er det eneste sted, der læser listerne: `hasAppRole`,
+  `hasAnyAppRole`, `hasGroup` og `canManageTeam`. Router-guarden bruger de
+  rene funktioner, og komponenter bruger dem gennem `usePermissions()`.
+- Routernes `requiredRole` og `requiredAnyRole` er rettigheder og er typet som
+  `AppRoleName`. Sider og knapper tjekker rettigheder; grupper tjekkes kun, hvor
+  selve gruppen er reglen (SysAdmin til "Vis som", udviklertavler og
+  rodstillinger, og McpUser på profilen).
+- `canManageTeam` giver adgang med rettigheden `ActivityAdmin` eller som
+  teamadministrator i aktivitetsteamet.
 - Et 403 fra API'et gennem den fælles klient sender til skærmen med den afviste
   side i `?from=`, også for kald, der ellers sluger fejl. 401 håndteres af
   login-flowet.
@@ -90,6 +106,11 @@ Frontend i [AGENTS.md](../../AGENTS.md).
   regel for HQ (2026-11-18).
 - 2026-11-22, DS-94: HQ kan installeres som app via et manifest uden service
   worker.
+- 2026-12-04, DS-145: Rolletjek i frontend går gennem `lib/permissions.ts`,
+  og rettigheder og grupper holdes adskilt. Router og komponenter tjekker
+  rettigheder (`appRoles`), og routerens kun-`appRoles` er den tilsigtede
+  regel. Afløser `useHasRole`, der godkendte både grupper og rettigheder, og
+  direkte `appRoles.includes`- og `roles.includes`-tjek i komponenter.
 
 ## Åbne spørgsmål
 
@@ -114,6 +135,8 @@ Frontend i [AGENTS.md](../../AGENTS.md).
 - `src/DS.Frontend/src/Stores/MeStore.ts`
 - `src/DS.Frontend/src/Views/AccessDenied.vue`
 - `src/DS.Frontend/src/lib/hqShortcuts.ts`
+- `src/DS.Frontend/src/lib/permissions.ts`
+- `src/DS.Frontend/src/lib/roles.ts`
 - `src/DS.Frontend/src/lib/api.ts`
 - `src/DS.Frontend/public/manifest.webmanifest`
 - `src/DS.Frontend/index.html`

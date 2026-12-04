@@ -45,9 +45,9 @@
 
                 <CampDays v-if="canManageSignup" />
 
-                <GoogleDriveConnection v-if="hasRole('AdminAccess')" />
+                <GoogleDriveConnection v-if="hasAppRole(AppRole.AdminAccess)" />
 
-                <HistoricRegistrationSync v-if="hasRole('AdminAccess')" />
+                <HistoricRegistrationSync v-if="hasAppRole(AppRole.AdminAccess)" />
             </div>
         </template>
     </UDashboardPanel>
@@ -57,7 +57,8 @@
 import { onMounted, ref } from "vue";
 import RegistrationSettingsService, { type RegistrationSettings } from "@/Services/RegistrationSettingsService";
 import { useNotify } from "@/lib/notify";
-import { useHasRole } from "@/lib/permissions";
+import { usePermissions } from "@/lib/permissions";
+import { AppRole } from "@/lib/roles";
 import CampDays from "@/Components/CampDays.vue";
 import GoogleDriveConnection from "@/Components/GoogleDriveConnection.vue";
 import HistoricRegistrationSync from "@/Components/HistoricRegistrationSync.vue";
@@ -66,8 +67,8 @@ type SettingKey = keyof RegistrationSettings;
 
 const service = new RegistrationSettingsService();
 const notify = useNotify();
-const hasRole = useHasRole();
-const canManageSignup = hasRole("PreSignupManage");
+const { hasAppRole } = usePermissions();
+const canManageSignup = hasAppRole(AppRole.PreSignupManage);
 
 const options: { key: SettingKey; label: string; description: string }[] = [
     { key: "isPreSignupOpen", label: "Forhåndstilmelding", description: "Styrer, om grupperne kan forhåndstilmelde sig." },

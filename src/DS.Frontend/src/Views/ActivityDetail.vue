@@ -269,7 +269,8 @@ import { computed, nextTick, onMounted, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { storeToRefs } from "pinia";
 import { useActivityStore } from "@/Stores/ActivityStore";
-import { useMeStore } from "@/Stores/MeStore";
+import { usePermissions } from "@/lib/permissions";
+import { AppRole } from "@/lib/roles";
 import GoogleService from "@/Services/GoogleService";
 import ActivityService from "@/Services/ActivityService";
 import { getErrorMessage, getErrorStatus } from "@/lib/api";
@@ -293,7 +294,7 @@ const route = useRoute();
 const activityService = new ActivityService();
 const googleService = new GoogleService();
 const activityStore = useActivityStore();
-const meStore = useMeStore();
+const { hasAppRole } = usePermissions();
 const notify = useNotify();
 const { SelectedActivity, Files } = storeToRefs(activityStore);
 
@@ -328,8 +329,8 @@ const fileKindItems = [
 
 const dateFormat = new Intl.DateTimeFormat("da-DK", { dateStyle: "medium", timeZone: "Europe/Copenhagen" });
 
-const isActivityAdmin = computed(() => meStore.Me?.appRoles.includes("ActivityAdmin") ?? false);
-const canManageGoogle = computed(() => meStore.Me?.appRoles.includes("AdminAccess") ?? false);
+const isActivityAdmin = computed(() => hasAppRole(AppRole.ActivityAdmin));
+const canManageGoogle = computed(() => hasAppRole(AppRole.AdminAccess));
 
 const form = reactive<ActivityFormDto>({
     id: 0,
