@@ -45,6 +45,7 @@ namespace DS.Domain
 
         WordPressEditor,
         WordPressAdmin,
+        SiteStaffManage,
 
         HangfireView,
         HangfireManage,
@@ -77,6 +78,7 @@ namespace DS.Domain
                     nameof(AppRoles.OrgManage),
 
                     nameof(AppRoles.WordPressAdmin),
+                    nameof(AppRoles.SiteStaffManage),
 
                     nameof(AppRoles.ActivityView),
                     nameof(AppRoles.ActivityAdmin),

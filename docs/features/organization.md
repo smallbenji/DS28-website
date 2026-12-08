@@ -77,6 +77,10 @@ Implementeret. Siden ligger på `/org` og kræver `OrgView`.
   vinduet", sammenfoldning og en listevisning. På smalle skærme åbner siden i
   listevisning, skuffen glider op nedefra, og træk og slip er slået fra.
 - Logikken ligger i `lib/org/orgTree.ts` og `lib/org/orgChartContext.ts`.
+- Brugere med `SiteStaffManage` får fanen Hjemmeside i skuffen, hvor en
+  stilling kan markeres som udvalg på hjemmesidens Mød staben, se
+  [website.md](website.md). Fanen vises ikke for systemstillingen og
+  personlige assistenter.
 
 ## Beslutninger
 
@@ -99,6 +103,10 @@ Implementeret. Siden ligger på `/org` og kræver `OrgView`.
   SysAdmins 2FA-krav. Afløser tre kopier af reglen og steder, der kun så
   direkte roller.
 
+- 2026-12-08, DS-176: Udvalgene på hjemmesiden er markerede stillinger i
+  diagrammet, ikke en separat opsætning. Markeringen kræver `SiteStaffManage`
+  og ikke stillingsautoritet.
+
 ## Åbne spørgsmål
 
 - Skal en stilling kunne give ret til at redigere træet ud fra placeringen
@@ -118,6 +126,7 @@ Implementeret. Siden ligger på `/org` og kræver `OrgView`.
 - `src/DS.Frontend/src/Views/OrgChart.vue`
 - `src/DS.Frontend/src/Components/Org/OrgNode.vue`
 - `src/DS.Frontend/src/Components/Org/OrgPositionDrawer.vue`
+- `src/DS.Frontend/src/Components/Org/OrgSiteAreaPanel.vue`
 - `src/DS.Frontend/src/lib/org/orgAccess.ts`
 - `src/DS.Frontend/src/lib/org/orgTree.ts`
 - `src/DS.Frontend/src/lib/org/orgChartContext.ts`

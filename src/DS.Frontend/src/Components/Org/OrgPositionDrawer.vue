@@ -146,6 +146,8 @@
                         <UButton v-if="canCreateChild" color="neutral" variant="outline" icon="i-lucide-plus" label="Ny understilling" @click="emit('createChild', position.id)" />
                     </section>
                 </div>
+
+                <OrgSiteAreaPanel v-else-if="tab === 'site'" :position-id="position.id" :position-title="position.title" />
             </div>
 
             <ConfirmModal
@@ -172,9 +174,12 @@ import ConfirmModal from "@/Components/ConfirmModal.vue";
 import UserAvatar from "@/Components/User/UserAvatar.vue";
 import OrgColorSelect from "@/Components/Org/OrgColorSelect.vue";
 import OrgParentPicker from "@/Components/Org/OrgParentPicker.vue";
+import OrgSiteAreaPanel from "@/Components/Org/OrgSiteAreaPanel.vue";
+import { usePermissions } from "@/lib/permissions";
+import { AppRole } from "@/lib/roles";
 import { groupTitle, type OrgNodeModel, type OrgPositionDto, type UserDto } from "@/types";
 
-type OrgDrawerTab = "position" | "people" | "structure";
+type OrgDrawerTab = "position" | "people" | "structure" | "site";
 
 type BusyAction = "edit" | "holder" | "invite" | "pa" | "move" | "delete";
 
@@ -200,6 +205,7 @@ const emit = defineEmits<{
 
 const service = new OrgService();
 const notify = useNotify();
+const { hasAppRole } = usePermissions();
 
 const rootValue = "root";
 const busy = ref<BusyAction | null>(null);
@@ -225,6 +231,7 @@ const canEdit = computed(() => canManage.value && props.position !== null && !pr
 const canCreateChild = computed(() => props.position !== null
     && canCreateChildPosition(props.position, props.positions, props.currentUserId, props.isSysAdmin));
 const canRemoveHolder = computed(() => !props.position?.isSystem || (props.position?.holders.length ?? 0) > 1);
+const canManageSiteArea = computed(() => props.position !== null && !props.position.isSystem && !isPa.value && hasAppRole(AppRole.SiteStaffManage));
 const canDelete = computed(() => canManage.value && (isPa.value || !props.position?.isSystem));
 const deleteBlockedReason = computed(() => {
     if (props.position === null) return null;
@@ -251,7 +258,8 @@ const tabItems = computed<TabsItem[]>(() => {
     return [
         { label: "Stilling", value: "position" },
         { label: "Personer", value: "people", badge: props.position?.holders.length ?? 0 },
-        ...(canManage.value || canCreateChild.value ? [{ label: "Struktur", value: "structure" }] : [])
+        ...(canManage.value || canCreateChild.value ? [{ label: "Struktur", value: "structure" }] : []),
+        ...(canManageSiteArea.value ? [{ label: "Hjemmeside", value: "site" }] : [])
     ];
 });
 

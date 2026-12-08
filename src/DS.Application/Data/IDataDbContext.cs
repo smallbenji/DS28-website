@@ -50,6 +50,7 @@ namespace DS.Application.Data
         DbSet<Material> Materials { get; }
         DbSet<MaterialOrder> MaterialOrders { get; }
         DbSet<SitePage> SitePages { get; }
+        DbSet<SiteStaffArea> SiteStaffAreas { get; }
         DbSet<SiteRedirect> SiteRedirects { get; }
 
         DbSet<UserNotificationPreference> NotificationPreferences { get; }

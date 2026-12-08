@@ -43,6 +43,7 @@ export const AppRole = {
 
     WordPressEditor: "WordPressEditor",
     WordPressAdmin: "WordPressAdmin",
+    SiteStaffManage: "SiteStaffManage",
 
     HangfireView: "HangfireView",
     HangfireManage: "HangfireManage",

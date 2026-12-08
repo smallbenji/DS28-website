@@ -39,6 +39,7 @@ public static class ConfigureApplication
         services.AddScoped<RegistrationSettingsService>();
         services.AddScoped<CampDayService>();
         services.AddScoped<SitePageService>();
+        services.AddScoped<SiteStaffAreaService>();
         services.AddScoped<PublicCatalogService>();
         services.AddScoped<ParticipantPriceService>();
         services.AddScoped<UserService>();
