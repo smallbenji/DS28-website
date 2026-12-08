@@ -125,8 +125,9 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
 - Regler fra deltagelsesdage til pris, ledere og hjælperes deltagelse og
   kassererens øvrige behov (DS-79, DS-80, DS-97, DS-4).
   ([finance.md](features/finance.md))
-- Hvem må tilgå og redigere den offentlige hjemmeside/CMS'et? (oprindeligt
-  udkast)
+- Hjemmesiden: kanonisk værtsnavn, hvem der ud over WordPress-rollerne må
+  redigere, og samtykke til "Mød staben".
+  ([website.md](features/website.md))
 
 **Adgang og brugere**
 
@@ -185,5 +186,6 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
 | Historiske tilmeldinger fra 2024 | [features/historic-registration.md](features/historic-registration.md) | DS-22, DS-32 |
 | Formularskabeloner | [features/forms.md](features/forms.md) | |
 | Frontend, navigation, søgning, PWA, rolletjek | [features/frontend.md](features/frontend.md) | DS-94, DS-145 |
+| Offentlig hjemmeside i HQ (erstatter WordPress) | [features/website.md](features/website.md) | DS-161 til DS-170 |
 | Databaseskema | [database.md](database.md) | DS-117 |
 | Kort, pull requests, udgivelse og deploy | [AGENTS.md](../AGENTS.md) | |
