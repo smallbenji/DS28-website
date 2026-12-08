@@ -47,6 +47,8 @@ namespace DS.Application.Data
         DbSet<WorkItemAssignee> WorkItemAssignees { get; }
         DbSet<Material> Materials { get; }
         DbSet<MaterialOrder> MaterialOrders { get; }
+        DbSet<SitePage> SitePages { get; }
+        DbSet<SiteRedirect> SiteRedirects { get; }
 
         DbSet<UserNotificationPreference> NotificationPreferences { get; }
         DbSet<UserAccessToken> AccessTokens { get; }

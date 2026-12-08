@@ -152,6 +152,37 @@ h2 {
 .brødkrumme a { color: var(--rust); }
 .intro { max-width: 720px; margin: 0 auto 32px; text-align: center; font-size: 18px; }
 
+.tekst { max-width: 760px; font-size: 17px; overflow-wrap: break-word; }
+.tekst .ingress { font-size: 20px; font-weight: 600; margin: 0 0 24px; }
+.tekst .hovedbillede { width: 100%; height: auto; margin: 0 0 28px; border: 3px solid var(--mørkebrun); border-radius: 12px; }
+.tekst h2 { text-align: left; font-size: 30px; margin: 44px 0 10px; }
+.tekst h3 { font-size: 22px; margin: 32px 0 8px; }
+.tekst h4 { font-size: 18px; margin: 24px 0 6px; }
+.tekst p, .tekst ul, .tekst ol { margin: 0 0 14px; }
+.tekst ul, .tekst ol { padding-left: 22px; }
+.tekst li { margin-bottom: 6px; }
+.tekst li::marker { color: var(--rust); }
+.tekst img { height: auto; border-radius: 8px; }
+.tekst figure { margin: 0 0 24px; }
+.tekst figcaption { font-size: 14px; color: var(--mellembrun); margin-top: 6px; }
+.tekst blockquote {
+  margin: 28px 0; padding: 20px 24px; background: var(--babyblå); border: 3px solid var(--mørkebrun); border-radius: 10px;
+  font-family: var(--western); font-size: 24px; line-height: 1.3; text-align: center;
+}
+.tekst blockquote p { margin: 0; }
+.tekst hr { border: 0; border-top: 2px dashed var(--mellembrun); margin: 32px 0; }
+.tekst code { font-size: 14px; background: var(--pergament); padding: 1px 5px; border-radius: 4px; }
+.tekst pre { background: var(--pergament); padding: 14px 16px; border-radius: 8px; overflow-x: auto; }
+.tekst pre code { padding: 0; background: none; }
+.tekst table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; margin: 0 0 16px; border: 3px solid var(--mørkebrun); border-radius: 12px; background: #fff; }
+.tekst th { background: var(--pergament); text-align: left; padding: 10px 14px; border-bottom: 3px solid var(--mørkebrun); }
+.tekst td { padding: 10px 14px; vertical-align: top; border-bottom: 1px solid var(--pergament); }
+.tekst tr:last-child td { border-bottom: 0; }
+.tekst tr:first-child > :first-child { border-top-left-radius: 9px; }
+.tekst tr:first-child > :last-child { border-top-right-radius: 9px; }
+.tekst tr:last-child > :first-child { border-bottom-left-radius: 9px; }
+.tekst tr:last-child > :last-child { border-bottom-right-radius: 9px; }
+
 .site-footer { background: var(--mørkebrun); color: var(--pergament); padding: 44px 20px 30px; }
 .site-footer .indhold { display: grid; grid-template-columns: auto 1fr auto; gap: 32px; align-items: center; }
 .site-footer img.fd { width: 140px; }
@@ -170,6 +201,8 @@ h2 {
   .hero-kort { padding: 26px 20px 24px; }
   .sidebanner { height: 230px; padding-top: 30px; }
   .sidebanner-kort { padding: 14px 22px 12px; }
+  .tekst h2 { font-size: 25px; }
+  .tekst table { display: block; overflow-x: auto; }
   .site-footer .indhold { grid-template-columns: 1fr; text-align: center; }
   .site-footer img.fd { margin: 0 auto; }
   .site-footer .fod-titel { text-align: center; }

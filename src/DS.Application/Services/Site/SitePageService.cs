@@ -1,0 +1,210 @@
+using System.Data.Common;
+using System.Text.RegularExpressions;
+using DS.Application.Data;
+using DS.Domain.DTOs;
+using DS.Domain.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace DS.Application.Services.Site
+{
+    public partial class SitePageService(IDataDbContext dataDb)
+    {
+        private const int MaxSlugLength = 200;
+        private const int MaxTitleLength = 200;
+        private const int MaxSeoDescriptionLength = 300;
+        private const int MaxBodyLength = 500_000;
+        private const string DuplicateSlugMessage = "Der findes allerede en side med den adresse.";
+        private const string NotFoundMessage = "Siden findes ikke.";
+
+        private static readonly string[] ReservedFirstSegments = ["site", "api", "connect", "hangfire", "mcp"];
+
+        [GeneratedRegex("^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$")]
+        private static partial Regex SlugPattern();
+
+        public async Task<List<SitePageListItemDto>> GetPages()
+        {
+            return await dataDb.SitePages
+                .AsNoTracking()
+                .OrderBy(page => page.Type)
+                .ThenBy(page => page.Title)
+                .Select(page => new SitePageListItemDto
+                {
+                    Id = page.Id,
+                    Slug = page.Slug,
+                    Type = page.Type,
+                    Title = page.Title,
+                    Status = page.Status,
+                    PublishedAt = page.PublishedAt,
+                    MenuOrder = page.MenuOrder,
+                    UpdatedAt = page.UpdatedAt
+                })
+                .ToListAsync();
+        }
+
+        public async Task<ServiceResult<SitePageDto>> GetPage(int id)
+        {
+            var page = await dataDb.SitePages.AsNoTracking().SingleOrDefaultAsync(candidate => candidate.Id == id);
+            if (page == null) return new ServiceResult(ServiceOutcome.NotFound, NotFoundMessage);
+
+            return new ServiceResult<SitePageDto>(ServiceOutcome.Success, ToDto(page));
+        }
+
+        public async Task<PublishedSitePageDto> GetPublishedPage(string slug, SitePageType type)
+        {
+            var normalized = NormalizeSlug(slug);
+            if (normalized.Length == 0) return null;
+
+            var now = DateTime.UtcNow;
+
+            return await dataDb.SitePages
+                .AsNoTracking()
+                .Where(page => page.Slug == normalized
+                    && page.Type == type
+                    && page.Status == SitePageStatus.Published
+                    && page.PublishedAt <= now)
+                .Select(page => new PublishedSitePageDto
+                {
+                    Slug = page.Slug,
+                    Type = page.Type,
+                    Title = page.Title,
+                    Summary = page.Summary,
+                    BodyHtml = page.BodyHtml,
+                    HeroImagePublicId = page.HeroImageFile != null && page.HeroImageFile.IsPublic ? page.HeroImageFile.PublicId : null,
+                    PublishedAt = page.PublishedAt,
+                    SeoDescription = page.SeoDescription
+                })
+                .SingleOrDefaultAsync();
+        }
+
+        public async Task<ServiceResult<SitePageDto>> CreatePage(SitePageUpsertDto data)
+        {
+            var validation = await Validate(data);
+            if (validation != null) return validation;
+
+            var page = new SitePage { Status = SitePageStatus.Draft };
+            Apply(page, data);
+
+            dataDb.SitePages.Add(page);
+            try
+            {
+                await dataDb.SaveChangesAsync();
+            }
+            catch (DbUpdateException exception) when (exception.InnerException is DbException { SqlState: "23505" })
+            {
+                dataDb.Entry(page).State = EntityState.Detached;
+                return new ServiceResult(ServiceOutcome.Conflict, DuplicateSlugMessage);
+            }
+
+            return new ServiceResult<SitePageDto>(ServiceOutcome.Success, ToDto(page));
+        }
+
+        public async Task<ServiceResult<SitePageDto>> UpdatePage(int id, SitePageUpsertDto data)
+        {
+            var validation = await Validate(data);
+            if (validation != null) return validation;
+
+            var page = await dataDb.SitePages.SingleOrDefaultAsync(candidate => candidate.Id == id);
+            if (page == null) return new ServiceResult(ServiceOutcome.NotFound, NotFoundMessage);
+
+            Apply(page, data);
+            try
+            {
+                await dataDb.SaveChangesAsync();
+            }
+            catch (DbUpdateException exception) when (exception.InnerException is DbException { SqlState: "23505" })
+            {
+                dataDb.ChangeTracker.Clear();
+                return new ServiceResult(ServiceOutcome.Conflict, DuplicateSlugMessage);
+            }
+
+            return new ServiceResult<SitePageDto>(ServiceOutcome.Success, ToDto(page));
+        }
+
+        public async Task<ServiceResult<SitePageDto>> SetPublished(int id, bool published)
+        {
+            var page = await dataDb.SitePages.SingleOrDefaultAsync(candidate => candidate.Id == id);
+            if (page == null) return new ServiceResult(ServiceOutcome.NotFound, NotFoundMessage);
+
+            page.Status = published ? SitePageStatus.Published : SitePageStatus.Draft;
+            if (published) page.PublishedAt ??= DateTime.UtcNow;
+
+            await dataDb.SaveChangesAsync();
+
+            return new ServiceResult<SitePageDto>(ServiceOutcome.Success, ToDto(page));
+        }
+
+        public async Task<ServiceResult> DeletePage(int id)
+        {
+            var page = await dataDb.SitePages.SingleOrDefaultAsync(candidate => candidate.Id == id);
+            if (page == null) return new ServiceResult(ServiceOutcome.NotFound, NotFoundMessage);
+
+            dataDb.SitePages.Remove(page);
+            await dataDb.SaveChangesAsync();
+
+            return new ServiceResult(ServiceOutcome.Success);
+        }
+
+        private async Task<ServiceResult> Validate(SitePageUpsertDto data)
+        {
+            if (data == null) return new ServiceResult(ServiceOutcome.Invalid, "Siden mangler indhold.");
+            if (string.IsNullOrWhiteSpace(data.Title)) return new ServiceResult(ServiceOutcome.Invalid, "Angiv en titel.");
+            if (data.Title.Trim().Length > MaxTitleLength) return new ServiceResult(ServiceOutcome.Invalid, $"Titlen må højst være {MaxTitleLength} tegn.");
+            if (data.Type == null || !Enum.IsDefined(data.Type.Value)) return new ServiceResult(ServiceOutcome.Invalid, "Angiv, om det er en side eller en nyhed.");
+
+            var slug = NormalizeSlug(data.Slug);
+            if (slug.Length == 0) return new ServiceResult(ServiceOutcome.Invalid, "Angiv en adresse.");
+            if (slug.Length > MaxSlugLength) return new ServiceResult(ServiceOutcome.Invalid, $"Adressen må højst være {MaxSlugLength} tegn.");
+            if (!SlugPattern().IsMatch(slug)) return new ServiceResult(ServiceOutcome.Invalid, "Adressen må kun indeholde a-z, tal og bindestreger, eventuelt delt med skråstreg.");
+            if (ReservedFirstSegments.Contains(slug.Split('/')[0])) return new ServiceResult(ServiceOutcome.Invalid, "Adressen er reserveret.");
+
+            if (data.SeoDescription?.Trim().Length > MaxSeoDescriptionLength) return new ServiceResult(ServiceOutcome.Invalid, $"SEO-beskrivelsen må højst være {MaxSeoDescriptionLength} tegn.");
+            if (data.BodyHtml?.Length > MaxBodyLength) return new ServiceResult(ServiceOutcome.Invalid, "Brødteksten er for lang.");
+            if (data.MenuOrder < 0) return new ServiceResult(ServiceOutcome.Invalid, "Menuplaceringen skal være 0 eller større.");
+
+            if (data.HeroImageFileId != null)
+            {
+                var imageExists = await dataDb.StoredFiles.AnyAsync(file => file.Id == data.HeroImageFileId);
+                if (!imageExists) return new ServiceResult(ServiceOutcome.Invalid, "Hovedbilledet findes ikke.");
+            }
+
+            return null;
+        }
+
+        private static void Apply(SitePage page, SitePageUpsertDto data)
+        {
+            page.Slug = NormalizeSlug(data.Slug);
+            page.Type = data.Type.Value;
+            page.Title = data.Title.Trim();
+            page.Summary = string.IsNullOrWhiteSpace(data.Summary) ? null : data.Summary.Trim();
+            page.BodyHtml = SiteHtmlSanitizer.Sanitize(data.BodyHtml);
+            page.HeroImageFileId = data.HeroImageFileId;
+            page.MenuOrder = data.MenuOrder;
+            page.SeoDescription = string.IsNullOrWhiteSpace(data.SeoDescription) ? null : data.SeoDescription.Trim();
+            if (data.PublishedAt != null) page.PublishedAt = data.PublishedAt.Value.ToUniversalTime();
+        }
+
+        private static string NormalizeSlug(string slug)
+        {
+            return (slug ?? "").Trim().Trim('/').ToLowerInvariant();
+        }
+
+        private static SitePageDto ToDto(SitePage page)
+        {
+            return new SitePageDto
+            {
+                Id = page.Id,
+                Slug = page.Slug,
+                Type = page.Type,
+                Title = page.Title,
+                Status = page.Status,
+                PublishedAt = page.PublishedAt,
+                MenuOrder = page.MenuOrder,
+                UpdatedAt = page.UpdatedAt,
+                Summary = page.Summary,
+                BodyHtml = page.BodyHtml,
+                HeroImageFileId = page.HeroImageFileId,
+                SeoDescription = page.SeoDescription
+            };
+        }
+    }
+}

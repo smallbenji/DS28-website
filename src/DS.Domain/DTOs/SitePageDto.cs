@@ -1,0 +1,49 @@
+using DS.Domain.Models;
+
+namespace DS.Domain.DTOs
+{
+    public class SitePageListItemDto
+    {
+        public int Id { get; set; }
+        public string Slug { get; set; }
+        public SitePageType Type { get; set; }
+        public string Title { get; set; }
+        public SitePageStatus Status { get; set; }
+        public DateTime? PublishedAt { get; set; }
+        public int? MenuOrder { get; set; }
+        public DateTime UpdatedAt { get; set; }
+    }
+
+    public class SitePageDto : SitePageListItemDto
+    {
+        public string Summary { get; set; }
+        public string BodyHtml { get; set; }
+        public int? HeroImageFileId { get; set; }
+        public string SeoDescription { get; set; }
+    }
+
+    public class SitePageUpsertDto
+    {
+        public string Slug { get; set; }
+        public SitePageType? Type { get; set; }
+        public string Title { get; set; }
+        public string Summary { get; set; }
+        public string BodyHtml { get; set; }
+        public int? HeroImageFileId { get; set; }
+        public DateTime? PublishedAt { get; set; }
+        public int? MenuOrder { get; set; }
+        public string SeoDescription { get; set; }
+    }
+
+    public class PublishedSitePageDto
+    {
+        public string Slug { get; set; }
+        public SitePageType Type { get; set; }
+        public string Title { get; set; }
+        public string Summary { get; set; }
+        public string BodyHtml { get; set; }
+        public Guid? HeroImagePublicId { get; set; }
+        public DateTime? PublishedAt { get; set; }
+        public string SeoDescription { get; set; }
+    }
+}

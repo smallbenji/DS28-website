@@ -233,6 +233,12 @@ public static class ServiceExtensions
         var hosts = HostSettings.FromConfiguration(builder.Configuration);
         builder.Services.AddSingleton(hosts);
         builder.Services.AddSingleton<SiteLinks>();
+        builder.Services.AddOutputCache(options =>
+        {
+            options.AddPolicy(SiteOutputCache.PolicyName, policy => policy
+                .Expire(SiteOutputCache.Duration)
+                .Tag(SiteOutputCache.Tag));
+        });
 
         builder.Services.AddControllersWithViews(options =>
         {

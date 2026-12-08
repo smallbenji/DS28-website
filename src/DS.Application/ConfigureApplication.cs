@@ -8,6 +8,7 @@ using DS.Application.Services.Invitations;
 using DS.Application.Services.Files;
 using DS.Application.Services.Organization;
 using DS.Application.Services.Registration;
+using DS.Application.Services.Site;
 using DS.Application.Services.Users;
 using DS.Application.Services.Boards;
 using DS.Application.Services.Search;
@@ -37,6 +38,7 @@ public static class ConfigureApplication
         services.AddScoped<EffectiveGroupResolver>();
         services.AddScoped<RegistrationSettingsService>();
         services.AddScoped<CampDayService>();
+        services.AddScoped<SitePageService>();
         services.AddScoped<UserService>();
         services.AddScoped<BoardService>();
         services.AddScoped<SearchService>();

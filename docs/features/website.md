@@ -5,7 +5,9 @@
 Under opbygning. Hjemmesiden på distriktssommerlejr.dk flyttes fra WordPress
 til HQ (DS-162). Arbejdet sker i epicen DS-161 med DS-163 til DS-170.
 Opdelingen efter værtsnavn, layoutet, en statisk forside og 404-siden er
-bygget (DS-163). Resten af planen er ikke bygget.
+bygget (DS-163). Indholdssider med API, HTML-rensning og cache er bygget
+(DS-164), men der er endnu ingen redigeringsflade i HQ (DS-165). Resten af
+planen er ikke bygget.
 Mockups af siderne ligger uden for repositoryet i designprojektet
 `ds-design/hjemmeside`.
 
@@ -34,13 +36,33 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
 - Traefik sender kun `ny.distriktssommerlejr.dk` til Website ud over HQ. Apex
   og www kommer med ved DNS-skiftet (DS-169).
 - Hjemmesiden er området `Areas/Site` med `SiteController`: en statisk forside
-  på `/` og en catch-all, der viser 404-siden med status 404. Layoutet har
+  på `/` og en catch-all, der viser en udgivet side af typen `Page` med samme
+  slug og ellers 404-siden med status 404. Kodede sider har forrang, fordi
+  catch-all har lavest prioritet. Nyheder vises ikke af catch-all (DS-166).
+  Layoutet har
   header med logo, menu (kun Forside indtil videre) og knap til HQ samt en
   bund. Linket til HQ er `DS:PublicBaseUrl`.
 - Styling ligger i `wwwroot/site/css/site.css` uden build-trin og er taget fra
   mockuppen. Rye og Roboto Slab (latin, fra Fontsource) ligger i
   `wwwroot/site/fonts` med licenser, og billederne i `wwwroot/site/img`. Siden
-  henter intet fra andre domæner og sætter ingen cookies.
+  henter intet fra andre domæner og sætter ingen cookies. Et hovedbillede
+  hentes fra HQ's offentlige fil-URL.
+- Sider og nyheder ligger i `site_page`, se [database.md](../database.md).
+  `SitePageApiController` på `api/v1/site/pages` kræver `WordPressEditor`
+  eller `WordPressAdmin` og har liste, hent, opret, ret, udgiv, afpublicér og
+  slet (soft delete). Ændringer gemmes som kladde eller ændrer den udgivne
+  side direkte. Der er ingen separat kladdeversion af en udgivet side.
+- Brødteksten renses med HtmlSanitizer, hver gang den gemmes
+  (`SiteHtmlSanitizer`). Tilladt er `p`, `br`, `h2` til `h4`, `strong`, `b`,
+  `em`, `i`, `u`, `s`, `a`, lister, `blockquote`, `code`, `pre`, `hr`, `img`,
+  `figure`, `figcaption` og tabeller, med attributterne `href`, `src`, `alt`,
+  `title`, `width`, `height`, `colspan` og `rowspan`, og kun skemaerne `http`,
+  `https`, `mailto` og `tel`. Andre elementer fjernes med indhold, også `h1`,
+  fordi sidens titel er overskriften.
+- Siderne caches med OutputCache i fem minutter pr. værtsnavn og sti. Kun svar
+  med status 200 til anonyme forespørgsler caches. Cachen ryddes, når en side
+  rettes, udgives, afpubliceres eller slettes. Et fremtidigt
+  udgivelsestidspunkt bliver derfor synligt inden for fem minutter.
 
 ## Beslutninger
 
@@ -81,12 +103,22 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
 - 2026-12-08, DS-163: Traefik får kun forhåndsvisningsnavnet nu. Regler for
   apex og www venter til DNS-skiftet, så Let's Encrypt ikke forsøger at udstede
   certifikater til navne, der stadig peger på WordPress.
+- 2026-12-08, DS-164: API'et til sider bygges sammen med datamodellen, så
+  rensning og cache har en indgang. DS-165 bygger kun redigeringsfladen.
+- 2026-12-08, DS-164: Brødteksten renses ved gem, ikke ved visning, og
+  elementer uden for tilladelseslisten fjernes med indhold. Editoren i DS-165
+  skal derfor begrænse overskrifter til niveau 2 til 4.
+- 2026-12-08, DS-164: Slugs er a-z, tal og bindestreger, gerne i flere led
+  delt med skråstreg. Æ, ø og å er ikke tilladt i adresser.
+- 2026-12-08, DS-164: `site_redirect` oprettes nu, men bruges først af
+  redirects i DS-168. Hovedbilledet er en reference til `stored_file`. Upload
+  af billeder kommer i DS-165.
 - 2026-12-08, DS-163: Lokalt dækker udviklercertifikatet kun `localhost`, så
   hjemmesiden ses over HTTP på `http://ds28.localhost:<port>`.
 
 ## Plan
 
-DS-163 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
+DS-163 og DS-164 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
 request.
 
 | Kort | Indhold |
@@ -100,13 +132,9 @@ request.
 | DS-169 | Flytning af indhold fra WordPress og DNS-skift |
 | DS-170 | Fjernelse af WordPress-klienten og -flisen og omdøbning af rollerne |
 
-Foreslået datamodel, ikke vedtaget i detaljer: `site_page` med slug (unik),
-type (side eller nyhed), titel, resumé, HTML-brødtekst, hovedbillede, status
-(kladde eller udgivet), udgivelsestidspunkt, menuplacering og
-SEO-beskrivelse, og `site_redirect` med gammel og ny sti. Billeder genbruger
-den eksisterende fillagring.
-
-Nye afhængigheder: HtmlSanitizer (NuGet) til rensning af brødteksten.
+Datamodellen er bygget i DS-164, se [database.md](../database.md). Billeder
+genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
+`DS.Application`.
 
 ## Åbne spørgsmål
 
@@ -128,6 +156,10 @@ Nye afhængigheder: HtmlSanitizer (NuGet) til rensning af brødteksten.
 - `src/DS.Backend/Routing/HostSettings.cs`
 - `src/DS.Backend/Routing/HostRoutingConvention.cs`
 - `src/DS.Backend/Areas/Site`
+- `src/DS.Backend/Controllers/ApiControllers/SitePageApiController.cs`
+- `src/DS.Application/Services/Site`
+- `src/DS.Domain/Models/SitePage.cs`
+- `src/DS.Domain/Migrations/042_site_pages.sql`
 - `src/DS.Backend/wwwroot/site`
 - `src/DS.Backend/appsettings.Production.json`
 - `src/DS.Backend/Controllers/AnonymousController.cs`

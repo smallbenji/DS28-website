@@ -173,7 +173,7 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
 | Område | Fil | DS-kort |
 | --- | --- | --- |
 | Projekter, lag, DI, Worker, migrationer, frontend-build | [architecture.md](architecture.md) | DS-19, DS-116 |
-| Login, OpenIddict, antiforgery, adgangstokens, hærdning | [security.md](security.md) | DS-36, DS-91, DS-144, DS-163 |
+| Login, OpenIddict, antiforgery, adgangstokens, hærdning | [security.md](security.md) | DS-36, DS-91, DS-144, DS-163, DS-164 |
 | Roller, brugere, impersonation, profil, login, notifikationer | [features/access-and-users.md](features/access-and-users.md) | DS-64, DS-65, DS-84, DS-85, DS-144 |
 | Stillinger og organisationsdiagram | [features/organization.md](features/organization.md) | DS-89, DS-144 |
 | Tavler og kort | [features/boards.md](features/boards.md) | DS-27, DS-35, DS-40, DS-50, DS-56 til DS-62, DS-87, DS-88, DS-99 til DS-104, DS-109, DS-119, DS-120, DS-121, DS-122, DS-139 til DS-142, DS-149 |

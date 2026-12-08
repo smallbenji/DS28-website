@@ -56,6 +56,9 @@ public class DataDbContext : IdentityDbContext<User, Role, string>, IDataDbConte
 
     public DbSet<StoredFile> StoredFiles { get; set; }
 
+    public DbSet<SitePage> SitePages { get; set; }
+    public DbSet<SiteRedirect> SiteRedirects { get; set; }
+
     public DbSet<OrgPosition> OrgPositions { get; set; }
     public DbSet<OrgPositionGroup> OrgPositionGroups { get; set; }
     public DbSet<OrgPositionHolder> OrgPositionHolders { get; set; }

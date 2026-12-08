@@ -1,0 +1,26 @@
+@model DS.Domain.DTOs.PublishedSitePageDto
+@{
+    ViewData["Title"] = Model.Title;
+}
+<section class="sidebanner">
+    <div class="sidebanner-kort">
+        <h1>@Model.Title</h1>
+        <p class="brødkrumme"><a href="/">Forside</a> · @Model.Title</p>
+    </div>
+</section>
+
+<div class="planke"></div>
+
+<section>
+    <article class="indhold tekst">
+        @if (!string.IsNullOrWhiteSpace(Model.Summary))
+        {
+            <p class="ingress">@Model.Summary</p>
+        }
+        @if (Model.HeroImagePublicId != null)
+        {
+            <img class="hovedbillede" src="@Links.Hq/api/v1/files/public/@Model.HeroImagePublicId" alt="">
+        }
+        @Html.Raw(Model.BodyHtml)
+    </article>
+</section>

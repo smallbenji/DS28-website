@@ -58,6 +58,7 @@ app.MapWhen(
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<UserActivityMiddleware>();
+app.UseOutputCache();
 
 app.MapStaticAssets();
 
