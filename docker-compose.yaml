@@ -30,6 +30,16 @@ services:
       - traefik.http.routers.https-hq.service=https-hq
       - traefik.http.routers.https-hq.tls.certresolver=letsencrypt
       - traefik.http.routers.https-hq.tls=true
+      - traefik.http.routers.http-site.entryPoints=http
+      - traefik.http.routers.http-site.middlewares=redirect-to-https
+      - 'traefik.http.routers.http-site.rule=Host(`ny.distriktssommerlejr.dk`) && PathPrefix(`/`)'
+      - traefik.http.routers.http-site.service=http-hq
+      - traefik.http.routers.https-site.entryPoints=https
+      - traefik.http.routers.https-site.middlewares=gzip
+      - 'traefik.http.routers.https-site.rule=Host(`ny.distriktssommerlejr.dk`) && PathPrefix(`/`)'
+      - traefik.http.routers.https-site.service=https-hq
+      - traefik.http.routers.https-site.tls.certresolver=letsencrypt
+      - traefik.http.routers.https-site.tls=true
       - traefik.http.services.http-hq.loadbalancer.server.port=8080
       - traefik.http.services.https-hq.loadbalancer.server.port=8080
 

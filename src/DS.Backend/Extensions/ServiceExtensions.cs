@@ -15,6 +15,8 @@ using DS.Application.Services.Exports;
 using DS.Backend.Services;
 using DS.Backend.Authentication;
 using DS.Backend.Mcp;
+using DS.Backend.Routing;
+using DS.Backend.Areas.Site;
 using Hangfire;
 using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Authentication;
@@ -228,9 +230,14 @@ public static class ServiceExtensions
 
     public static WebApplicationBuilder AddMVC(this WebApplicationBuilder builder)
     {
+        var hosts = HostSettings.FromConfiguration(builder.Configuration);
+        builder.Services.AddSingleton(hosts);
+        builder.Services.AddSingleton<SiteLinks>();
+
         builder.Services.AddControllersWithViews(options =>
         {
             options.Filters.Add<CookieAntiforgeryFilter>();
+            options.Conventions.Add(new HostRoutingConvention(hosts));
         })
             .AddJsonOptions(options =>
             {

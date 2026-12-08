@@ -2,22 +2,45 @@
 
 ## Status
 
-Besluttet, ikke bygget. Hjemmesiden på distriktssommerlejr.dk flyttes fra
-WordPress til HQ (DS-162). Arbejdet sker i epicen DS-161 med DS-163 til DS-170.
+Under opbygning. Hjemmesiden på distriktssommerlejr.dk flyttes fra WordPress
+til HQ (DS-162). Arbejdet sker i epicen DS-161 med DS-163 til DS-170.
+Opdelingen efter værtsnavn, layoutet, en statisk forside og 404-siden er
+bygget (DS-163). Resten af planen er ikke bygget.
 Mockups af siderne ligger uden for repositoryet i designprojektet
 `ds-design/hjemmeside`.
 
 ## Nuværende adfærd
 
 - distriktssommerlejr.dk og www.distriktssommerlejr.dk kører på WordPress
-  uden for dette repository.
+  uden for dette repository. DNS peger endnu ikke på HQ.
 - WordPress logger ind via HQ som OpenIddict-klient. Adgang kræver
   `WordPressEditor` eller `WordPressAdmin`, se [security.md](../security.md).
   Klienter uden `ds28:required_app_roles` kræver de samme roller.
 - HQ har en flise til WordPress-login, se
   [admin-exports.md](admin-exports.md).
-- HQ kører kun på hq.distriktssommerlejr.dk. Routingen skelner ikke mellem
-  værtsnavne, og SPA-fallbacken kræver login.
+- Website svarer på to sæt værtsnavne fra konfigurationen `Hosts:Hq` og
+  `Hosts:Site`. Produktion: `hq.distriktssommerlejr.dk` for HQ og
+  `distriktssommerlejr.dk`, `www.distriktssommerlejr.dk` og
+  `ny.distriktssommerlejr.dk` for hjemmesiden. Lokalt: `hq.localhost` og
+  `localhost` for HQ og `ds28.localhost` for hjemmesiden. Opstarten fejler,
+  hvis en af listerne er tom, eller et navn står i begge.
+- `HostRoutingConvention` giver alle controllers i området `Site` hjemmesidens
+  værtsnavne og alle andre controllers HQ's. Hangfire-dashboardet, SignalR-hubben,
+  `/mcp`, MCP-metadata, `/beta`-redirecten og SPA-fallbacken er begrænset til
+  HQ's værtsnavne. OpenIddicts stier under `/connect` og `/.well-known`
+  håndteres af middleware før routingen og giver derfor 404 på hjemmesidens
+  værtsnavne via et særskilt tjek i `Program.cs`. Statiske filer i `wwwroot`
+  serveres på alle værtsnavne. Et ukendt værtsnavn får 404.
+- Traefik sender kun `ny.distriktssommerlejr.dk` til Website ud over HQ. Apex
+  og www kommer med ved DNS-skiftet (DS-169).
+- Hjemmesiden er området `Areas/Site` med `SiteController`: en statisk forside
+  på `/` og en catch-all, der viser 404-siden med status 404. Layoutet har
+  header med logo, menu (kun Forside indtil videre) og knap til HQ samt en
+  bund. Linket til HQ er `DS:PublicBaseUrl`.
+- Styling ligger i `wwwroot/site/css/site.css` uden build-trin og er taget fra
+  mockuppen. Rye og Roboto Slab (latin, fra Fontsource) ligger i
+  `wwwroot/site/fonts` med licenser, og billederne i `wwwroot/site/img`. Siden
+  henter intet fra andre domæner og sætter ingen cookies.
 
 ## Beslutninger
 
@@ -50,10 +73,21 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
 - 2026-12-08, DS-162: Redigeringsadgang bygger på `WordPressEditor` og
   `WordPressAdmin`. Rollerne omdøbes til `SiteEditor` og `SiteAdmin`, når
   WordPress er lukket, med expand/contract.
+- 2026-12-08, DS-163: Værtsnavnene står i `Hosts:Hq` og `Hosts:Site` og
+  håndhæves med host-metadata på endpoints (`RequireHost` og en
+  MVC-konvention), ikke med en separat pipeline.
+- 2026-12-08, DS-163: OpenIddicts stier lukkes på hjemmesidens værtsnavne.
+  Ellers ville discovery-dokumentet angive hjemmesiden som issuer.
+- 2026-12-08, DS-163: Traefik får kun forhåndsvisningsnavnet nu. Regler for
+  apex og www venter til DNS-skiftet, så Let's Encrypt ikke forsøger at udstede
+  certifikater til navne, der stadig peger på WordPress.
+- 2026-12-08, DS-163: Lokalt dækker udviklercertifikatet kun `localhost`, så
+  hjemmesiden ses over HTTP på `http://ds28.localhost:<port>`.
 
 ## Plan
 
-Planen er ikke bygget. Hvert punkt er ét kort og én pull request.
+DS-163 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
+request.
 
 | Kort | Indhold |
 | --- | --- |
@@ -91,6 +125,11 @@ Nye afhængigheder: HtmlSanitizer (NuGet) til rensning af brødteksten.
 ## Kodehenvisninger
 
 - `src/DS.Backend/Program.cs`
+- `src/DS.Backend/Routing/HostSettings.cs`
+- `src/DS.Backend/Routing/HostRoutingConvention.cs`
+- `src/DS.Backend/Areas/Site`
+- `src/DS.Backend/wwwroot/site`
+- `src/DS.Backend/appsettings.Production.json`
 - `src/DS.Backend/Controllers/AnonymousController.cs`
 - `src/DS.Backend/Controllers/ApiControllers/RegistrationSettingsApiController.cs`
 - `src/DS.Domain/Roles.cs`

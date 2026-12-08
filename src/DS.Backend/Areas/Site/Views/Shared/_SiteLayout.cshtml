@@ -1,0 +1,47 @@
+@{
+    var isFrontPage = Context.Request.Path == "/";
+}
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@(ViewData["Title"] is string title ? $"{title} - " : "")Distrikts Sommerlejr 2028</title>
+    <link rel="icon" type="image/png" href="~/site/img/ds28-logo.png" asp-append-version="true">
+    <link rel="stylesheet" href="~/site/css/site.css" asp-append-version="true">
+</head>
+<body>
+    <header class="site-header">
+        <div class="indre">
+            <a class="brand" href="/">
+                <img src="~/site/img/ds28-logo.png" asp-append-version="true" alt="DS28-logo" width="52" height="52">
+                <span>DS28</span>
+            </a>
+            <nav aria-label="Hovedmenu">
+                <ul class="menu">
+                    <li><a href="/" aria-current="@(isFrontPage ? "page" : null)">Forside</a></li>
+                </ul>
+            </nav>
+            <a class="knap knap-primær" href="@Links.Hq">DS28 HQ</a>
+        </div>
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="indhold">
+            <img class="fd" src="~/site/img/fionia-danehof.svg" asp-append-version="true" alt="Fionia og Danehof">
+            <div>
+                <h2 class="fod-titel">Distrikts Sommerlejr 2028</h2>
+                <p>Tydal Spejdercenter · Fionia &amp; Danehof Distrikt</p>
+            </div>
+            <ul>
+                <li><a href="@Links.Hq">DS28 HQ</a></li>
+            </ul>
+            <div class="bund">© 2028 Distrikts Sommerlejr</div>
+        </div>
+    </footer>
+</body>
+</html>

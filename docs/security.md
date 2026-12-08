@@ -118,6 +118,16 @@ og `htmlToPlainText` i `src/DS.Frontend/src/lib/util.ts` bruger `DOMParser`,
 så event-handlere i beskrivelsen ikke kører. Backenden renser ikke
 beskrivelser.
 
+### Værtsnavne
+
+HQ og den offentlige hjemmeside kører i samme Website-container. API,
+`/mcp`, Hangfire, SignalR, login-sider og SPA-fallbacken svarer kun på
+værtsnavnene i `Hosts:Hq`. På hjemmesidens værtsnavne (`Hosts:Site`) giver de
+404, også OpenIddicts `/connect` og `/.well-known`, som afvises før
+autentifikationen. Hjemmesiden sætter ingen cookies, og HQ's cookies er
+host-only, så de sendes ikke til hjemmesiden. Se
+[website.md](features/website.md).
+
 ### Logning og afhængigheder
 
 - Google-forbindelsesloggen indeholder ikke kontoens email. Mailjobbets logs
@@ -153,6 +163,9 @@ beskrivelser.
 - 2026-12-04, DS-144: 2FA-kravet og `userinfo`-roller bruger de effektive
   grupper. Afløser, at en SysAdmin via stilling kunne undgå 2FA og ikke fik
   WordPress-roller fra stillinger.
+- 2026-12-08, DS-163: HQ's endpoints begrænses til HQ's værtsnavne, og
+  OpenIddicts stier afvises på hjemmesidens. Afløser, at routingen svarede ens
+  på alle værtsnavne.
 
 ## Åbne spørgsmål
 
@@ -176,6 +189,7 @@ beskrivelser.
 
 - `src/DS.Backend/Extensions/ServiceExtensions.cs`
 - `src/DS.Backend/Program.cs`
+- `src/DS.Backend/Routing/HostRoutingConvention.cs`
 - `src/DS.Backend/Authentication/CookieAntiforgeryFilter.cs`
 - `src/DS.Backend/Authentication/AccessTokenAuthenticationHandler.cs`
 - `src/DS.Backend/ClaimsTransformer.cs`

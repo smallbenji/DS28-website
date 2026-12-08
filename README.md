@@ -33,6 +33,13 @@ og en PostgreSQL-database.
    npm run dev
    ```
 
+Website adskiller HQ og den offentlige hjemmeside efter værtsnavn
+(`Hosts` i `appsettings.Development.json`). HQ svarer på `localhost` og
+`hq.localhost`, hjemmesiden på `ds28.localhost`. Udviklercertifikatet dækker
+kun `localhost`, så åbn hjemmesiden over HTTP, fx ved at sætte
+`ASPNETCORE_URLS` til `http://localhost:5080` og gå til
+`http://ds28.localhost:5080`.
+
 `npm run build` typetjekker og bygger frontenden til
 `src/DS.Backend/wwwroot/dist`, hvor Website serverer den på `/`.
 

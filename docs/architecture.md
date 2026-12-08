@@ -86,7 +86,8 @@ faktiske navne i `ds28`-schemaet (`ds28.registration_settings`,
   Website. Den kører Hangfire-serveren med fem jobtråde og
   `ServerName = Dns.GetHostName()`, så flere workercontainere får hver sit
   navn. Compose sætter derfor ikke et fast hostname.
-- Website enqueuer jobs og viser dashboardet, men udfører ikke jobs.
+- Website enqueuer jobs og viser dashboardet på `/hangfire` på HQ's
+  værtsnavne, men udfører ikke jobs.
   Tilbagevendende jobs registreres kun i Worker
   (`src/DS.Infrastructure/RecurringJobRegistrar.cs`).
 - Worker kører ikke migrationer. Før den registrerer og udfører jobs, venter
@@ -139,7 +140,9 @@ Skemaet er beskrevet i [database.md](database.md). Reglerne for ændringer er:
 - `src/DS.Frontend` bruger Vue, Nuxt UI 4, Tailwind CSS 4 og Lucide-ikoner
   (`@iconify-json/lucide`, bundtet ved build). Vite bygger til
   `src/DS.Backend/wwwroot/dist`, og Website serverer appen på `/` med en
-  fallback til `index.html`.
+  fallback til `index.html` på HQ's værtsnavne. Den offentlige hjemmeside er
+  Razor i `Areas/Site` på sine egne værtsnavne, se
+  [website.md](features/website.md).
 - `npm run build` kører `vue-tsc -b` før `vite build`, så typefejl stopper
   buildet, også i containerbygget. TypeScript holdes på `~5.9.3`, som virker
   med den nuværende `vue-tsc`. Typekontrollen må ikke fjernes fra buildet som
