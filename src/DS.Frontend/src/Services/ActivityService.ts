@@ -35,6 +35,10 @@ export default class ActivityService {
         await apiPost<void>(`/api/v1/activity/activity/${id}/${action}`, { reviewVersion, feedback });
     }
 
+    public async setCatalogPublished(id: number, published: boolean): Promise<void> {
+        await apiPost<void>(`/api/v1/activity/activity/${id}/catalog-publish`, { published });
+    }
+
     public async addActivity(teamId: number, name: string): Promise<boolean> {
         return safeApiOk(() => apiPost(`/api/v1/activity/team/${teamId}/activity/add`, { name }));
     }

@@ -1,0 +1,95 @@
+@model DS.Backend.Areas.Site.Models.RegistrationPageViewModel
+@{
+    ViewData["Title"] = "Tilmelding";
+    var steps = new[]
+    {
+        (Number: "1", Title: "Forhåndstilmelding", Who: "For gruppen. Én leder melder gruppen til.", Open: Model.Registration.IsPreSignupOpen == true, Flow: new (string Text, string Href)[] { (Text: "Angiv gruppenummer", Href: null), (Text: "Indtast gruppens oplysninger", Href: null), (Text: "Opret bruger", Href: null) }, Note: "Når gruppen er oprettet, kan I invitere flere ledere, så enhederne selv kan stå for resten."),
+        (Number: "2", Title: "Endelig tilmelding", Who: "For lederne i hver enhed.", Open: Model.Registration.IsSignupOpen == true, Flow: new (string Text, string Href)[] { (Text: "Log ind på HQ", Href: null), (Text: "Opret spejdere og patruljer", Href: null), (Text: "Fordel spejderne i patruljer", Href: null) }, Note: ""),
+        (Number: "3", Title: "Ønskerunde", Who: "Spejderne vælger, lederen melder ønskerne ind.", Open: Model.Registration.IsActivityWishRoundOpen == true, Flow: new (string Text, string Href)[] { (Text: "Spejderne kigger i aktivitetskataloget", Href: "/aktivitetskatalog"), (Text: "Lederen logger ind", Href: null), (Text: "Lederen melder ønsker ind", Href: null) }, Note: "Når ønskerunden er lukket, fordeler vi aktiviteterne ud fra ønskerne."),
+        (Number: "4", Title: "Aktivitetstilmelding", Who: "Først til mølle på de pladser, der er tilbage.", Open: Model.Registration.IsActivitySignupOpen == true, Flow: new (string Text, string Href)[] { (Text: "Lederen logger ind igen", Href: null), (Text: "Tilmelder til ledige pladser", Href: null) }, Note: "")
+    };
+}
+<section class="sidebanner">
+    <div class="sidebanner-kort">
+        <h1>Tilmelding</h1>
+        <p class="brødkrumme"><a href="/">Forside</a> · Tilmelding</p>
+    </div>
+</section>
+
+<div class="planke"></div>
+
+<section>
+    <div class="indhold">
+        @{ ViewData["DefaultIntro"] = "Hele tilmeldingen foregår på DS28 HQ. Følg trailen fra forhåndstilmelding til lejrbålet, ét trin ad gangen."; }
+        <partial name="_SpecialIntro" model="Model.Intro" view-data="ViewData" />
+
+        <ol class="trail">
+            @foreach (var step in steps)
+            {
+                <li class="trin@(step.Open ? " åben" : "")">
+                    <div class="skilt" aria-hidden="true">@step.Number</div>
+                    <div class="trin-kort">
+                        <span class="hq-mærke">@(step.Open ? "Åben nu" : "Ikke åben")</span>
+                        <h2>@step.Title</h2>
+                        <p class="trin-hvem">@step.Who</p>
+                        <ol class="flow">
+                            @foreach (var item in step.Flow)
+                            {
+                                <li>
+                                    @if (item.Href != null)
+                                    {
+                                        <a href="@item.Href">@item.Text</a>
+                                    }
+                                    else
+                                    {
+                                        @item.Text
+                                    }
+                                </li>
+                            }
+                        </ol>
+                        @if (!string.IsNullOrEmpty(step.Note))
+                        {
+                            <p class="note">@step.Note</p>
+                        }
+                        @if (step.Open)
+                        {
+                            <a class="knap knap-primær hq-knap" href="@Links.Hq">Gå til HQ</a>
+                        }
+                    </div>
+                </li>
+            }
+            <li class="trin">
+                <div class="skilt" aria-hidden="true">$</div>
+                <div class="trin-kort">
+                    <h2>Betaling</h2>
+                    <p class="trin-hvem">For gruppen.</p>
+                    <p class="note">Se <a href="/priser-og-betaling">Priser og betaling</a>.</p>
+                </div>
+            </li>
+            <li class="trin mål">
+                <div class="skilt" aria-hidden="true">★</div>
+                <div class="trin-kort">
+                    <h2>Vi ses på prærien!</h2>
+                    <p class="trin-hvem">
+                        @if (Model.Dates.Arrival != null && Model.Dates.Departure != null)
+                        {
+                            @($"Ankomst {SiteFormat.Day(Model.Dates.Arrival.Value)} på Tydal Spejdercenter. Afrejse {SiteFormat.Day(Model.Dates.Departure.Value)}.")
+                        }
+                        else
+                        {
+                            @("Lejren foregår på Tydal Spejdercenter.")
+                        }
+                    </p>
+                </div>
+            </li>
+        </ol>
+
+        <div class="hjælpeboks">
+            <div>
+                <h2 class="hjælpeboks-titel">Klar til at sadle op?</h2>
+                <p>Tilmeldingen foregår på DS28 HQ.</p>
+            </div>
+            <div class="knapper"><a class="knap knap-primær" href="@Links.Hq">Til DS28 HQ</a></div>
+        </div>
+    </div>
+</section>

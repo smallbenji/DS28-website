@@ -75,7 +75,7 @@ namespace DS.Backend.Controllers.ApiControllers
 
         private async Task ClearSiteCache()
         {
-            await outputCache.EvictByTagAsync(SiteOutputCache.Tag, HttpContext.RequestAborted);
+            await outputCache.ClearSiteCacheAsync(HttpContext.RequestAborted);
         }
     }
 }

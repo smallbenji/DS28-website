@@ -1,10 +1,27 @@
-@model List<DS.Domain.DTOs.SiteNewsItemDto>
+@model DS.Backend.Areas.Site.Models.FrontPageViewModel
+@{
+    var registration = Model.Registration;
+    var openSteps = new[]
+    {
+        (Open: registration.IsPreSignupOpen == true, Name: "forhåndstilmeldingen"),
+        (Open: registration.IsSignupOpen == true, Name: "den endelige tilmelding"),
+        (Open: registration.IsActivityWishRoundOpen == true, Name: "ønskerunden"),
+        (Open: registration.IsActivitySignupOpen == true, Name: "aktivitetstilmeldingen")
+    }.Where(step => step.Open).Select(step => step.Name).ToList();
+    var statusText = openSteps.Count switch
+    {
+        0 => "Tilmeldingen er ikke åben endnu",
+        1 => $"Nu er {openSteps[0]} åben",
+        _ => $"Nu er {string.Join(", ", openSteps.Take(openSteps.Count - 1))} og {openSteps[^1]} åbne"
+    };
+}
 <section class="hero">
     <div class="hero-kort">
         <p class="forlyd">Fionia &amp; Danehof Distrikt inviterer</p>
         <h1>Distrikts Sommerlejr 2028</h1>
         <p class="sted">15.-21. juli 2028 · Tydal Spejdercenter</p>
         <div class="stjerne-streg" aria-hidden="true">★</div>
+        <p class="hq-samlet@(openSteps.Count > 0 ? " åben" : "")"><a class="hq-mærke" href="/tilmelding">@statusText</a></p>
         <div class="knapper">
             <a class="knap knap-primær" href="@Links.Hq">Tilmeld på HQ</a>
             <a class="knap knap-sekundær" href="#om">Om lejren</a>
@@ -24,7 +41,7 @@
                 <li><b>Hvor</b> Tydal Spejdercenter</li>
                 <li><b>Hvornår</b> Ankomst 15. juli, afrejse 21. juli 2028</li>
                 <li><b>Arrangører</b> Fionia og Danehof distrikt</li>
-                <li><b>Tilmelding</b> <a href="@Links.Hq">På DS28 HQ</a></li>
+                <li><b>Tilmelding</b> <a href="/tilmelding">På DS28 HQ i fire trin</a></li>
             </ul>
         </div>
         <div class="postkort">
@@ -34,14 +51,14 @@
     </div>
 </section>
 
-@if (Model.Count > 0)
+@if (Model.LatestNews.Count > 0)
 {
     <section class="tavle" id="nyt">
         <div class="indhold">
             <h2>Nyt fra lejren</h2>
             <p class="underrubrik">De seneste opslag fra lejren.</p>
             <div class="opslag-gitter">
-                @foreach (var item in Model)
+                @foreach (var item in Model.LatestNews)
                 {
                     <partial name="_NewsCard" model="item" />
                 }

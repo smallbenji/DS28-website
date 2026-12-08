@@ -217,6 +217,26 @@ Lejrens dage, som lejrchefen redigerer i lejrindstillingerne.
 
 **Soft delete:** nej.
 
+### `participant_price`
+
+Deltagerprisen pr. pristype. En pristype uden række er ikke fastsat.
+
+| Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
+| --- | --- | --- | --- | --- |
+| `id` | `INTEGER` identity | nej | | PK |
+| `kind` | `VARCHAR(16)` | nej | `ck_participant_price_kind`: `FullWeek`, `HalfWeek`, `Day` | unik |
+| `amount_dkk` | `INTEGER` | nej | `ck_participant_price_amount`: `>= 0` | |
+| `created_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+| `updated_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+
+**Nøgler og indeks:** `participant_price_pkey` (`id`); unik
+`uq_participant_price_kind` (`kind`).
+
+**Regler i koden:** beløbet er i hele kroner, højst 100.000. `Day` er prisen
+pr. deltager pr. dag.
+
+**Soft delete:** nej.
+
 ### `scout_camp_day`
 
 De lejrdage, en spejder deltager.
@@ -363,6 +383,7 @@ godkendelser; tabellen gemmer seneste vurdering, ikke et fuldt revisionsspor.
 | `reviewed_at` | `TIMESTAMPTZ` | ja | | |
 | `reviewed_by_user_id` | `TEXT` | ja | | FK `asp_net_users.id`, SET NULL |
 | `review_feedback` | `VARCHAR(4000)` | ja | | |
+| `is_catalog_published` | `BOOLEAN` | nej | `FALSE` | |
 | `created_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
 | `updated_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
 | `deleted_at` | `TIMESTAMPTZ` | ja | | |
@@ -372,7 +393,9 @@ godkendelser; tabellen gemmer seneste vurdering, ikke et fuldt revisionsspor.
 (`review_status, submitted_at`); `idx_activity_reviewed_by_user_id`
 (`reviewed_by_user_id`).
 
-**Regler i koden:** `review_version` er EF-concurrency-token ved redigering og
+**Regler i koden:** `is_catalog_published` kan kun sættes til `TRUE` for en
+godkendt aktivitet, og hjemmesidens katalog viser kun aktiviteter, der både er
+`Approved` og markeret. `review_version` er EF-concurrency-token ved redigering og
 godkendelseshandlinger. `review_feedback` indeholder seneste
 tilbagesendelsesbegrundelse; den bevares under rettelser og genindsendelse og
 ryddes ved en ny godkendelse. At der kræves en begrundelse ved

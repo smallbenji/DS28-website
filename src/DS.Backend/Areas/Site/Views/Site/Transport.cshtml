@@ -1,0 +1,53 @@
+@model DS.Backend.Areas.Site.Models.TransportPageViewModel
+@{
+    ViewData["Title"] = "Transport og bus";
+    const string address = "Tydal 1, 24852 Eggebek, Tyskland";
+    var mapUrl = "https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString("Tydal Spejdercenter, " + address);
+}
+<section class="sidebanner">
+    <div class="sidebanner-kort">
+        <h1>Transport og bus</h1>
+        <p class="brødkrumme"><a href="/">Forside</a> · Transport og bus</p>
+    </div>
+</section>
+
+<div class="planke"></div>
+
+<section>
+    <div class="indhold">
+        <div class="adresse-skilt">
+            <small>Lejrens adresse</small>
+            <b>Tydal Spejdercenter</b>
+            <span>@address</span>
+            <a class="knap knap-sekundær" href="@mapUrl" rel="noopener noreferrer" target="_blank">Åbn i kort</a>
+        </div>
+
+        @if (Model.Dates.Arrival != null && Model.Dates.Departure != null)
+        {
+            <div class="dato-par">
+                <div>
+                    <span class="dag" aria-hidden="true">@Model.Dates.Arrival.Value.Day</span>
+                    <div><b>Ankomst</b><p>@SiteFormat.Day(Model.Dates.Arrival.Value)</p></div>
+                </div>
+                @foreach (var changeDay in Model.Dates.ChangeDays)
+                {
+                    <div class="skift">
+                        <span class="dag" aria-hidden="true">@changeDay.Day</span>
+                        <div><b>Skiftedag</b><p>@SiteFormat.Day(changeDay)</p></div>
+                    </div>
+                }
+                <div>
+                    <span class="dag" aria-hidden="true">@Model.Dates.Departure.Value.Day</span>
+                    <div><b>Afrejse</b><p>@SiteFormat.Day(Model.Dates.Departure.Value)</p></div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <p class="underrubrik">Lejrens datoer lægges ind snart.</p>
+        }
+
+        @{ ViewData["DefaultIntro"] = "Information om fælles transport, tider og stoppesteder følger her, når den er planlagt."; }
+        <partial name="_SpecialIntro" model="Model.Intro" view-data="ViewData" />
+    </div>
+</section>

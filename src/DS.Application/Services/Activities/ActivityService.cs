@@ -97,6 +97,17 @@ public class ActivityService(IDataDbContext dataDb)
         return await SaveActivityChangeAsync();
     }
 
+    public async Task<ActivityChangeResult> SetCatalogPublishedAsync(int activityId, bool published)
+    {
+        var activity = await dataDb.Activities.FirstOrDefaultAsync(a => a.Id == activityId && a.DeletedAt == null);
+        if (activity == null) return ActivityChangeResult.NotFound;
+        if (published && activity.ReviewStatus != ActivityReviewStatus.Approved) return ActivityChangeResult.InvalidState;
+
+        activity.IsCatalogPublished = published;
+
+        return await SaveActivityChangeAsync();
+    }
+
     public async Task<List<ActivityFile>> GetFilesAsync(int activityId)
     {
         return await dataDb.ActivityFiles

@@ -3,8 +3,8 @@
 ## Status
 
 Implementeret: aktivitetsteams, aktivitetsdashboard, katalogtekst, filer i
-Google Drev og intern godkendelse. Besluttet, ikke bygget: udgivelse i
-kataloget, gruppernes aktivitetsønsker og -tilmelding, opgaver på
+Google Drev, intern godkendelse og udgivelse i det offentlige katalog på
+hjemmesiden. Besluttet, ikke bygget: gruppernes aktivitetsønsker og -tilmelding, opgaver på
 aktivitetsdashboardet og interface til budgettildeling.
 
 ## Nuværende adfærd
@@ -51,7 +51,14 @@ aktivitetsdashboardet og interface til budgettildeling.
 - `review_version` er concurrency-token. En forældet version giver 409 ved
   gemning og statusændringer. Reviewfelter kan ikke sættes gennem den
   almindelige opdatering.
-- Godkendelse udgiver ikke aktiviteten i kataloget.
+- Godkendelse alene udgiver ikke aktiviteten i kataloget. `ActivityAdmin`
+  markerer en godkendt aktivitet til kataloget med "Vis i det offentlige
+  katalog" i godkendelsespanelet (`POST
+  /api/v1/activity/activity/{id}/catalog-publish` med `published`). Kun en
+  godkendt aktivitet kan markeres. Hjemmesidens katalog viser aktiviteter, der
+  både er godkendt og markeret, så en aktivitet forsvinder, mens den er sendt
+  tilbage til kladde, og vender tilbage ved ny godkendelse. Se
+  [website.md](website.md).
 - Endpoints: `POST /api/v1/activity/activity/{id}/submit`, `/approve` og
   `/request-changes` med `reviewVersion` (og `feedback`); `PUT` på aktiviteten
   kræver også `reviewVersion`.
@@ -66,12 +73,17 @@ aktivitetsdashboardet og interface til budgettildeling.
   Godkendelse og katalogudgivelse er adskilt. Budget fjernes fra den
   almindelige aktivitetsopdatering.
 - 2026-10-16: Opgaver på aktivitetsdashboardet udskydes efter brugerens ønske.
+- 2026-12-08, DS-167: Katalogudgivelse er et flag pr. aktivitet
+  (`is_catalog_published`), som `ActivityAdmin` sætter efter godkendelse.
+  Afløser det åbne spørgsmål om udgivelse og offentlig visning. Hvem der ellers
+  må udgive, er ikke besluttet.
 - 2026-11-21, DS-17: Aktivitetens budget skal flyttes ind i økonomitræet, se
   [finance.md](finance.md).
 
 ## Åbne spørgsmål
 
-- Udgivelse i kataloget og offentlig visning er ikke besluttet.
+- Om andre end `ActivityAdmin` må udgive i kataloget, og om der skal være
+  en offentligt synlig varighed på tidspunkter.
 - Hvilke felter må en aktivitets-teamleder ændre, og må teamlederen kun se
   egne aktiviteter?
 - Hvordan aktivitetstilmeldingen skal bruge lejrdage (blokere, advare eller kun
@@ -86,6 +98,7 @@ aktivitetsdashboardet og interface til budgettildeling.
 - `src/DS.Application/Services/Activities/ActivityService.cs`
 - `src/DS.Application/Services/Activities/ActivityTeamService.cs`
 - `src/DS.Backend/Controllers/ApiControllers/ActivityApiController.cs`
+- `src/DS.Frontend/src/Components/Activity/ActivityReviewPanel.vue`
 - `src/DS.Domain/Migrations/021_activity_review.sql`
 - `src/DS.Frontend/src/Views/ActivityDashboard.vue`
 - `src/DS.Frontend/src/Views/ActivityDetail.vue`

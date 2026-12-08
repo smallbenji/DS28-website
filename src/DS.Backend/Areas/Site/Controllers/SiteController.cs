@@ -1,6 +1,8 @@
+using DS.Application.Services.Registration;
 using DS.Application.Services.Site;
 using DS.Backend.Areas.Site.Models;
 using DS.Backend.Routing;
+using DS.Domain.DTOs;
 using DS.Domain.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,17 +13,103 @@ namespace DS.Backend.Areas.Site.Controllers
     [AllowAnonymous]
     [Area(HostRoutingConvention.SiteArea)]
     [OutputCache(PolicyName = SiteOutputCache.PolicyName)]
-    public class SiteController(SitePageService sitePageService) : Controller
+    public class SiteController(
+        SitePageService sitePageService,
+        RegistrationSettingsService registrationSettingsService,
+        CampDayService campDayService,
+        PublicCatalogService publicCatalogService,
+        ParticipantPriceService participantPriceService) : Controller
     {
         private const int NewsPageSize = 9;
         private const int LatestNewsCount = 3;
+        private const int MaxCalculatorCount = 10_000;
 
         [HttpGet("/")]
         public async Task<IActionResult> Index()
         {
-            var latest = await sitePageService.GetLatestNews(LatestNewsCount);
+            var model = new FrontPageViewModel
+            {
+                LatestNews = await sitePageService.GetLatestNews(LatestNewsCount),
+                Registration = await registrationSettingsService.GetSettings() ?? new RegistrationSettingsDto()
+            };
 
-            return View(latest);
+            return View(model);
+        }
+
+        [HttpGet("/tilmelding")]
+        public async Task<IActionResult> Registration()
+        {
+            var model = new RegistrationPageViewModel
+            {
+                Intro = await sitePageService.GetPublishedPage("tilmelding", SitePageType.Page),
+                Registration = await registrationSettingsService.GetSettings() ?? new RegistrationSettingsDto(),
+                Dates = CampDatesViewModel.From(await campDayService.GetDays())
+            };
+
+            return View(model);
+        }
+
+        [HttpGet("/aktivitetskatalog")]
+        public async Task<IActionResult> Catalog([FromQuery] string kategori, [FromQuery] string q)
+        {
+            var activities = await publicCatalogService.GetActivities();
+            var search = q?.Trim() ?? "";
+            var filtered = activities
+                .Where(activity => string.IsNullOrEmpty(kategori) || activity.Categories.Contains(kategori))
+                .Where(activity => search.Length == 0
+                    || (activity.Name ?? "").Contains(search, StringComparison.OrdinalIgnoreCase)
+                    || (activity.Summary ?? "").Contains(search, StringComparison.OrdinalIgnoreCase)
+                    || (activity.Description ?? "").Contains(search, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            var model = new CatalogPageViewModel
+            {
+                Intro = await sitePageService.GetPublishedPage("aktivitetskatalog", SitePageType.Page),
+                Registration = await registrationSettingsService.GetSettings() ?? new RegistrationSettingsDto(),
+                Activities = filtered,
+                Categories = activities.SelectMany(activity => activity.Categories).Distinct().Order().ToList(),
+                SelectedCategory = kategori,
+                Search = search,
+                TotalCount = activities.Count
+            };
+
+            return View(model);
+        }
+
+        [HttpGet("/priser-og-betaling")]
+        public async Task<IActionResult> Prices([FromQuery] int? hel, [FromQuery] int? halv, [FromQuery] int? dage)
+        {
+            var prices = await participantPriceService.GetPrices();
+            var model = new PricesPageViewModel
+            {
+                Intro = await sitePageService.GetPublishedPage("priser-og-betaling", SitePageType.Page),
+                Prices = prices,
+                FullWeekCount = Math.Clamp(hel ?? 0, 0, MaxCalculatorCount),
+                HalfWeekCount = Math.Clamp(halv ?? 0, 0, MaxCalculatorCount),
+                DayCount = Math.Clamp(dage ?? 0, 0, MaxCalculatorCount),
+                Calculated = hel != null || halv != null || dage != null
+            };
+
+            if (model.Calculated && model.AllPricesSet)
+            {
+                model.Total = (long)model.FullWeekCount * prices.FullWeek.Value
+                    + (long)model.HalfWeekCount * prices.HalfWeek.Value
+                    + (long)model.DayCount * prices.Day.Value;
+            }
+
+            return View(model);
+        }
+
+        [HttpGet("/transport-og-bus")]
+        public async Task<IActionResult> Transport()
+        {
+            var model = new TransportPageViewModel
+            {
+                Intro = await sitePageService.GetPublishedPage("transport-og-bus", SitePageType.Page),
+                Dates = CampDatesViewModel.From(await campDayService.GetDays())
+            };
+
+            return View(model);
         }
 
         [HttpGet("/nyt")]

@@ -178,11 +178,11 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
 | Stillinger og organisationsdiagram | [features/organization.md](features/organization.md) | DS-89, DS-144 |
 | Tavler og kort | [features/boards.md](features/boards.md) | DS-27, DS-35, DS-40, DS-50, DS-56 til DS-62, DS-87, DS-88, DS-99 til DS-104, DS-109, DS-119, DS-120, DS-121, DS-122, DS-139 til DS-142, DS-149 |
 | MCP og CLI til tavler | [features/mcp.md](features/mcp.md) | DS-33, DS-43, DS-67, DS-102, DS-143 |
-| Aktiviteter og godkendelse | [features/activities.md](features/activities.md) | |
+| Aktiviteter og godkendelse | [features/activities.md](features/activities.md) | DS-167 |
 | Grupper, forhåndstilmelding, endelig tilmelding, lejrdage | [features/groups-registration.md](features/groups-registration.md) | DS-72, DS-92, DS-96 |
 | Filer, billeder, S3-lagring og Google Drev | [features/files-google-drive.md](features/files-google-drive.md) | DS-93, DS-125 til DS-128 |
 | Adminområde, baggrundsjob, dataudtræk, auditlog | [features/admin-exports.md](features/admin-exports.md) | DS-70, DS-71, DS-83 |
-| Økonomi | [features/finance.md](features/finance.md) | DS-17, DS-72 til DS-82 |
+| Økonomi | [features/finance.md](features/finance.md) | DS-17, DS-72 til DS-82, DS-167 |
 | Historiske tilmeldinger fra 2024 | [features/historic-registration.md](features/historic-registration.md) | DS-22, DS-32 |
 | Formularskabeloner | [features/forms.md](features/forms.md) | |
 | Frontend, navigation, søgning, PWA, rolletjek | [features/frontend.md](features/frontend.md) | DS-94, DS-145, DS-165 |

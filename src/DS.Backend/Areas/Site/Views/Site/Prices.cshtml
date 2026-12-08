@@ -1,0 +1,82 @@
+@model DS.Backend.Areas.Site.Models.PricesPageViewModel
+@{
+    ViewData["Title"] = "Priser og betaling";
+    var cards = new[]
+    {
+        (Css: "pris-halv", Title: "Halv uge", Amount: Model.Prices.HalfWeek, Per: "pr. deltager"),
+        (Css: "pris-hel", Title: "Hel uge", Amount: Model.Prices.FullWeek, Per: "pr. deltager"),
+        (Css: "pris-dag", Title: "Enkelte dage", Amount: Model.Prices.Day, Per: "pr. deltager pr. dag")
+    };
+}
+<section class="sidebanner">
+    <div class="sidebanner-kort">
+        <h1>Priser og betaling</h1>
+        <p class="brødkrumme"><a href="/">Forside</a> · Priser og betaling</p>
+    </div>
+</section>
+
+<div class="planke"></div>
+
+<section>
+    <div class="indhold">
+        @{ ViewData["DefaultIntro"] = "Her finder I deltagerpriserne for DS28. Prisen afhænger af, hvor mange dage spejderne er med."; }
+        <partial name="_SpecialIntro" model="Model.Intro" view-data="ViewData" />
+
+        <div class="pristavle">
+            @foreach (var card in cards)
+            {
+                <div class="pris @card.Css">
+                    @if (card.Css == "pris-hel")
+                    {
+                        <span class="bånd">Hele lejren</span>
+                    }
+                    <div class="pris-top">@card.Title</div>
+                    @if (card.Amount != null)
+                    {
+                        <p class="beløb">@SiteFormat.Kroner(card.Amount.Value)</p>
+                        <p class="pr">@card.Per</p>
+                    }
+                    else
+                    {
+                        <p class="beløb ikke-fastsat">Ikke fastsat</p>
+                        <p class="pr">Prisen kommer snart</p>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="beregner-boks">
+            <h2 class="venstre">Prisberegner</h2>
+            @if (!Model.AllPricesSet)
+            {
+                <p>Beregneren åbner, når alle priser er fastsat.</p>
+            }
+            else
+            {
+                <p class="lille">Skriv, hvor mange deltagere I har af hver slags, og tryk Beregn.</p>
+                <form class="beregner" method="get" action="/priser-og-betaling">
+                    <label>
+                        <span>Hel uge <small>@SiteFormat.Kroner(Model.Prices.FullWeek.Value)</small></span>
+                        <input type="number" name="hel" min="0" max="10000" value="@Model.FullWeekCount" inputmode="numeric">
+                    </label>
+                    <label>
+                        <span>Halv uge <small>@SiteFormat.Kroner(Model.Prices.HalfWeek.Value)</small></span>
+                        <input type="number" name="halv" min="0" max="10000" value="@Model.HalfWeekCount" inputmode="numeric">
+                    </label>
+                    <label>
+                        <span>Deltagerdage <small>@SiteFormat.Kroner(Model.Prices.Day.Value) pr. dag</small></span>
+                        <input type="number" name="dage" min="0" max="10000" value="@Model.DayCount" inputmode="numeric">
+                    </label>
+                    <button class="knap knap-primær" type="submit">Beregn</button>
+                </form>
+                @if (Model.Total != null)
+                {
+                    <div class="i-alt" role="status">
+                        <span>I alt</span>
+                        <b>@SiteFormat.Kroner(Model.Total.Value)</b>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</section>

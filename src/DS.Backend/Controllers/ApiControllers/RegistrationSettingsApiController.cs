@@ -1,13 +1,15 @@
 using DS.Application.Services.Registration;
+using DS.Backend.Areas.Site;
 using DS.Domain;
 using DS.Domain.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace DS.Backend.Controllers.ApiControllers
 {
     [Route("api/v1/registration-settings")]
-    public class RegistrationSettingsApiController(RegistrationSettingsService settingsService) : Controller
+    public class RegistrationSettingsApiController(RegistrationSettingsService settingsService, IOutputCacheStore outputCache) : Controller
     {
         [AllowAnonymous]
         [HttpGet]
@@ -35,6 +37,8 @@ namespace DS.Backend.Controllers.ApiControllers
 
             var settings = await settingsService.UpdateSettings(data);
             if (settings == null) return NotFound("Tilmeldingsindstillingerne kunne ikke findes.");
+
+            await outputCache.ClearSiteCacheAsync(HttpContext.RequestAborted);
 
             return Ok(settings);
         }

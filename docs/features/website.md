@@ -6,8 +6,9 @@ Under opbygning. Hjemmesiden på distriktssommerlejr.dk flyttes fra WordPress
 til HQ (DS-162). Arbejdet sker i epicen DS-161 med DS-163 til DS-170.
 Opdelingen efter værtsnavn, layoutet, en statisk forside og 404-siden er
 bygget (DS-163). Indholdssider med API, HTML-rensning og cache er bygget
-(DS-164), sider og nyheder redigeres i HQ (DS-165), og nyhederne vises på
-hjemmesiden (DS-166). Resten af planen er ikke bygget.
+(DS-164), sider og nyheder redigeres i HQ (DS-165), nyhederne vises på
+hjemmesiden (DS-166), og specialsiderne for tilmelding, aktivitetskatalog,
+priser og transport er bygget (DS-167). Resten af planen er ikke bygget.
 Mockups af siderne ligger uden for repositoryet i designprojektet
 `ds-design/hjemmeside`.
 
@@ -61,6 +62,31 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   nyheder og skjuler afsnittet, når der ingen er. Datoer vises på dansk i
   dansk tid. En nyhed vises kun, når den er udgivet og udgivelsestidspunktet
   er nået.
+- Specialsider er kodede sider, der læser fra HQ. Hver viser en udgivet
+  CMS-side med samme adresse som tekst (resumé og brødtekst), så redaktørerne
+  kan skrive indholdet. Uden CMS-side vises en kort standardtekst. En
+  CMS-side med en specialsides adresse vises kun gennem specialsiden, og den
+  kan stå i menuen.
+  - `/tilmelding`: trinene forhåndstilmelding, endelig tilmelding,
+    ønskerunde og aktivitetstilmelding med "Åben nu" eller "Ikke åben" fra
+    tilmeldingsflagene og en knap til HQ på åbne trin, derefter betaling og
+    ankomst og afrejse fra lejrdagene. Der vises ingen frister, fordi datoerne
+    ikke er besluttet.
+  - `/aktivitetskatalog`: aktiviteter, der er godkendt og markeret til
+    kataloget, med katalognavn, resumé, beskrivelse, billede, kategorier og
+    starttidspunkter. Filtrering på kategori (`?kategori=`) og søgning
+    (`?q=`) sker på serveren. Status for ønskerunden står øverst.
+  - `/priser-og-betaling`: deltagerpriserne for halv uge, hel uge og enkelte
+    dage fra `participant_price`, eller "Ikke fastsat". Prisberegneren er en
+    GET-formular (`?hel=`, `?halv=`, `?dage=`, højst 10.000 af hver) og åbner
+    først, når alle tre priser er sat.
+  - `/transport-og-bus`: lejrens adresse med link til Google Maps og
+    ankomst, skiftedage og afrejse fra lejrdagene.
+- Forsiden viser en status for tilmeldingen ud fra de fire flag med link til
+  `/tilmelding`.
+- Ændringer af tilmeldingsflag, lejrdage, deltagerpriser, aktiviteters
+  godkendelse og katalogvisning rydder hjemmesidens cache, så de vises med
+  det samme.
 - I HQ står "Hjemmeside" i sidebaren for brugere med `WordPressEditor` eller
   `WordPressAdmin`. `/site` viser sider og nyheder hver for sig med status,
   menuplacering og seneste ændring. `/site/:id` (og `/site/new`) er editoren:
@@ -150,6 +176,14 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
 - 2026-12-08, DS-165: Forhåndsvisningen sker i HQ og viser det, der står i
   formularen, ikke den gemte side. Der er ingen forhåndsvisning på
   hjemmesidens værtsnavn, fordi HQ's login-cookie ikke sendes dertil.
+- 2026-12-08, DS-167: Specialsiderne bygges nu, også dem uden data i HQ, og
+  gøres klar til data (brugerens beslutning). Teksten kommer fra CMS-sider
+  med samme adresse. Tal og datoer opfindes ikke: mangler de, står der, at de
+  ikke er fastsat endnu.
+- 2026-12-08, DS-167: Prisberegneren og katalogets filtre virker uden
+  JavaScript som GET-formularer og links. Siden sætter stadig ingen cookies.
+- 2026-12-08, DS-167: Katalogets tidspunkter viser kun starttidspunktet,
+  fordi enheden for `activity_timeslots.duration` ikke er dokumenteret.
 - 2026-12-08, DS-166: Nyheder ligger under `/nyt/{slug}`, og `nyt` er
   reserveret som første led i adresser. Kategorier, fastgjorte opslag, tags,
   forfatterlinje og "Kopiér link" fra mockuppen er ikke bygget, fordi
@@ -162,7 +196,7 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
 
 ## Plan
 
-DS-163 til DS-166 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
+DS-163 til DS-167 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
 request.
 
 | Kort | Indhold |
@@ -186,7 +220,9 @@ genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
 - Hvem der ud over `WordPressEditor` og `WordPressAdmin` skal kunne redigere,
   fx PR.
 - "Mød staben": samtykke til at vise navne og billeder, og om data hentes fra
-  stillingerne i HQ.
+  stillingerne i HQ. Siden er ikke bygget.
+- Transport: om der kommer fælles bus, køreplan og stoppesteder, og om de
+  skal ligge som data i HQ eller som tekst på CMS-siden.
 - Om nyhederne skal have kategorier, fastgjorte opslag eller tags som i
   mockuppen.
 - Om der skal være statistik (i så fald uden cookies) eller en kontaktformular
@@ -203,6 +239,11 @@ genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
 - `src/DS.Backend/Routing/HostRoutingConvention.cs`
 - `src/DS.Backend/Areas/Site`
 - `src/DS.Backend/Areas/Site/Views/Site/News.cshtml`
+- `src/DS.Backend/Areas/Site/Views/Site/Registration.cshtml`
+- `src/DS.Backend/Areas/Site/Views/Site/Catalog.cshtml`
+- `src/DS.Backend/Areas/Site/Views/Site/Prices.cshtml`
+- `src/DS.Backend/Areas/Site/Views/Site/Transport.cshtml`
+- `src/DS.Application/Services/Site/PublicCatalogService.cs`
 - `src/DS.Backend/Areas/Site/Views/Site/NewsPost.cshtml`
 - `src/DS.Backend/Controllers/ApiControllers/SitePageApiController.cs`
 - `src/DS.Application/Services/Site`

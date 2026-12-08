@@ -22,6 +22,20 @@
             </div>
         </div>
 
+        <div v-if="isAdmin && (activity.reviewStatus === 'Approved' || activity.isCatalogPublished)" class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-md border border-default px-3 py-2">
+            <div class="min-w-0">
+                <p id="catalog-publish-label" class="text-sm font-medium text-highlighted">Vis i det offentlige katalog</p>
+                <p class="text-xs text-muted">{{ catalogDescription }}</p>
+            </div>
+            <USwitch
+                :model-value="activity.isCatalogPublished"
+                :loading="catalogBusy"
+                :disabled="catalogBusy || busy || (!activity.isCatalogPublished && activity.reviewStatus !== 'Approved')"
+                aria-labelledby="catalog-publish-label"
+                @update:model-value="(value: boolean) => setCatalogPublished(value)"
+            />
+        </div>
+
         <p v-if="activity.submittedAt" class="mt-3 text-xs text-muted">Senest indsendt {{ dateTime(activity.submittedAt) }}</p>
         <div v-if="activity.reviewedAt" class="mt-2 rounded-md bg-elevated px-3 py-2">
             <p class="text-xs text-muted">Seneste vurdering: {{ activity.reviewedByName || 'Tidligere bruger' }}, {{ dateTime(activity.reviewedAt) }}</p>
@@ -97,10 +111,33 @@ const description = computed(() => {
     switch (props.activity.reviewStatus) {
         case "Submitted": return "Afventer vurdering. Ændringer i navn eller katalogtekst kræver ny indsendelse.";
         case "ChangesRequested": return "Ret aktiviteten ud fra begrundelsen, og indsend den igen.";
-        case "Approved": return "Godkendt internt. Ændringer i navn eller katalogtekst kræver ny indsendelse. Godkendelse udgiver ikke aktiviteten i kataloget.";
+        case "Approved": return "Godkendt internt. Ændringer i navn eller katalogtekst kræver ny indsendelse. Godkendelse alene udgiver ikke aktiviteten i kataloget.";
         default: return "Aktiviteten er under udarbejdelse. Indsend den, når navn og katalogtekst er klar.";
     }
 });
+
+const catalogBusy = ref(false);
+
+const catalogDescription = computed(() => {
+    if (props.activity.reviewStatus !== "Approved") return "Markeret til kataloget. Den vises igen, når den er godkendt.";
+
+    return props.activity.isCatalogPublished ? "Vises på hjemmesidens aktivitetskatalog." : "Vises ikke på hjemmesiden endnu.";
+});
+
+async function setCatalogPublished(value: boolean) {
+    catalogBusy.value = true;
+    error.value = "";
+    try {
+        await service.setCatalogPublished(props.activity.id, value);
+        const activity = await service.getActivity(props.activity.id);
+        if (activity) store.SelectedActivity = activity;
+        notify.success(value ? "Aktiviteten vises i kataloget." : "Aktiviteten er fjernet fra kataloget.");
+    } catch (reason) {
+        error.value = getErrorMessage(reason, "Kataloget kunne ikke opdateres. Prøv igen.");
+    } finally {
+        catalogBusy.value = false;
+    }
+}
 
 function dateTime(value: string) {
     return new Intl.DateTimeFormat("da-DK", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Copenhagen" }).format(new Date(value));

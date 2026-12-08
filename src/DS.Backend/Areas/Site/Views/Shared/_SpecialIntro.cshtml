@@ -1,0 +1,15 @@
+@model DS.Domain.DTOs.PublishedSitePageDto
+@if (Model != null)
+{
+    <div class="tekst special-intro">
+        @if (!string.IsNullOrWhiteSpace(Model.Summary))
+        {
+            <p class="ingress">@Model.Summary</p>
+        }
+        @Html.Raw(Model.BodyHtml)
+    </div>
+}
+else if (ViewData["DefaultIntro"] is string defaultIntro)
+{
+    <p class="intro">@defaultIntro</p>
+}
