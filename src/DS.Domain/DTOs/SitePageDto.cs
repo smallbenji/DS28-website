@@ -19,6 +19,7 @@ namespace DS.Domain.DTOs
         public string Summary { get; set; }
         public string BodyHtml { get; set; }
         public int? HeroImageFileId { get; set; }
+        public Guid? HeroImagePublicId { get; set; }
         public string SeoDescription { get; set; }
     }
 
@@ -33,6 +34,12 @@ namespace DS.Domain.DTOs
         public DateTime? PublishedAt { get; set; }
         public int? MenuOrder { get; set; }
         public string SeoDescription { get; set; }
+    }
+
+    public class SiteMenuItemDto
+    {
+        public string Title { get; set; }
+        public string Slug { get; set; }
     }
 
     public class PublishedSitePageDto

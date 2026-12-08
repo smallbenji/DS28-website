@@ -6,8 +6,8 @@ Under opbygning. Hjemmesiden på distriktssommerlejr.dk flyttes fra WordPress
 til HQ (DS-162). Arbejdet sker i epicen DS-161 med DS-163 til DS-170.
 Opdelingen efter værtsnavn, layoutet, en statisk forside og 404-siden er
 bygget (DS-163). Indholdssider med API, HTML-rensning og cache er bygget
-(DS-164), men der er endnu ingen redigeringsflade i HQ (DS-165). Resten af
-planen er ikke bygget.
+(DS-164), og sider og nyheder redigeres i HQ (DS-165). Resten af planen er
+ikke bygget.
 Mockups af siderne ligger uden for repositoryet i designprojektet
 `ds-design/hjemmeside`.
 
@@ -40,8 +40,9 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   slug og ellers 404-siden med status 404. Kodede sider har forrang, fordi
   catch-all har lavest prioritet. Nyheder vises ikke af catch-all (DS-166).
   Layoutet har
-  header med logo, menu (kun Forside indtil videre) og knap til HQ samt en
-  bund. Linket til HQ er `DS:PublicBaseUrl`.
+  header med logo, menu og knap til HQ samt en bund. Menuen er Forside
+  efterfulgt af udgivne sider med en menuplacering, sorteret efter
+  placering og titel (`SiteMenuViewComponent`). Linket til HQ er `DS:PublicBaseUrl`.
 - Styling ligger i `wwwroot/site/css/site.css` uden build-trin og er taget fra
   mockuppen. Rye og Roboto Slab (latin, fra Fontsource) ligger i
   `wwwroot/site/fonts` med licenser, og billederne i `wwwroot/site/img`. Siden
@@ -52,6 +53,26 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   eller `WordPressAdmin` og har liste, hent, opret, ret, udgiv, afpublicér og
   slet (soft delete). Ændringer gemmes som kladde eller ændrer den udgivne
   side direkte. Der er ingen separat kladdeversion af en udgivet side.
+- I HQ står "Hjemmeside" i sidebaren for brugere med `WordPressEditor` eller
+  `WordPressAdmin`. `/site` viser sider og nyheder hver for sig med status,
+  menuplacering og seneste ændring. `/site/:id` (og `/site/new`) er editoren:
+  titel, resumé, brødtekst, type, adresse, menuplacering,
+  udgivelsestidspunkt, hovedbillede og SEO-beskrivelse. Adressen foreslås ud
+  fra titlen, indtil den rettes. Typen kan ikke ændres efter oprettelse.
+  Knapperne er Gem, Udgiv (gemmer først), Afpublicér og Slet. Editoren
+  advarer, før man forlader den med ændringer, der ikke er gemt.
+- Brødteksten skrives i `SiteRichTextEditor.vue` (Nuxt UI's `UEditor`) med
+  overskrifter på niveau 2 til 4, fed, kursiv, understregning, links,
+  lister, citat og billeder. Links skal starte med `https://`, `http://`,
+  `mailto:`, `tel:` eller `/`. Billeder uploades som `SiteImage`, er
+  offentlige og indsættes med HQ's absolutte fil-URL, fordi `/api` ikke
+  svarer på hjemmesidens værtsnavne. Billeder får tom alt-tekst og kan ikke
+  beskæres eller skaleres i editoren.
+- Forhåndsvisningen viser formularens indhold i en iframe med hjemmesidens
+  CSS. Iframen har `sandbox="allow-same-origin"` uden `allow-scripts`, så
+  scripts og formularer i indholdet ikke kører.
+- Razor skriver alle Unicode-tegn direkte (`WebEncoderOptions`), så fx "ø"
+  ikke bliver til `&#xF8;`.
 - Brødteksten renses med HtmlSanitizer, hver gang den gemmes
   (`SiteHtmlSanitizer`). Tilladt er `p`, `br`, `h2` til `h4`, `strong`, `b`,
   `em`, `i`, `u`, `s`, `a`, lister, `blockquote`, `code`, `pre`, `hr`, `img`,
@@ -110,6 +131,17 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   skal derfor begrænse overskrifter til niveau 2 til 4.
 - 2026-12-08, DS-164: Slugs er a-z, tal og bindestreger, gerne i flere led
   delt med skråstreg. Æ, ø og å er ikke tilladt i adresser.
+- 2026-12-08, DS-165: Billeder til hjemmesiden er en ny filtype `SiteImage`,
+  som er offentlig og kun kan uploades af redaktører. Afløser, at
+  hovedbilledet kunne være en hvilken som helst fil.
+- 2026-12-08, DS-165: Menuen bygges af sidernes menuplacering. Der er ingen
+  særskilt menuredigering. En ny menuplacering starter på 1.
+- 2026-12-08, DS-165: Adresseforslaget translittererer som WordPress:
+  æ bliver til ae, ø til o og å til a. Andre bogstaver med accent mister
+  accenten.
+- 2026-12-08, DS-165: Forhåndsvisningen sker i HQ og viser det, der står i
+  formularen, ikke den gemte side. Der er ingen forhåndsvisning på
+  hjemmesidens værtsnavn, fordi HQ's login-cookie ikke sendes dertil.
 - 2026-12-08, DS-164: `site_redirect` oprettes nu, men bruges først af
   redirects i DS-168. Hovedbilledet er en reference til `stored_file`. Upload
   af billeder kommer i DS-165.
@@ -118,7 +150,7 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
 
 ## Plan
 
-DS-163 og DS-164 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
+DS-163, DS-164 og DS-165 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
 request.
 
 | Kort | Indhold |
@@ -160,6 +192,12 @@ genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
 - `src/DS.Application/Services/Site`
 - `src/DS.Domain/Models/SitePage.cs`
 - `src/DS.Domain/Migrations/042_site_pages.sql`
+- `src/DS.Domain/Migrations/043_site_image_purpose.sql`
+- `src/DS.Frontend/src/Views/SitePages.vue`
+- `src/DS.Frontend/src/Views/SitePageEdit.vue`
+- `src/DS.Frontend/src/Components/Site/SiteRichTextEditor.vue`
+- `src/DS.Frontend/src/Services/SitePageService.ts`
+- `src/DS.Frontend/src/lib/site.ts`
 - `src/DS.Backend/wwwroot/site`
 - `src/DS.Backend/appsettings.Production.json`
 - `src/DS.Backend/Controllers/AnonymousController.cs`

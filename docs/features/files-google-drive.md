@@ -41,11 +41,11 @@ DS-128).
   metadata og koder WebP (kvalitet 80). Rækken bliver `Ready`, og originalen
   slettes. Ved fejl bliver den `Failed`, og Hangfire genprøver (30/120/300 s,
   3 forsøg). Biblioteket er SkiaSharp.
-- Endpoints under `/api/v1/files`: `POST /{purpose}` (`catalog` eller
-  `profile`), `GET /public/{publicId}` (anonym, kun offentlige og `Ready`),
+- Endpoints under `/api/v1/files`: `POST /{purpose}` (`catalog`, `profile`
+  eller `site`, hvor `site` kræver `WordPressEditor` eller `WordPressAdmin`), `GET /public/{publicId}` (anonym, kun offentlige og `Ready`),
   `GET /{publicId}` (login) og `DELETE /{id}` (uploader eller SysAdmin).
-- Katalogbilleder er offentlige via et ugætteligt `public_id`. Profilbilleder
-  kræver login.
+- Katalogbilleder og hjemmesidebilleder (`SiteImage`) er offentlige via et
+  ugætteligt `public_id`. Profilbilleder kræver login.
 - Et billede knyttes med `ImageReferenceDto`. En aktivitets
   `catalog_data.image_file_id` sættes kun til et `Ready` katalogbillede
   uploadet af samme bruger. `PUT /api/v1/me/profile-picture` sætter eget

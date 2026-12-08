@@ -43,10 +43,29 @@ namespace DS.Application.Services.Site
 
         public async Task<ServiceResult<SitePageDto>> GetPage(int id)
         {
-            var page = await dataDb.SitePages.AsNoTracking().SingleOrDefaultAsync(candidate => candidate.Id == id);
+            var page = await dataDb.SitePages
+                .AsNoTracking()
+                .Where(candidate => candidate.Id == id)
+                .Select(candidate => new SitePageDto
+                {
+                    Id = candidate.Id,
+                    Slug = candidate.Slug,
+                    Type = candidate.Type,
+                    Title = candidate.Title,
+                    Status = candidate.Status,
+                    PublishedAt = candidate.PublishedAt,
+                    MenuOrder = candidate.MenuOrder,
+                    UpdatedAt = candidate.UpdatedAt,
+                    Summary = candidate.Summary,
+                    BodyHtml = candidate.BodyHtml,
+                    HeroImageFileId = candidate.HeroImageFileId,
+                    HeroImagePublicId = candidate.HeroImageFile != null ? candidate.HeroImageFile.PublicId : null,
+                    SeoDescription = candidate.SeoDescription
+                })
+                .SingleOrDefaultAsync();
             if (page == null) return new ServiceResult(ServiceOutcome.NotFound, NotFoundMessage);
 
-            return new ServiceResult<SitePageDto>(ServiceOutcome.Success, ToDto(page));
+            return new ServiceResult<SitePageDto>(ServiceOutcome.Success, page);
         }
 
         public async Task<PublishedSitePageDto> GetPublishedPage(string slug, SitePageType type)
@@ -76,6 +95,26 @@ namespace DS.Application.Services.Site
                 .SingleOrDefaultAsync();
         }
 
+        public async Task<List<SiteMenuItemDto>> GetMenu()
+        {
+            var now = DateTime.UtcNow;
+
+            return await dataDb.SitePages
+                .AsNoTracking()
+                .Where(page => page.Type == SitePageType.Page
+                    && page.MenuOrder != null
+                    && page.Status == SitePageStatus.Published
+                    && page.PublishedAt <= now)
+                .OrderBy(page => page.MenuOrder)
+                .ThenBy(page => page.Title)
+                .Select(page => new SiteMenuItemDto
+                {
+                    Title = page.Title,
+                    Slug = page.Slug
+                })
+                .ToListAsync();
+        }
+
         public async Task<ServiceResult<SitePageDto>> CreatePage(SitePageUpsertDto data)
         {
             var validation = await Validate(data);
@@ -95,7 +134,7 @@ namespace DS.Application.Services.Site
                 return new ServiceResult(ServiceOutcome.Conflict, DuplicateSlugMessage);
             }
 
-            return new ServiceResult<SitePageDto>(ServiceOutcome.Success, ToDto(page));
+            return await GetPage(page.Id);
         }
 
         public async Task<ServiceResult<SitePageDto>> UpdatePage(int id, SitePageUpsertDto data)
@@ -117,7 +156,7 @@ namespace DS.Application.Services.Site
                 return new ServiceResult(ServiceOutcome.Conflict, DuplicateSlugMessage);
             }
 
-            return new ServiceResult<SitePageDto>(ServiceOutcome.Success, ToDto(page));
+            return await GetPage(page.Id);
         }
 
         public async Task<ServiceResult<SitePageDto>> SetPublished(int id, bool published)
@@ -130,7 +169,7 @@ namespace DS.Application.Services.Site
 
             await dataDb.SaveChangesAsync();
 
-            return new ServiceResult<SitePageDto>(ServiceOutcome.Success, ToDto(page));
+            return await GetPage(page.Id);
         }
 
         public async Task<ServiceResult> DeletePage(int id)
@@ -163,8 +202,8 @@ namespace DS.Application.Services.Site
 
             if (data.HeroImageFileId != null)
             {
-                var imageExists = await dataDb.StoredFiles.AnyAsync(file => file.Id == data.HeroImageFileId);
-                if (!imageExists) return new ServiceResult(ServiceOutcome.Invalid, "Hovedbilledet findes ikke.");
+                var imageExists = await dataDb.StoredFiles.AnyAsync(file => file.Id == data.HeroImageFileId && file.IsPublic);
+                if (!imageExists) return new ServiceResult(ServiceOutcome.Invalid, "Hovedbilledet findes ikke eller er ikke offentligt.");
             }
 
             return null;
@@ -186,25 +225,6 @@ namespace DS.Application.Services.Site
         private static string NormalizeSlug(string slug)
         {
             return (slug ?? "").Trim().Trim('/').ToLowerInvariant();
-        }
-
-        private static SitePageDto ToDto(SitePage page)
-        {
-            return new SitePageDto
-            {
-                Id = page.Id,
-                Slug = page.Slug,
-                Type = page.Type,
-                Title = page.Title,
-                Status = page.Status,
-                PublishedAt = page.PublishedAt,
-                MenuOrder = page.MenuOrder,
-                UpdatedAt = page.UpdatedAt,
-                Summary = page.Summary,
-                BodyHtml = page.BodyHtml,
-                HeroImageFileId = page.HeroImageFileId,
-                SeoDescription = page.SeoDescription
-            };
         }
     }
 }

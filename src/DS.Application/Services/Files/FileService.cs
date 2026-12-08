@@ -16,7 +16,7 @@ namespace DS.Application.Services.Files
                 OriginalName = originalName,
                 ContentType = contentType,
                 Purpose = purpose,
-                IsPublic = purpose == FilePurpose.CatalogImage,
+                IsPublic = purpose is FilePurpose.CatalogImage or FilePurpose.SiteImage,
                 Status = StoredFileStatus.Pending,
                 UploadedByUserId = userId,
             };

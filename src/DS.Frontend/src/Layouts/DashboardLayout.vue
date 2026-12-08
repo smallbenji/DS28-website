@@ -119,6 +119,14 @@ const moduleItems = computed<NavigationMenuItem[]>(() => {
         });
     }
 
+    if (hasAppRole(AppRole.WordPressEditor) || hasAppRole(AppRole.WordPressAdmin)) {
+        items.push({
+            label: "Hjemmeside",
+            icon: "i-lucide-globe",
+            to: "/site"
+        });
+    }
+
     if (hasAppRole(AppRole.AdminAccess)) {
         items.push({
             label: "Admin",

@@ -12,6 +12,7 @@ public enum FilePurpose
 {
     CatalogImage,
     ProfilePicture,
+    SiteImage,
 }
 
 public class StoredFile : IAuditableEntity, ISoftDeleteable

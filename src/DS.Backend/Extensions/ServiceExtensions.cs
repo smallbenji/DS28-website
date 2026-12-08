@@ -17,6 +17,9 @@ using DS.Backend.Authentication;
 using DS.Backend.Mcp;
 using DS.Backend.Routing;
 using DS.Backend.Areas.Site;
+using System.Text.Encodings.Web;
+using System.Text.Unicode;
+using Microsoft.Extensions.WebEncoders;
 using Hangfire;
 using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Authentication;
@@ -233,6 +236,7 @@ public static class ServiceExtensions
         var hosts = HostSettings.FromConfiguration(builder.Configuration);
         builder.Services.AddSingleton(hosts);
         builder.Services.AddSingleton<SiteLinks>();
+        builder.Services.Configure<WebEncoderOptions>(options => options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
         builder.Services.AddOutputCache(options =>
         {
             options.AddPolicy(SiteOutputCache.PolicyName, policy => policy

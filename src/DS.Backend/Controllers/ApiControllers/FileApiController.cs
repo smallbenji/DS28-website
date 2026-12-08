@@ -19,6 +19,7 @@ namespace DS.Backend.Controllers.ApiControllers
         public async Task<IActionResult> Upload(string purpose, [FromForm] IFormFile file)
         {
             if (!TryParsePurpose(purpose, out var filePurpose)) return BadRequest("Ukendt filtype.");
+            if (filePurpose == FilePurpose.SiteImage && !CanEditSite()) return Forbid();
             if (file == null || file.Length == 0) return BadRequest("Ingen fil blev uploadet.");
             if (file.Length > options.Value.MaxUploadBytes) return BadRequest("Filen er for stor.");
             if (string.IsNullOrWhiteSpace(file.ContentType) || !file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
@@ -65,6 +66,11 @@ namespace DS.Backend.Controllers.ApiControllers
             return Ok();
         }
 
+        private bool CanEditSite()
+        {
+            return User.IsInRole(nameof(AppRoles.WordPressEditor)) || User.IsInRole(nameof(AppRoles.WordPressAdmin));
+        }
+
         private IActionResult Serve(FileDownload file)
         {
             Response.Headers["Cache-Control"] = file.IsPublic
@@ -83,6 +89,9 @@ namespace DS.Backend.Controllers.ApiControllers
                     return true;
                 case "profile":
                     purpose = FilePurpose.ProfilePicture;
+                    return true;
+                case "site":
+                    purpose = FilePurpose.SiteImage;
                     return true;
                 default:
                     purpose = default;

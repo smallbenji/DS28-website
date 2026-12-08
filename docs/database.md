@@ -568,8 +568,8 @@ erDiagram
 
 ### `stored_file`
 
-En uploadet fil, som systemet selv opbevarer: katalogbilleder og
-profilbilleder.
+En uploadet fil, som systemet selv opbevarer: katalogbilleder,
+profilbilleder og billeder til hjemmesiden.
 
 | Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
 | --- | --- | --- | --- | --- |
@@ -584,7 +584,7 @@ profilbilleder.
 | `storage_key` | `TEXT` | ja | | |
 | `status` | `VARCHAR(16)` | nej | `'Pending'`; CHECK `Pending`, `Processing`, `Ready`, `Failed` | |
 | `error` | `TEXT` | ja | | |
-| `purpose` | `VARCHAR(32)` | nej | CHECK `CatalogImage`, `ProfilePicture` | |
+| `purpose` | `VARCHAR(32)` | nej | `stored_file_purpose_check`: `CatalogImage`, `ProfilePicture`, `SiteImage` | |
 | `is_public` | `BOOLEAN` | nej | `FALSE` | |
 | `uploaded_by_user_id` | `TEXT` | ja | | FK `asp_net_users.id`, SET NULL |
 | `created_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
@@ -1156,7 +1156,8 @@ En side eller en nyhed på hjemmesiden.
 adresse kan genbruges; `ix_site_page_hero_image_file_id`
 (`hero_image_file_id`).
 
-**Regler i koden:** `slug` er stien uden skråstreg foran og bagved, med små
+**Regler i koden:** `hero_image_file_id` skal pege på en offentlig fil.
+`slug` er stien uden skråstreg foran og bagved, med små
 bogstaver a-z, tal og bindestreger, eventuelt delt med skråstreg. Første led må
 ikke være `site`, `api`, `connect`, `hangfire` eller `mcp`. `body_html` er
 renset mod en tilladelsesliste, før den gemmes. En side vises kun, når `status`

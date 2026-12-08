@@ -1,6 +1,3 @@
-@{
-    var isFrontPage = Context.Request.Path == "/";
-}
 <!DOCTYPE html>
 <html lang="da">
 <head>
@@ -17,11 +14,7 @@
                 <img src="~/site/img/ds28-logo.png" asp-append-version="true" alt="DS28-logo" width="52" height="52">
                 <span>DS28</span>
             </a>
-            <nav aria-label="Hovedmenu">
-                <ul class="menu">
-                    <li><a href="/" aria-current="@(isFrontPage ? "page" : null)">Forside</a></li>
-                </ul>
-            </nav>
+            @await Component.InvokeAsync("SiteMenu")
             <a class="knap knap-primær" href="@Links.Hq">DS28 HQ</a>
         </div>
     </header>
