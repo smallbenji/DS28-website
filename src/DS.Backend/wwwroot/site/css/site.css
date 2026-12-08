@@ -356,6 +356,45 @@ h2.venstre { text-align: left; }
 .dato-par b { font-size: 18px; }
 .dato-par p { margin: 0; font-size: 15px; }
 
+.info-gruppe { margin-bottom: 52px; }
+.info-gruppe > h2 { text-align: left; display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.info-gruppe > h2::after { content: ""; flex: 1; height: 3px; background: var(--mellembrun); border-radius: 2px; }
+.datoer { display: grid; grid-template-columns: repeat(var(--punkter, 7), 1fr); gap: 0; margin: 0 0 56px; padding: 0; list-style: none; position: relative; }
+.datoer::before { content: ""; position: absolute; left: 8%; right: 8%; top: 22px; border-top: 4px dashed var(--træ-mørk); }
+.dato-punkt { text-align: center; position: relative; padding: 0 6px; }
+.dato-punkt .prik { width: 44px; height: 44px; margin: 0 auto 8px; border-radius: 50%; background: var(--træ); border: 3px solid var(--mørkebrun); display: grid; place-items: center; font-weight: 800; }
+.dato-punkt.lejr .prik { background: var(--gul); }
+.dato-punkt b { display: block; font-size: 15px; line-height: 1.25; }
+.dato-punkt span { font-size: 14px; color: var(--mellembrun); }
+.info-gitter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.info-kort {
+  display: flex; flex-direction: column; gap: 4px; background: #fff; border: 3px solid var(--mørkebrun); border-radius: 12px;
+  padding: 16px 16px 14px; text-decoration: none; color: var(--mørkebrun); box-shadow: 0 4px 0 var(--mørkebrun);
+  transition: transform .12s, box-shadow .12s;
+}
+.info-kort:hover { transform: translateY(-3px); box-shadow: 0 7px 0 var(--mørkebrun); }
+.info-kort img { width: 72px; height: 72px; margin-bottom: 4px; }
+.info-kort h3 { margin: 0; font-size: 19px; line-height: 1.2; }
+.info-kort p { margin: 0; font-size: 14px; color: var(--mellembrun); }
+.info-kort .pil { margin-top: auto; padding-top: 8px; font-weight: 800; font-size: 14px; color: var(--rust); }
+.info-kort.snart { border-style: dashed; background: var(--pergament-lys); box-shadow: none; }
+.info-kort.snart:hover { transform: none; }
+.info-kort.snart img { opacity: .55; }
+.info-kort.snart .pil { color: var(--mellembrun); }
+
+.genveje-gitter { display: grid; grid-template-columns: repeat(var(--genveje, 3), 1fr); gap: 24px; }
+.genvej {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+  background: #fff; border: 3px solid var(--mørkebrun); border-radius: 14px; padding: 22px 20px;
+  text-decoration: none; color: var(--mørkebrun); box-shadow: 0 5px 0 var(--mørkebrun);
+  transition: transform .12s, box-shadow .12s;
+}
+.genvej:hover { transform: translateY(-3px); box-shadow: 0 8px 0 var(--mørkebrun); }
+.genvej img { width: 96px; height: 96px; }
+.genvej h3 { font-family: var(--western); font-weight: 400; font-size: 24px; margin: 6px 0 0; }
+.genvej p { margin: 0; color: var(--mellembrun); }
+.genvej .pil { margin-top: auto; padding-top: 8px; font-weight: 800; color: var(--rust); }
+
 .site-footer { background: var(--mørkebrun); color: var(--pergament); padding: 44px 20px 30px; }
 .site-footer .indhold { display: grid; grid-template-columns: auto 1fr auto; gap: 32px; align-items: center; }
 .site-footer img.fd { width: 140px; }
@@ -363,7 +402,12 @@ h2.venstre { text-align: left; }
 .site-footer p { margin: 0; opacity: .85; }
 .site-footer a { color: var(--gul); }
 .site-footer ul { list-style: none; margin: 0; padding: 0; text-align: right; }
+.site-footer li + li { margin-top: 4px; }
 .site-footer .bund { grid-column: 1 / -1; border-top: 1px solid rgba(243, 227, 195, .25); padding-top: 16px; font-size: 13px; opacity: .7; text-align: center; }
+
+@media (max-width: 1000px) {
+  .info-gitter { grid-template-columns: repeat(2, 1fr); }
+}
 
 @media (max-width: 860px) {
   .site-header .indre { flex-wrap: wrap; padding: 8px 16px; }
@@ -396,4 +440,15 @@ h2.venstre { text-align: left; }
   .site-footer img.fd { margin: 0 auto; }
   .site-footer .fod-titel { text-align: center; }
   .site-footer ul { text-align: center; }
+  .genveje-gitter { grid-template-columns: 1fr; }
+  .datoer { grid-template-columns: 1fr 1fr; row-gap: 22px; }
+  .datoer::before { display: none; }
+}
+
+@media (max-width: 520px) {
+  .info-gitter { grid-template-columns: 1fr; }
+  .info-kort { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+  .info-kort img { width: 56px; height: 56px; }
+  .info-kort > div { flex: 1; }
+  .info-kort .pil { flex-basis: 100%; padding: 4px 0 0 68px; }
 }

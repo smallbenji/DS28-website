@@ -176,6 +176,24 @@ namespace DS.Application.Services.Site
                 .ToListAsync();
         }
 
+        public async Task<HashSet<string>> GetPublishedPageSlugs(IEnumerable<string> slugs)
+        {
+            var wanted = slugs.Select(NormalizeSlug).Where(slug => slug.Length > 0).Distinct().ToList();
+            if (wanted.Count == 0) return [];
+
+            var now = DateTime.UtcNow;
+            var published = await dataDb.SitePages
+                .AsNoTracking()
+                .Where(page => wanted.Contains(page.Slug)
+                    && page.Type == SitePageType.Page
+                    && page.Status == SitePageStatus.Published
+                    && page.PublishedAt <= now)
+                .Select(page => page.Slug)
+                .ToListAsync();
+
+            return published.ToHashSet();
+        }
+
         public async Task<ServiceResult<SitePageDto>> CreatePage(SitePageUpsertDto data)
         {
             var validation = await Validate(data);

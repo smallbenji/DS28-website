@@ -1,0 +1,73 @@
+@model DS.Backend.Areas.Site.Models.PracticalInfoPageViewModel
+@{
+    ViewData["Title"] = SiteNavigation.PracticalInfoTitle;
+    const string notSet = "Ikke fastsat";
+    var timeline = new List<(string Mark, string Title, string Date, bool Camp)>
+    {
+        ("1", "Forhåndstilmelding", notSet, false),
+        ("2", "Endelig tilmelding", notSet, false),
+        ("3", "Ønskerunde", notSet, false),
+        ("4", "Aktivitetstilmelding", notSet, false),
+        ("$", "Betaling", notSet, false),
+        ("★", "Ankomst", Model.Dates.Arrival is DateOnly arrival ? SiteFormat.ShortDay(arrival) + " " + arrival.Year : notSet, true)
+    };
+    timeline.AddRange(Model.Dates.ChangeDays.Select(day => ("★", "Skiftedag", SiteFormat.ShortDay(day) + " " + day.Year, true)));
+    timeline.Add(("★", "Afrejse", Model.Dates.Departure is DateOnly departure ? SiteFormat.ShortDay(departure) + " " + departure.Year : notSet, true));
+}
+<section class="sidebanner">
+    <div class="sidebanner-kort">
+        <h1>@SiteNavigation.PracticalInfoTitle</h1>
+        <p class="brødkrumme"><a href="/">Forside</a> · @SiteNavigation.PracticalInfoTitle</p>
+    </div>
+</section>
+
+<div class="planke"></div>
+
+<section>
+    <div class="indhold">
+        @{ ViewData["DefaultIntro"] = "Alt, hvad I som gruppe skal bruge før og under DS28, samlet ét sted. Start her, og klik videre til det, I har brug for."; }
+        <partial name="_SpecialIntro" model="Model.Intro" view-data="ViewData" />
+
+        <div class="info-gruppe">
+            <h2>Vigtige datoer</h2>
+            <ol class="datoer" style="--punkter: @timeline.Count">
+                @foreach (var point in timeline)
+                {
+                    <li class="dato-punkt@(point.Camp ? " lejr" : "")">
+                        <div class="prik" aria-hidden="true">@point.Mark</div>
+                        <b>@point.Title</b>
+                        <span>@point.Date</span>
+                    </li>
+                }
+            </ol>
+        </div>
+
+        @foreach (var group in SiteNavigation.PracticalInfoGroups)
+        {
+            <div class="info-gruppe">
+                <h2>@group.Title</h2>
+                <div class="info-gitter">
+                    @foreach (var card in group.Cards)
+                    {
+                        if (SiteNavigation.IsAvailable(card, Model.PublishedPaths))
+                        {
+                            <a class="info-kort" href="@Links.For(card)">
+                                <img src="~/site/img/info/@card.Icon" asp-append-version="true" alt="" width="72" height="72">
+                                <div><h3>@card.Title</h3><p>@card.Description</p></div>
+                                <span class="pil">@card.LinkText →</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <div class="info-kort snart">
+                                <img src="~/site/img/info/@card.Icon" asp-append-version="true" alt="" width="72" height="72">
+                                <div><h3>@card.Title</h3><p>@card.Description</p></div>
+                                <span class="pil">Kommer snart</span>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>

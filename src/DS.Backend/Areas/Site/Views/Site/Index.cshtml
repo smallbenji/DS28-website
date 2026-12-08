@@ -24,7 +24,7 @@
         <p class="hq-samlet@(openSteps.Count > 0 ? " åben" : "")"><a class="hq-mærke" href="/tilmelding">@statusText</a></p>
         <div class="knapper">
             <a class="knap knap-primær" href="@Links.Hq">Tilmeld på HQ</a>
-            <a class="knap knap-sekundær" href="#om">Om lejren</a>
+            <a class="knap knap-sekundær" href="/@SiteNavigation.PracticalInfoPath">@SiteNavigation.PracticalInfoTitle</a>
         </div>
     </div>
 </section>
@@ -64,6 +64,27 @@
                 }
             </div>
             <div class="knap-midt"><a class="knap knap-sekundær" href="/nyt">Se alle opslag</a></div>
+        </div>
+    </section>
+}
+
+@if (Model.Shortcuts.Count > 0)
+{
+    <section id="genveje">
+        <div class="indhold">
+            <h2>Find vej på lejren</h2>
+            <p class="underrubrik">Alt det praktiske ligger på hver sin side.</p>
+            <div class="genveje-gitter" style="--genveje: @Model.Shortcuts.Count">
+                @foreach (var card in Model.Shortcuts)
+                {
+                    <a class="genvej" href="@Links.For(card)">
+                        <img src="~/site/img/info/@card.Icon" asp-append-version="true" alt="" width="96" height="96">
+                        <h3>@card.Title</h3>
+                        <p>@card.Description</p>
+                        <span class="pil">@card.LinkText →</span>
+                    </a>
+                }
+            </div>
         </div>
     </section>
 }

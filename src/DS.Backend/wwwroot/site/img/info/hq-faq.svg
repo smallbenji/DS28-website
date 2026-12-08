@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
+  <title>DS28 klistermærke - Vejviser</title>
+  <defs>
+    
+    <filter id="kant-howdy" x="-20%" y="-20%" width="140%" height="140%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d1"/>
+      <feGaussianBlur in="d1" stdDeviation="2.5" result="b1"/>
+      <feComponentTransfer in="b1" result="hvidform"><feFuncA type="discrete" tableValues="0 1 1 1 1"/></feComponentTransfer>
+      <feMorphology in="hvidform" operator="dilate" radius="1" result="skaer"/>
+      <feFlood flood-color="#9A8F80" result="graa"/><feComposite in="graa" in2="skaer" operator="in" result="linje"/>
+      <feFlood flood-color="#FFFFFF" result="hvid"/><feComposite in="hvid" in2="hvidform" operator="in" result="kant"/>
+      <feMerge><feMergeNode in="linje"/><feMergeNode in="kant"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#kant-howdy)">
+  <!-- KL-07 udkast 3: vejviser med tre pileplanker (TYDAL, SALOON, DS28) -->
+  <path d="M56,170 Q100,154 144,170 Z" fill="#5E8C4A" stroke="#5A3210" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="95" y="34" width="11" height="136" fill="#7A4A1E" stroke="#5A3210" stroke-width="3.5"/>
+  <polygon points="95,34 100.5,26 106,34" fill="#7A4A1E" stroke="#5A3210" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#5A3210" stroke-width="3.5" stroke-linejoin="round" fill="#C8955A">
+   <polygon points="62,44 146,44 162,56 146,68 62,68" transform="rotate(-4 110 56)"/>
+   <polygon points="138,78 54,78 38,90 54,102 138,102" transform="rotate(3 90 90)"/>
+   <polygon points="64,112 142,112 158,124 142,136 64,136" transform="rotate(-2 110 124)"/></g>
+  <g fill="none" stroke="#7A4A1E" stroke-width="1.4" opacity="0.6" stroke-linecap="round">
+   <path d="M66,50 Q76,48 86,50" transform="rotate(-4 110 56)"/><path d="M112,97 Q122,95 132,97" transform="rotate(3 90 90)"/><path d="M68,118 Q76,116 84,118" transform="rotate(-2 110 124)"/></g>
+  <g fill="#5A3210"><circle cx="100.5" cy="48" r="1.5"/><circle cx="100.5" cy="64" r="1.5"/><circle cx="100.5" cy="82" r="1.5"/><circle cx="100.5" cy="98" r="1.5"/><circle cx="100.5" cy="116" r="1.5"/><circle cx="100.5" cy="132" r="1.5"/></g>
+  <g font-family="'Rye','Roboto Slab',serif" fill="#5A3210" text-anchor="middle">
+   <text x="116" y="61" font-size="13" transform="rotate(-4 110 56)">TYDAL</text>
+   <text x="84" y="95" font-size="12" transform="rotate(3 90 90)">SALOON</text>
+   <text x="113" y="129" font-size="13" transform="rotate(-2 110 124)">DS28</text></g>
+  </g>
+</svg>

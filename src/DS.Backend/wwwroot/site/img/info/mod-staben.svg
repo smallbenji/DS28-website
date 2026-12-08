@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
+  <title>DS28 områdelogo (rundt) - LEJRCHEF</title>
+  <defs>
+    
+    <clipPath id="scene-lejrchef-høj-hat"><circle cx="100" cy="100" r="64"/></clipPath>
+    <path id="tb-lejrchef-høj-hat" d="M100,174 A74,74 0 1 1 100,26 A74,74 0 1 1 100,174" fill="none"/><path id="bb-lejrchef-høj-hat" d="M100,15.5 A84.5,84.5 0 1 0 100,184.5 A84.5,84.5 0 1 0 100,15.5" fill="none"/>
+  </defs>
+  <circle cx="100" cy="100" r="97" fill="#5A3210"/>
+  <circle cx="100" cy="100" r="90" fill="#B5DDF6"/>
+  <circle cx="100" cy="100" r="87" fill="none" stroke="#7A4A1E" stroke-width="1" stroke-dasharray="3 2.5" opacity="0.7"/>
+  <text font-family="'Roboto Slab','Rockwell',serif" font-weight="700" font-size="16" letter-spacing="2.5" fill="#5A3210" text-anchor="middle"><textPath href="#tb-lejrchef-høj-hat" startOffset="50%">LEJRCHEF</textPath></text><text font-family="'Roboto Slab','Rockwell',serif" font-weight="700" font-size="11.5" letter-spacing="3" fill="#7A4A1E" text-anchor="middle"><textPath href="#bb-lejrchef-høj-hat" startOffset="50%">DS28 · TYDAL</textPath></text>
+  <polygon points="167.8,138.2 168.9,140.6 171.5,140.3 169.9,142.4 171.5,144.5 168.9,144.2 167.8,146.6 166.8,144.2 164.2,144.5 165.7,142.4 164.2,140.3 166.8,140.6" fill="#7A4A1E"/><polygon points="32.2,138.2 33.2,140.6 35.8,140.3 34.3,142.4 35.8,144.5 33.2,144.2 32.2,146.6 31.1,144.2 28.5,144.5 30.1,142.4 28.5,140.3 31.1,140.6" fill="#7A4A1E"/>
+  <g clip-path="url(#scene-lejrchef-høj-hat)">
+  <rect x="30" y="30" width="140" height="140" fill="#F3E3C3"/><g fill="#B5602F" stroke="#5A3210" stroke-width="2.5" stroke-linejoin="round"><path d="M30,134 L30,110 L44,110 L48,104 L66,104 L70,112 L78,112 L82,134 Z"/><path d="M122,134 L126,116 L132,116 L134,108 L148,108 L152,118 L170,118 L170,134 Z"/></g><g stroke="#5A3210" stroke-width="1.5" opacity="0.45" stroke-linecap="round"><path d="M50,112 L50,124 M60,108 L60,120"/><path d="M140,114 L140,124"/></g><rect x="30" y="134" width="140" height="36" fill="#C8955A"/><line x1="30" y1="134" x2="170" y2="134" stroke="#5A3210" stroke-width="2.5"/><g stroke="#7A4A1E" stroke-width="1.6" stroke-linecap="round" opacity="0.6"><path d="M48,150 l8,0 M140,154 l9,0 M70,160 l6,0 M124,162 l7,0"/></g><ellipse cx="100" cy="141" rx="40" ry="4" fill="#7A4A1E" opacity="0.45"/><g transform="translate(100,140) scale(0.66)" stroke-linejoin="round"><path d="M-30,-14 L-34,-104 Q0,-112 34,-104 L30,-14 Z" fill="#3B220C" stroke="#5A3210" stroke-width="4"/><ellipse cx="0" cy="-104" rx="34" ry="7" fill="#4A2C12" stroke="#5A3210" stroke-width="4"/><path d="M-31,-38 Q0,-31 31,-38 L30.4,-20 Q0,-13 -30.4,-20 Z" fill="#E8B634" stroke="#5A3210" stroke-width="3"/><path d="M-22,-96 L-20,-44" stroke="#6B4A30" stroke-width="4" stroke-linecap="round"/><path d="M-60,-24 Q-62,-6 -40,-4 Q0,6 40,-4 Q62,-6 60,-24 Q52,-12 30,-16 Q0,-8 -30,-16 Q-52,-12 -60,-24 Z" fill="#3B220C" stroke="#5A3210" stroke-width="4"/></g>
+  </g>
+  <circle cx="100" cy="100" r="65" fill="none" stroke="#5A3210" stroke-width="4"/>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
+  <title>DS28 klistermærke - Howdy-skilt</title>
+  <defs>
+    
+    <filter id="kant-howdy-skilt" x="-20%" y="-20%" width="140%" height="140%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d1"/>
+      <feGaussianBlur in="d1" stdDeviation="2.5" result="b1"/>
+      <feComponentTransfer in="b1" result="hvidform"><feFuncA type="discrete" tableValues="0 1 1 1 1"/></feComponentTransfer>
+      <feMorphology in="hvidform" operator="dilate" radius="1" result="skaer"/>
+      <feFlood flood-color="#9A8F80" result="graa"/><feComposite in="graa" in2="skaer" operator="in" result="linje"/>
+      <feFlood flood-color="#FFFFFF" result="hvid"/><feComposite in="hvid" in2="hvidform" operator="in" result="kant"/>
+      <feMerge><feMergeNode in="linje"/><feMergeNode in="kant"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#kant-howdy-skilt)">
+  <!-- KL-10 udkast 4: skilt banket i jorden, der har stået der et stykke tid: varmt træ, én revne, let skæv planke, let rustne søm og højt græs -->
+  <g transform="rotate(-5 100 160)">
+   <rect x="94" y="96" width="12" height="70" fill="#7A4A1E" stroke="#5A3210" stroke-width="3.5"/>
+   <g fill="none" stroke="#4A3626" stroke-width="1.5" stroke-linecap="round" opacity="0.8"><path d="M98,122 Q99,140 98,158"/><path d="M103,124 Q102,140 103,156"/></g>
+   <g fill="#C49565" stroke="#5A3210" stroke-width="4" stroke-linejoin="round">
+    <path d="M34,61 L148,60 L155,65 L161,60 L166,61 L166,76 L34,76 Z"/>
+    <path d="M34,76 L166,76 L166,82 L163,86 L166,90 L166,104 L34,104 L34,96 L37,92 L34,88 Z"/>
+    <path d="M37,105 L166,105 L163,119 L41,119 L37,113 Z" transform="rotate(1.5 40 105)"/></g>
+   <g fill="none" stroke="#5E4630" stroke-width="1.7" stroke-linecap="round" opacity="0.85">
+    <path d="M40,66 Q60,63 78,66 T116,66"/><path d="M84,71 Q104,68 122,71 T150,70"/><path d="M42,72 Q52,70 62,72"/>
+    <path d="M40,84 Q46,82 52,84"/><path d="M40,94 Q47,92 54,94"/><path d="M148,84 Q155,82 162,84"/><path d="M146,94 Q153,92 160,94"/>
+    <g transform="rotate(1.5 40 105)"><path d="M44,110 Q62,107 80,110 T116,110"/><path d="M90,115 Q110,112 128,115 T160,114"/></g></g>
+   <g fill="none" stroke="#5A3210" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M166,69 L158,71 L153,68"/>
+    </g>
+   <ellipse cx="128" cy="67" rx="4" ry="2.2" fill="none" stroke="#5E4630" stroke-width="1.6"/><ellipse cx="128" cy="67" rx="1.5" ry="0.8" fill="#5E4630"/>
+   <text x="100" y="97" font-family="'Rye','Roboto Slab',serif" font-size="20" fill="#5A3210" text-anchor="middle">HOWDY!</text>
+   <g stroke="#C49565" stroke-width="1.3" stroke-linecap="round"><line x1="64" y1="86" x2="68" y2="91"/><line x1="130" y1="85" x2="133" y2="90"/></g>
+   <g fill="#8A5A3A" stroke="#5A3210" stroke-width="1"><circle cx="100" cy="67" r="2"/><circle cx="100" cy="80" r="1.7"/><circle cx="100" cy="100" r="1.7"/></g>
+   
+   <g transform="rotate(1.5 40 105)"><circle cx="100" cy="112" r="1.7" fill="#8A5A3A" stroke="#5A3210" stroke-width="1"/></g>
+  </g>
+  <path d="M46,172 Q70,152 100,154 Q130,152 154,172 Z" fill="#C8955A" stroke="#5A3210" stroke-width="3.5" stroke-linejoin="round"/>
+  <g fill="none" stroke="#7A4A1E" stroke-width="1.6" stroke-linecap="round" opacity="0.7"><path d="M78,162 L84,168"/><path d="M124,161 L119,168"/></g>
+  <g fill="#A9AFB7" stroke="#5A3210" stroke-width="2"><ellipse cx="66" cy="168" rx="6" ry="3.5"/><ellipse cx="136" cy="167" rx="5" ry="3"/></g>
+  <g fill="#5E8C4A" stroke="#5A3210" stroke-width="2" stroke-linejoin="round">
+   <path d="M52,170 L56,158 L59,168 L63,156 L65,170 Z"/><path d="M140,170 L143,159 L146,168 L150,157 L151,170 Z"/>
+   <path d="M84,160 L86,136 L90,156 L93,130 L95,158 Z"/><path d="M104,158 L107,132 L109,154 L114,138 L114,160 Z"/></g>
+  </g>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
+  <title>DS28 klistermærke - Billet til DS28</title>
+  <defs>
+    
+    <filter id="kant-billet" x="-20%" y="-20%" width="140%" height="140%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d1"/>
+      <feGaussianBlur in="d1" stdDeviation="2.5" result="b1"/>
+      <feComponentTransfer in="b1" result="hvidform"><feFuncA type="discrete" tableValues="0 1 1 1 1"/></feComponentTransfer>
+      <feMorphology in="hvidform" operator="dilate" radius="1" result="skaer"/>
+      <feFlood flood-color="#9A8F80" result="graa"/><feComposite in="graa" in2="skaer" operator="in" result="linje"/>
+      <feFlood flood-color="#FFFFFF" result="hvid"/><feComposite in="hvid" in2="hvidform" operator="in" result="kant"/>
+      <feMerge><feMergeNode in="linje"/><feMergeNode in="kant"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#kant-billet)">
+  <g transform="rotate(-6 100 100)">
+  <path d="M30,62 L170,62 Q176,62 176,68 L176,90 A10,10 0 0 0 176,110 L176,132 Q176,138 170,138 L30,138 Q24,138 24,132 L24,110 A10,10 0 0 0 24,90 L24,68 Q24,62 30,62 Z" fill="#F3E3C3" stroke="#5A3210" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="40" y="72" width="92" height="56" fill="none" stroke="#B5602F" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <line x1="140" y1="66" x2="140" y2="134" stroke="#5A3210" stroke-width="2" stroke-dasharray="3 3"/>
+  <text x="83" y="92" font-family="'Rye','Roboto Slab',serif" font-size="13" fill="#B5602F" text-anchor="middle">BILLET TIL</text>
+  <text x="83" y="120" font-family="'Rye','Roboto Slab',serif" font-size="25" fill="#5A3210" text-anchor="middle">DS28</text>
+  <text x="158" y="100" font-family="'Rye','Roboto Slab',serif" font-size="10" fill="#5A3210" text-anchor="middle" transform="rotate(-90 158 100)">TYDAL 2028</text></g>
+  </g>
+</svg>

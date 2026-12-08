@@ -27,10 +27,28 @@ namespace DS.Backend.Areas.Site.Controllers
         [HttpGet("/")]
         public async Task<IActionResult> Index()
         {
+            var publishedPaths = await sitePageService.GetPublishedPageSlugs(SiteNavigation.CmsPaths(SiteNavigation.FrontPageShortcuts));
             var model = new FrontPageViewModel
             {
                 LatestNews = await sitePageService.GetLatestNews(LatestNewsCount),
-                Registration = await registrationSettingsService.GetSettings() ?? new RegistrationSettingsDto()
+                Registration = await registrationSettingsService.GetSettings() ?? new RegistrationSettingsDto(),
+                Shortcuts = SiteNavigation.FrontPageShortcuts
+                    .Where(card => SiteNavigation.IsAvailable(card, publishedPaths))
+                    .ToList()
+            };
+
+            return View(model);
+        }
+
+        [HttpGet("/" + SiteNavigation.PracticalInfoPath)]
+        public async Task<IActionResult> PracticalInfo()
+        {
+            var cards = SiteNavigation.PracticalInfoGroups.SelectMany(group => group.Cards);
+            var model = new PracticalInfoPageViewModel
+            {
+                Intro = await sitePageService.GetPublishedPage(SiteNavigation.PracticalInfoPath, SitePageType.Page),
+                Dates = CampDatesViewModel.From(await campDayService.GetDays()),
+                PublishedPaths = await sitePageService.GetPublishedPageSlugs(SiteNavigation.CmsPaths(cards))
             };
 
             return View(model);

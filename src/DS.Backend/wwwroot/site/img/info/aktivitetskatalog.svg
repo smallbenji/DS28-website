@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
+  <title>DS28 klistermærke - Vindmølle</title>
+  <defs>
+    
+    <filter id="kant-vindmølle" x="-20%" y="-20%" width="140%" height="140%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d1"/>
+      <feGaussianBlur in="d1" stdDeviation="2.5" result="b1"/>
+      <feComponentTransfer in="b1" result="hvidform"><feFuncA type="discrete" tableValues="0 1 1 1 1"/></feComponentTransfer>
+      <feMorphology in="hvidform" operator="dilate" radius="1" result="skaer"/>
+      <feFlood flood-color="#9A8F80" result="graa"/><feComposite in="graa" in2="skaer" operator="in" result="linje"/>
+      <feFlood flood-color="#FFFFFF" result="hvid"/><feComposite in="hvid" in2="hvidform" operator="in" result="kant"/>
+      <feMerge><feMergeNode in="linje"/><feMergeNode in="kant"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#kant-vindmølle)">
+  <line x1="44" y1="167" x2="156" y2="167" stroke="#5A3210" stroke-width="4" stroke-linecap="round"/>
+  <g stroke="#7A4A1E" stroke-width="5" stroke-linecap="round"><line x1="92" y1="72" x2="64" y2="166"/><line x1="108" y1="72" x2="136" y2="166"/></g>
+  <g stroke="#5A3210" stroke-width="2.2" stroke-linecap="round"><line x1="88" y1="86" x2="112" y2="86"/><line x1="82" y1="108" x2="118" y2="108"/><line x1="75" y1="132" x2="125" y2="132"/><line x1="68" y1="156" x2="132" y2="156"/>
+   <line x1="88" y1="86" x2="118" y2="108"/><line x1="112" y1="86" x2="82" y2="108"/><line x1="82" y1="108" x2="125" y2="132"/><line x1="118" y1="108" x2="75" y2="132"/><line x1="75" y1="132" x2="132" y2="156"/><line x1="125" y1="132" x2="68" y2="156"/></g>
+  <line x1="104" y1="58" x2="150" y2="54" stroke="#5A3210" stroke-width="3.5"/>
+  <polygon points="138,44 160,40 162,64 138,62" fill="#B5602F" stroke="#5A3210" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M100,58 L133.6,52.7 L133.6,63.3 Z" fill="#F3E3C3" stroke="#5A3210" stroke-width="1.8" stroke-linejoin="round"/><path d="M100,58 L132.8,66.8 L128.5,76.5 Z" fill="#C8955A" stroke="#5A3210" stroke-width="1.8" stroke-linejoin="round"/><path d="M100,58 L126.4,79.4 L118.5,86.5 Z" fill="#F3E3C3" stroke="#5A3210" stroke-width="1.8" stroke-linejoin="round"/><path d="M100,58 L115.4,88.3 L105.3,91.6 Z" fill="#C8955A" stroke="#5A3210" stroke-width="1.8" stroke-linejoin="round"/><path d="M100,58 L101.8,92.0 L91.2,90.8 Z" fill="#F3E3C3" stroke="#5A3210" stroke-width="1.8" stroke-linejoin="round"/><path d="M100,58 L87.8,89.7 L78.6,84.4 Z" fill="#C8955A" stroke="#5A3210" stroke-width="1.8" stroke-linejoin="round"/><path d="M100,58 L76.0,82.0 L69.7,73.4 Z" fill="#F3E3C3" stroke="#5A3210" stroke-width="1.8" stroke-linejoin="round"/><path d="M100,58 L68.3,70.2 L66.0,59.8 Z" fill="#C8955A" stroke="#5A3210" stroke-width="1.8" stroke-linejoin="round"/><path d="M100,58 L66.0,56.2 L68.3,45.8 Z" fill="#F3E3C3" stroke="#5A3210" stroke-width="1.8" stroke-linejoin="round"/><path d="M100,58 L69.7,42.6 L76.0,34.0 Z" fill="#C8955A" stroke="#5A3210" stroke-width="1.8" stroke-linejoin="round"/><path d="M100,58 L78.6,31.6 L87.8,26.3 Z" fill="#F3E3C3" stroke="#5A3210" stroke-width="1.8" stroke-linejoin="round"/><path d="M100,58 L91.2,25.2 L101.8,24.0 Z" fill="#C8955A" stroke="#5A3210" stroke-width="1.8" stroke-linejoin="round"/><path d="M100,58 L105.3,24.4 L115.4,27.7 Z" fill="#F3E3C3" stroke="#5A3210" stroke-width="1.8" stroke-linejoin="round"/><path d="M100,58 L118.5,29.5 L126.4,36.6 Z" fill="#C8955A" stroke="#5A3210" stroke-width="1.8" stroke-linejoin="round"/><path d="M100,58 L128.5,39.5 L132.8,49.2 Z" fill="#F3E3C3" stroke="#5A3210" stroke-width="1.8" stroke-linejoin="round"/>
+  <circle cx="100" cy="58" r="8" fill="#B5602F" stroke="#5A3210" stroke-width="2.5"/>
+  </g>
+</svg>

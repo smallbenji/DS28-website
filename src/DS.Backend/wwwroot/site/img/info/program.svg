@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
+  <title>DS28 klistermærke - Lejrbål med skumfiduser</title>
+  <defs>
+    
+    <filter id="kant-lejrbål" x="-20%" y="-20%" width="140%" height="140%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d1"/>
+      <feGaussianBlur in="d1" stdDeviation="2.5" result="b1"/>
+      <feComponentTransfer in="b1" result="hvidform"><feFuncA type="discrete" tableValues="0 1 1 1 1"/></feComponentTransfer>
+      <feMorphology in="hvidform" operator="dilate" radius="1" result="skaer"/>
+      <feFlood flood-color="#9A8F80" result="graa"/><feComposite in="graa" in2="skaer" operator="in" result="linje"/>
+      <feFlood flood-color="#FFFFFF" result="hvid"/><feComposite in="hvid" in2="hvidform" operator="in" result="kant"/>
+      <feMerge><feMergeNode in="linje"/><feMergeNode in="kant"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#kant-lejrbål)">
+  <g fill="#A9AFB7" stroke="#5A3210" stroke-width="2.5"><ellipse cx="58" cy="160" rx="10" ry="6"/><ellipse cx="80" cy="166" rx="10" ry="6"/><ellipse cx="104" cy="168" rx="10" ry="6"/><ellipse cx="128" cy="166" rx="10" ry="6"/><ellipse cx="148" cy="160" rx="10" ry="6"/></g>
+  <g stroke="#7A4A1E" stroke-width="10" stroke-linecap="round"><line x1="68" y1="158" x2="136" y2="144"/><line x1="68" y1="144" x2="136" y2="158"/></g>
+  <g fill="#C8955A" stroke="#5A3210" stroke-width="2"><circle cx="64" cy="159" r="5.5"/><circle cx="140" cy="143" r="5.5"/><circle cx="64" cy="143" r="5.5"/><circle cx="140" cy="159" r="5.5"/></g><g fill="none" stroke="#5A3210" stroke-width="1" opacity="0.6"><circle cx="64" cy="159" r="2.5"/><circle cx="140" cy="143" r="2.5"/><circle cx="64" cy="143" r="2.5"/><circle cx="140" cy="159" r="2.5"/></g>
+  <path d="M68,151 C60,136 64,120 72,108 C73,120 78,124 81,118 C79,102 86,86 98,72 C96,90 103,98 107,92 C109,84 107,78 112,68 C121,86 127,100 121,114 C127,110 131,104 131,96 C139,112 141,134 131,151 Z" fill="#B8322A" stroke="#5A3210" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M76,151 C70,139 74,127 80,119 C82,129 88,131 90,125 C90,111 96,101 103,90 C103,104 109,110 113,104 C118,114 122,124 120,134 C124,132 126,128 126,123 C131,134 129,145 123,151 Z" fill="#E8712B"/>
+  <path d="M87,151 C83,143 87,135 91,129 C93,137 97,137 99,131 C101,123 103,117 107,110 C109,122 113,130 111,138 C115,140 116,146 113,151 Z" fill="#F5CF3A"/>
+  <!-- Én pind fra hver side, står foran bålet og krydser ikke hinanden -->
+  <g stroke="#5A3210" stroke-width="6" stroke-linecap="round"><line x1="20" y1="140" x2="70" y2="96"/><line x1="178" y1="158" x2="126" y2="112"/></g>
+  <g stroke="#7A4A1E" stroke-width="3.5" stroke-linecap="round"><line x1="20" y1="140" x2="70" y2="96"/><line x1="178" y1="158" x2="126" y2="112"/></g>
+  <g transform="translate(76,91) rotate(48) scale(1.1)"><rect x="-7" y="-9" width="14" height="16" rx="5" fill="#FAF6EC" stroke="#5A3210" stroke-width="2.5"/><path d="M-4,3 Q-1,7 5,5 L6,1 Q1,3 -2,-1 Z" fill="#C8955A"/></g>
+  <g transform="translate(120,107) rotate(-48) scale(1.1)"><rect x="-7" y="-9" width="14" height="16" rx="5" fill="#FAF6EC" stroke="#5A3210" stroke-width="2.5"/><path d="M-4,3 Q-1,7 5,5 L6,1 Q1,3 -2,-1 Z" fill="#C8955A"/></g>
+  </g>
+</svg>
