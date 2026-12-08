@@ -3,12 +3,13 @@
 ## Status
 
 Under opbygning. Hjemmesiden på distriktssommerlejr.dk flyttes fra WordPress
-til HQ (DS-162). Arbejdet sker i epicen DS-161 med DS-163 til DS-170.
+til HQ (DS-162). Arbejdet sker i epicen DS-161 med DS-163 til DS-170 og DS-175.
 Opdelingen efter værtsnavn, layoutet, en statisk forside og 404-siden er
 bygget (DS-163). Indholdssider med API, HTML-rensning og cache er bygget
 (DS-164), sider og nyheder redigeres i HQ (DS-165), nyhederne vises på
 hjemmesiden (DS-166), og specialsiderne for tilmelding, aktivitetskatalog,
-priser og transport er bygget (DS-167). Resten af planen er ikke bygget.
+priser og transport er bygget (DS-167). Praktisk info, menuen, bunden og
+forsidens genveje følger mockuppen (DS-175). Resten af planen er ikke bygget.
 Mockups af siderne ligger uden for repositoryet i designprojektet
 `ds-design/hjemmeside`.
 
@@ -41,9 +42,19 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   slug og ellers 404-siden med status 404. Kodede sider har forrang, fordi
   catch-all har lavest prioritet. Nyheder vises ikke af catch-all.
   Layoutet har
-  header med logo, menu og knap til HQ samt en bund. Menuen er Forside og
-  Nyt fra lejren efterfulgt af udgivne sider med en menuplacering, sorteret efter
-  placering og titel (`SiteMenuViewComponent`). Linket til HQ er `DS:PublicBaseUrl`.
+  header med logo, menu og knap til HQ samt en bund. Menuen er Forside,
+  Nyt fra lejren og Praktisk info efterfulgt af udgivne sider med en
+  menuplacering, sorteret efter placering og titel (`SiteMenuViewComponent`).
+  Sider med adressen på Praktisk info eller en specialside står ikke i
+  menuen. Praktisk info er markeret i menuen på Praktisk info og på
+  specialsiderne. Linket til HQ er `DS:PublicBaseUrl`.
+- Bunden linker til DS28 HQ, Praktisk info og Tilmelding og til HQ FAQ
+  (`hq-faq`), Kontakt os (`kontakt-os`), Privatlivspolitik
+  (`privatlivspolitik`) og Cookiepolitik (`cookiepolitik`), når der findes en
+  udgivet CMS-side med den adresse (`SiteFooterLinksViewComponent`).
+- Kortene, menuen og bunden er defineret i `SiteNavigation`. Adresserne på
+  sider, der endnu ikke findes, er de adresser, editoren foreslår ud fra
+  titlen.
 - Styling ligger i `wwwroot/site/css/site.css` uden build-trin og er taget fra
   mockuppen. Rye og Roboto Slab (latin, fra Fontsource) ligger i
   `wwwroot/site/fonts` med licenser, og billederne i `wwwroot/site/img`. Siden
@@ -65,8 +76,19 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
 - Specialsider er kodede sider, der læser fra HQ. Hver viser en udgivet
   CMS-side med samme adresse som tekst (resumé og brødtekst), så redaktørerne
   kan skrive indholdet. Uden CMS-side vises en kort standardtekst. En
-  CMS-side med en specialsides adresse vises kun gennem specialsiden, og den
-  kan stå i menuen.
+  CMS-side med en specialsides adresse vises kun gennem specialsiden.
+  Specialsiderne har stien "Forside · Praktisk info · ...".
+  - `/praktisk-info`: samler alt for grupperne. Øverst er CMS-teksten, så en
+    tidslinje med forhåndstilmelding, endelig tilmelding, ønskerunde,
+    aktivitetstilmelding og betaling, der alle står som "Ikke fastsat", og
+    ankomst, skiftedage og afrejse fra lejrdagene. Derefter kort i grupperne
+    "Før lejren" (Tilmelding, Aktivitetskatalog, HQ FAQ, Priser og betaling),
+    "Under lejren" (Transport og bus, Program, Lejrområdet, Sikkerhed og
+    førstehjælp) og "Kontakt og nyt" (Nyt fra lejren, Mød staben, Kontakt os,
+    DS28 HQ). Kort til en CMS-side, der ikke er udgivet, vises med stiplet
+    kant og "Kommer snart". Adresserne er `hq-faq`, `program`,
+    `lejromradet`, `sikkerhed-og-forstehjaelp`, `mod-staben` og
+    `kontakt-os`.
   - `/tilmelding`: trinene forhåndstilmelding, endelig tilmelding,
     ønskerunde og aktivitetstilmelding med "Åben nu" eller "Ikke åben" fra
     tilmeldingsflagene og en knap til HQ på åbne trin, derefter betaling og
@@ -83,7 +105,10 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   - `/transport-og-bus`: lejrens adresse med link til Google Maps og
     ankomst, skiftedage og afrejse fra lejrdagene.
 - Forsiden viser en status for tilmeldingen ud fra de fire flag med link til
-  `/tilmelding`.
+  `/tilmelding`. Herokortets anden knap går til Praktisk info. Nederst er
+  "Find vej på lejren" med genveje til Mød staben, HQ FAQ og Kontakt os.
+  Kun genveje til udgivne CMS-sider vises, og afsnittet skjules, når der
+  ingen er.
 - Ændringer af tilmeldingsflag, lejrdage, deltagerpriser, aktiviteters
   godkendelse og katalogvisning rydder hjemmesidens cache, så de vises med
   det samme.
@@ -191,12 +216,22 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
 - 2026-12-08, DS-164: `site_redirect` oprettes nu, men bruges først af
   redirects i DS-168. Hovedbilledet er en reference til `stored_file`. Upload
   af billeder kommer i DS-165.
+- 2026-12-08, DS-175: Menuen og Praktisk info følger mockuppen i
+  `ds-design/hjemmeside`. Specialsiderne ligger under Praktisk info og står
+  ikke i topmenuen. Afløser DS-167's beslutning om, at en CMS-side med en
+  specialsides adresse kan stå i menuen.
+- 2026-12-08, DS-175: Tilmeldingens datoer skrives ikke i koden, fordi de
+  ikke er besluttet. Tidslinjen viser "Ikke fastsat", og datoerne kan stå i
+  CMS-teksten på Praktisk info. Lejrens datoer kommer fra lejrdagene.
+- 2026-12-08, DS-175: Kort, genveje og links i bunden til sider, der endnu
+  ikke findes, vises først, når redaktørerne har udgivet en CMS-side med
+  adressen. Så linker siden aldrig til en 404.
 - 2026-12-08, DS-163: Lokalt dækker udviklercertifikatet kun `localhost`, så
   hjemmesiden ses over HTTP på `http://ds28.localhost:<port>`.
 
 ## Plan
 
-DS-163 til DS-167 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
+DS-163 til DS-167 og DS-175 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
 request.
 
 | Kort | Indhold |
@@ -206,6 +241,7 @@ request.
 | DS-165 | Redigering i HQ: liste, editor, forhåndsvisning, udgivelse, billeder og menu |
 | DS-166 | Nyt fra lejren: liste, enkelt indlæg og nyheder på forsiden |
 | DS-167 | Specialsider: tilmeldingsstatus, aktivitetskatalog, priser og transport |
+| DS-175 | Praktisk info, menu og sti som i mockuppen, links i bunden og forsidens genveje |
 | DS-168 | `sitemap.xml`, `robots.txt`, meta- og OG-tags, canonical-URL og WordPress-redirects |
 | DS-169 | Flytning af indhold fra WordPress og DNS-skift |
 | DS-170 | Fjernelse af WordPress-klienten og -flisen og omdøbning af rollerne |
@@ -219,6 +255,8 @@ genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
 - Om apex eller www er det kanoniske værtsnavn.
 - Hvem der ud over `WordPressEditor` og `WordPressAdmin` skal kunne redigere,
   fx PR.
+- Hvor tilmeldingens datoer skal ligge (data i HQ eller tekst), så de kan vises
+  i tidslinjen på Praktisk info og på `/tilmelding`.
 - "Mød staben": samtykke til at vise navne og billeder, og om data hentes fra
   stillingerne i HQ. Siden er ikke bygget.
 - Transport: om der kommer fælles bus, køreplan og stoppesteder, og om de
@@ -238,6 +276,10 @@ genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
 - `src/DS.Backend/Routing/HostSettings.cs`
 - `src/DS.Backend/Routing/HostRoutingConvention.cs`
 - `src/DS.Backend/Areas/Site`
+- `src/DS.Backend/Areas/Site/SiteNavigation.cs`
+- `src/DS.Backend/Areas/Site/Views/Site/PracticalInfo.cshtml`
+- `src/DS.Backend/Areas/Site/Components/SiteFooterLinksViewComponent.cs`
+- `src/DS.Backend/wwwroot/site/img/info`
 - `src/DS.Backend/Areas/Site/Views/Site/News.cshtml`
 - `src/DS.Backend/Areas/Site/Views/Site/Registration.cshtml`
 - `src/DS.Backend/Areas/Site/Views/Site/Catalog.cshtml`

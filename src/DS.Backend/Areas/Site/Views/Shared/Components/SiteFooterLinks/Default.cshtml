@@ -1,0 +1,8 @@
+@model List<SiteLinkCard>
+<ul>
+    <li><a href="@Links.Hq">DS28 HQ</a></li>
+    @foreach (var link in Model)
+    {
+        <li><a href="@Links.For(link)">@link.Title</a></li>
+    }
+</ul>

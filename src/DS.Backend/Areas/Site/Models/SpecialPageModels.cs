@@ -7,6 +7,14 @@ namespace DS.Backend.Areas.Site.Models
     {
         public List<SiteNewsItemDto> LatestNews { get; set; } = [];
         public RegistrationSettingsDto Registration { get; set; }
+        public List<SiteLinkCard> Shortcuts { get; set; } = [];
+    }
+
+    public class PracticalInfoPageViewModel
+    {
+        public PublishedSitePageDto Intro { get; set; }
+        public CampDatesViewModel Dates { get; set; }
+        public HashSet<string> PublishedPaths { get; set; } = [];
     }
 
     public class CampDatesViewModel

@@ -126,7 +126,8 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
   kassererens øvrige behov (DS-79, DS-80, DS-97, DS-4).
   ([finance.md](features/finance.md))
 - Hjemmesiden: kanonisk værtsnavn, hvem der ud over WordPress-rollerne må
-  redigere, samtykke til "Mød staben" og kategorier eller tags på nyheder.
+  redigere, samtykke til "Mød staben", kategorier eller tags på nyheder og
+  hvor tilmeldingens datoer skal ligge.
   ([website.md](features/website.md))
 
 **Adgang og brugere**
@@ -186,6 +187,6 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
 | Historiske tilmeldinger fra 2024 | [features/historic-registration.md](features/historic-registration.md) | DS-22, DS-32 |
 | Formularskabeloner | [features/forms.md](features/forms.md) | |
 | Frontend, navigation, søgning, PWA, rolletjek | [features/frontend.md](features/frontend.md) | DS-94, DS-145, DS-165 |
-| Offentlig hjemmeside i HQ (erstatter WordPress) | [features/website.md](features/website.md) | DS-161 til DS-170 |
+| Offentlig hjemmeside i HQ (erstatter WordPress) | [features/website.md](features/website.md) | DS-161 til DS-170, DS-175 |
 | Databaseskema | [database.md](database.md) | DS-117 |
 | Kort, pull requests, udgivelse og deploy | [AGENTS.md](../AGENTS.md) | |
