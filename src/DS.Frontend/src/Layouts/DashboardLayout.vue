@@ -119,11 +119,40 @@ const moduleItems = computed<NavigationMenuItem[]>(() => {
         });
     }
 
-    if (hasAppRole(AppRole.WordPressEditor) || hasAppRole(AppRole.WordPressAdmin)) {
+    const canEditSite = hasAppRole(AppRole.WordPressEditor) || hasAppRole(AppRole.WordPressAdmin);
+    const canManageStaff = hasAppRole(AppRole.SiteStaffManage);
+    if (canEditSite && canManageStaff) {
+        const onStaff = route.path.startsWith("/site/stabsliste");
+        items.push({
+            label: "Hjemmeside",
+            icon: "i-lucide-globe",
+            defaultOpen: true,
+            active: route.path.startsWith("/site"),
+            children: [
+                {
+                    label: "Sider og nyheder",
+                    icon: "i-lucide-file-text",
+                    to: "/site",
+                    active: route.path.startsWith("/site") && !onStaff
+                },
+                {
+                    label: "Stabsliste",
+                    icon: "i-lucide-users",
+                    to: "/site/stabsliste"
+                }
+            ]
+        });
+    } else if (canEditSite) {
         items.push({
             label: "Hjemmeside",
             icon: "i-lucide-globe",
             to: "/site"
+        });
+    } else if (canManageStaff) {
+        items.push({
+            label: "Stabsliste",
+            icon: "i-lucide-users",
+            to: "/site/stabsliste"
         });
     }
 

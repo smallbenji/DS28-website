@@ -1154,10 +1154,14 @@ erDiagram
         int position_id PK, FK
         int logo_file_id FK
     }
+    site_staff_member {
+        text user_id PK, FK
+    }
 
     stored_file |o--o{ site_page : "hovedbillede, SET NULL"
     org_position ||--o| site_staff_area : "CASCADE"
     stored_file |o--o{ site_staff_area : "logo, SET NULL"
+    asp_net_users ||--o| site_staff_member : "CASCADE"
 ```
 
 ### `site_page`
@@ -1236,6 +1240,28 @@ staben. Højst én række pr. stilling.
 udvalg. `logo_file_id` skal pege på en offentlig fil af typen `SiteImage`.
 `open_spots` er højst 99. Rækken bliver liggende, når stillingen
 soft-slettes, men udvalg på slettede stillinger vises ikke.
+
+**Soft delete:** nej.
+
+### `site_staff_member`
+
+En bruger på stabslisten til hjemmesidens Mød staben. Højst én række pr.
+bruger.
+
+| Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
+| --- | --- | --- | --- | --- |
+| `user_id` | `TEXT` | nej | | PK; FK `asp_net_users.id`, CASCADE |
+| `title` | `VARCHAR(200)` | ja | | |
+| `district` | `VARCHAR(16)` | ja | `ck_site_staff_member_district`: `DANEHOF`, `FIONIA` | |
+| `sort_order` | `INTEGER` | nej | `0` | |
+| `created_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+| `updated_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+
+**Nøgler og indeks:** `site_staff_member_pkey` (`user_id`).
+
+**Regler i koden:** Brugeren skal beklæde mindst én stilling, der hverken er
+systemstillingen eller en personlig assistent. `title` og `district` er
+`NULL`, når stillingens titel og spejdergruppens distrikt bruges.
 
 **Soft delete:** nej.
 

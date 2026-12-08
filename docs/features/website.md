@@ -11,7 +11,8 @@ bygget (DS-163). Indholdssider med API, HTML-rensning og cache er bygget
 hjemmesiden (DS-166), og specialsiderne for tilmelding, aktivitetskatalog,
 priser og transport er bygget (DS-167). Praktisk info, menuen, bunden og
 forsidens genveje følger mockuppen (DS-175). Udvalgene til Mød staben kan
-markeres i organisationsdiagrammet (DS-176). Resten af planen er ikke bygget.
+markeres i organisationsdiagrammet (DS-176), og stabslisten styres i HQ
+(DS-177). Resten af planen er ikke bygget.
 Mockups af siderne ligger uden for repositoryet i designprojektet
 `ds-design/hjemmeside`.
 
@@ -61,6 +62,15 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   `api/v1/site/staff-areas` (liste, sæt og fjern). Begge kræver
   `SiteStaffManage`, som kun ligger på gruppen `SysAdmin`. Logoet uploades
   som `SiteImage`. Udvalgene vises endnu ikke på hjemmesiden (DS-9).
+- Stabslisten ligger i `site_staff_member` og styres på `/site/stabsliste`
+  i HQ og gennem `SiteStaffApiController` på `api/v1/site/staff` (liste,
+  sæt og fjern), som kræver `SiteStaffManage`. Listen viser alle brugere, der
+  beklæder en stilling, som hverken er systemstillingen eller en personlig
+  assistent, med profilbillede, stilling og udvalg. En person på listen har
+  hele navnet, en titel, et distrikt og en rækkefølge. Titlen er stillingens
+  titel og distriktet spejdergruppens, medmindre de er rettet på listen. Har en person flere stillinger, bruges den, hvis udvalg står
+  først, og stillinger uden udvalg sidst. Stabslisten vises endnu ikke på
+  hjemmesiden (DS-9).
 - Kortene, menuen og bunden er defineret i `SiteNavigation`. Adresserne på
   sider, der endnu ikke findes, er de adresser, editoren foreslår ud fra
   titlen.
@@ -251,7 +261,7 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
 
 ## Plan
 
-DS-163 til DS-167, DS-175 og DS-176 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
+DS-163 til DS-167 og DS-175 til DS-177 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
 request.
 
 | Kort | Indhold |
@@ -298,6 +308,10 @@ genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
 - `src/DS.Backend/Routing/HostRoutingConvention.cs`
 - `src/DS.Backend/Areas/Site`
 - `src/DS.Application/Services/Site/SiteStaffAreaService.cs`
+- `src/DS.Application/Services/Site/SiteStaffService.cs`
+- `src/DS.Backend/Controllers/ApiControllers/SiteStaffApiController.cs`
+- `src/DS.Domain/Migrations/046_site_staff_member.sql`
+- `src/DS.Frontend/src/Views/SiteStaff.vue`
 - `src/DS.Backend/Controllers/ApiControllers/SiteStaffAreaApiController.cs`
 - `src/DS.Domain/Migrations/045_site_staff_area.sql`
 - `src/DS.Backend/Areas/Site/SiteNavigation.cs`
