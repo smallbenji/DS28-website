@@ -45,6 +45,8 @@
 
                 <CampDays v-if="canManageSignup" />
 
+                <ParticipantPrices v-if="hasAppRole(AppRole.AdminAccess)" />
+
                 <GoogleDriveConnection v-if="hasAppRole(AppRole.AdminAccess)" />
 
                 <HistoricRegistrationSync v-if="hasAppRole(AppRole.AdminAccess)" />
@@ -60,6 +62,7 @@ import { useNotify } from "@/lib/notify";
 import { usePermissions } from "@/lib/permissions";
 import { AppRole } from "@/lib/roles";
 import CampDays from "@/Components/CampDays.vue";
+import ParticipantPrices from "@/Components/ParticipantPrices.vue";
 import GoogleDriveConnection from "@/Components/GoogleDriveConnection.vue";
 import HistoricRegistrationSync from "@/Components/HistoricRegistrationSync.vue";
 

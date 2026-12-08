@@ -20,8 +20,10 @@ namespace DS.Application.Data
         DbSet<HistoricSignup> HistoricSignups { get; }
         DbSet<RegistrationSettings> RegistrationSettings { get; }
         DbSet<CampDay> CampDays { get; }
+        DbSet<ParticipantPrice> ParticipantPrices { get; }
         DbSet<ScoutCampDay> ScoutCampDays { get; }
         DbSet<Activity> Activities { get; }
+        DbSet<ActivityTimeslot> ActivityTimeslots { get; }
         DbSet<ActivityTeam> ActivityTeams { get; }
         DbSet<ActivityTeamMembership> ActivityTeamMemberships { get; }
         DbSet<StoredFile> StoredFiles { get; }
@@ -47,6 +49,8 @@ namespace DS.Application.Data
         DbSet<WorkItemAssignee> WorkItemAssignees { get; }
         DbSet<Material> Materials { get; }
         DbSet<MaterialOrder> MaterialOrders { get; }
+        DbSet<SitePage> SitePages { get; }
+        DbSet<SiteRedirect> SiteRedirects { get; }
 
         DbSet<UserNotificationPreference> NotificationPreferences { get; }
         DbSet<UserAccessToken> AccessTokens { get; }

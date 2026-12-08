@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">
+  <title>DS28 klistermærke - Postkort fra Tydal</title>
+  <defs>
+    <filter id="kant-postkort" x="-20%" y="-20%" width="140%" height="140%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d1"/>
+      <feGaussianBlur in="d1" stdDeviation="2.5" result="b1"/>
+      <feComponentTransfer in="b1" result="hvidform"><feFuncA type="discrete" tableValues="0 1 1 1 1"/></feComponentTransfer>
+      <feMorphology in="hvidform" operator="dilate" radius="1" result="skaer"/>
+      <feFlood flood-color="#9A8F80" result="graa"/><feComposite in="graa" in2="skaer" operator="in" result="linje"/>
+      <feFlood flood-color="#FFFFFF" result="hvid"/><feComposite in="hvid" in2="hvidform" operator="in" result="kant"/>
+      <feMerge><feMergeNode in="linje"/><feMergeNode in="kant"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#kant-postkort)">
+  <g transform="rotate(-5 100 100)">
+  <rect x="22" y="52" width="156" height="96" rx="4" fill="#FAF6EC" stroke="#5A3210" stroke-width="4"/>
+  <rect x="30" y="60" width="80" height="80" fill="#B5DDF6" stroke="#5A3210" stroke-width="2.5"/>
+  <circle cx="88" cy="80" r="11" fill="#F5CF3A" stroke="#5A3210" stroke-width="2"/>
+  <path d="M30,126 L40,104 L58,104 L64,114 L76,114 L84,96 L102,96 L110,126 Z" fill="#B5602F" stroke="#5A3210" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="30" y="124" width="80" height="16" fill="#C8955A" stroke="#5A3210" stroke-width="2.5"/>
+  <g fill="#5E8C4A" stroke="#5A3210" stroke-width="1.6"><rect x="44" y="112" width="5" height="16" rx="2.5"/><rect x="40" y="117" width="4" height="7" rx="2"/></g>
+  <line x1="116" y1="62" x2="116" y2="140" stroke="#5A3210" stroke-width="1.5"/>
+  <rect x="150" y="60" width="20" height="22" fill="#B8322A" stroke="#5A3210" stroke-width="2" stroke-dasharray="2 1.5"/>
+  <polygon points="160.0,65.0 161.5,68.9 165.7,69.1 162.5,71.8 163.5,75.9 160.0,73.6 156.5,75.9 157.5,71.8 154.3,69.1 158.5,68.9" fill="#FAF6EC"/>
+  <text x="122" y="96" font-family="'Rye','Roboto Slab',serif" font-size="9" fill="#5A3210" text-anchor="start">Hilsen fra</text>
+  <text x="122" y="113" font-family="'Rye','Roboto Slab',serif" font-size="13" fill="#B8322A" text-anchor="start">TYDAL</text>
+  <g stroke="#5A3210" stroke-width="1.5"><line x1="122" y1="126" x2="170" y2="126"/><line x1="122" y1="136" x2="170" y2="136"/></g></g>
+  </g>
+</svg>

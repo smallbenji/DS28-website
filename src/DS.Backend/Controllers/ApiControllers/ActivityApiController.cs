@@ -6,6 +6,8 @@ using DS.Domain.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using DS.Backend.Areas.Site;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace DS.Backend.Controllers.ApiControllers
 {
@@ -17,7 +19,8 @@ namespace DS.Backend.Controllers.ApiControllers
         UserManager<User> userManager,
         IGoogleAuthService googleAuth,
         IGoogleDriveService googleDrive,
-        ILogger<ActivityApiController> logger) : Controller
+        ILogger<ActivityApiController> logger,
+        IOutputCacheStore outputCache) : Controller
     {
         private bool IsActivityAdmin()
         {
@@ -129,7 +132,7 @@ namespace DS.Backend.Controllers.ApiControllers
             var userId = userManager.GetUserId(User);
             var result = await activityService.UpdateActivityAsync(activityId, data, userId);
 
-            return ActivityChangeResponse(result);
+            return await ActivityChangeResponseAsync(result);
         }
 
         [HttpPost("activity/{activityId:int}/submit")]
@@ -144,7 +147,7 @@ namespace DS.Backend.Controllers.ApiControllers
 
             var result = await activityService.ReviewActivity(activityId, data.ReviewVersion.Value, ActivityReviewAction.Submit, userManager.GetUserId(User));
 
-            return ActivityChangeResponse(result);
+            return await ActivityChangeResponseAsync(result);
         }
 
         [Authorize(Roles = nameof(AppRoles.ActivityAdmin))]
@@ -155,7 +158,7 @@ namespace DS.Backend.Controllers.ApiControllers
 
             var result = await activityService.ReviewActivity(activityId, data.ReviewVersion.Value, ActivityReviewAction.Approve, userManager.GetUserId(User));
 
-            return ActivityChangeResponse(result);
+            return await ActivityChangeResponseAsync(result);
         }
 
         [Authorize(Roles = nameof(AppRoles.ActivityAdmin))]
@@ -165,6 +168,24 @@ namespace DS.Backend.Controllers.ApiControllers
             if (data?.ReviewVersion == null) return BadRequest("Version skal angives.");
 
             var result = await activityService.ReviewActivity(activityId, data.ReviewVersion.Value, ActivityReviewAction.RequestChanges, userManager.GetUserId(User), data.Feedback);
+
+            return await ActivityChangeResponseAsync(result);
+        }
+
+        [Authorize(Roles = nameof(AppRoles.ActivityAdmin))]
+        [HttpPost("activity/{activityId:int}/catalog-publish")]
+        public async Task<IActionResult> SetCatalogPublished([FromBody] CatalogPublishDto data, int activityId)
+        {
+            if (data?.Published == null) return BadRequest("Angiv, om aktiviteten skal vises i kataloget.");
+
+            var result = await activityService.SetCatalogPublishedAsync(activityId, data.Published.Value);
+
+            return await ActivityChangeResponseAsync(result);
+        }
+
+        private async Task<IActionResult> ActivityChangeResponseAsync(ActivityChangeResult result)
+        {
+            if (result == ActivityChangeResult.Success) await outputCache.ClearSiteCacheAsync(HttpContext.RequestAborted);
 
             return ActivityChangeResponse(result);
         }

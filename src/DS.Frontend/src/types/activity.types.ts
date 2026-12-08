@@ -20,6 +20,7 @@ export interface ActivityDto {
     reviewedByName: string | null;
     reviewFeedback: string | null;
     reviewMissingFields: string[];
+    isCatalogPublished: boolean;
     canEdit: boolean;
 }
 

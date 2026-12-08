@@ -75,6 +75,16 @@ const routes: RouteRecordRaw[] = [
                 meta: { pageTitle: "OpenIddict-klienter", requiredRole: AppRole.OpenIddictManage }
             },
             {
+                path: "site",
+                component: () => import("@/Views/SitePages.vue"),
+                meta: { pageTitle: "Hjemmeside", requiredAnyRole: [AppRole.WordPressEditor, AppRole.WordPressAdmin] }
+            },
+            {
+                path: "site/:id",
+                component: () => import("@/Views/SitePageEdit.vue"),
+                meta: { pageTitle: "Rediger side", requiredAnyRole: [AppRole.WordPressEditor, AppRole.WordPressAdmin] }
+            },
+            {
                 path: "org",
                 component: () => import("@/Views/OrgChart.vue"),
                 meta: { pageTitle: "Organisation", requiredRole: AppRole.OrgView }

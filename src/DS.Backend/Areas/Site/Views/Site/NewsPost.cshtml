@@ -1,0 +1,67 @@
+@model DS.Backend.Areas.Site.Models.NewsPostViewModel
+@{
+    var post = Model.Post;
+    ViewData["Title"] = post.Title;
+}
+<section class="sidebanner">
+    <div class="sidebanner-kort">
+        <p class="sidebanner-titel">Nyt fra lejren</p>
+        <p class="brødkrumme"><a href="/">Forside</a> · <a href="/nyt">Nyt fra lejren</a> · @post.Title</p>
+    </div>
+</section>
+
+<div class="planke"></div>
+
+<section class="tavle">
+    <div class="indhold">
+        <article class="artikel">
+            <div class="meta"><time datetime="@SiteFormat.IsoDate(post.PublishedAt)">@SiteFormat.Date(post.PublishedAt)</time></div>
+            <h1>@post.Title</h1>
+            @if (!string.IsNullOrWhiteSpace(post.Summary))
+            {
+                <p class="ingress">@post.Summary</p>
+            }
+            @if (post.HeroImagePublicId != null)
+            {
+                <figure>
+                    <img src="@Links.Hq/api/v1/files/public/@post.HeroImagePublicId" alt="">
+                </figure>
+            }
+            <div class="tekst">
+                @Html.Raw(post.BodyHtml)
+            </div>
+        </article>
+
+        @if (Model.Neighbours.Older != null || Model.Neighbours.Newer != null)
+        {
+            <nav class="indlæg-nav" aria-label="Andre opslag">
+                @if (Model.Neighbours.Older != null)
+                {
+                    <a href="/nyt/@Model.Neighbours.Older.Slug"><small>← Ældre</small><span>@Model.Neighbours.Older.Title</span></a>
+                }
+                else
+                {
+                    <span></span>
+                }
+                @if (Model.Neighbours.Newer != null)
+                {
+                    <a class="næste" href="/nyt/@Model.Neighbours.Newer.Slug"><small>Nyere →</small><span>@Model.Neighbours.Newer.Title</span></a>
+                }
+            </nav>
+        }
+
+        @if (Model.More.Count > 0)
+        {
+            <div class="flere">
+                <h2>Flere opslag</h2>
+                <div class="opslag-gitter">
+                    @foreach (var item in Model.More)
+                    {
+                        <partial name="_NewsCard" model="item" />
+                    }
+                </div>
+                <div class="knap-midt"><a class="knap knap-sekundær" href="/nyt">Se alle opslag</a></div>
+            </div>
+        }
+    </div>
+</section>

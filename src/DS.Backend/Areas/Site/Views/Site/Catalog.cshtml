@@ -1,0 +1,109 @@
+@model DS.Backend.Areas.Site.Models.CatalogPageViewModel
+@{
+    ViewData["Title"] = "Aktivitetskatalog";
+    var wishRoundOpen = Model.Registration.IsActivityWishRoundOpen == true;
+    string FilterUrl(string category) => string.IsNullOrEmpty(category) ? "/aktivitetskatalog" : $"/aktivitetskatalog?kategori={Uri.EscapeDataString(category)}";
+}
+<section class="sidebanner">
+    <div class="sidebanner-kort">
+        <h1>Aktivitetskatalog</h1>
+        <p class="brødkrumme"><a href="/">Forside</a> · Aktivitetskatalog</p>
+    </div>
+</section>
+
+<div class="planke"></div>
+
+<section>
+    <div class="indhold">
+        @{ ViewData["DefaultIntro"] = "Kig kataloget igennem sammen med patruljen, og find de aktiviteter, I helst vil på. Ønskerne meldes ind af lederen på DS28 HQ."; }
+        <partial name="_SpecialIntro" model="Model.Intro" view-data="ViewData" />
+
+        <div class="ønske-status@(wishRoundOpen ? " åben" : "")">
+            <p><span class="hq-mærke">@(wishRoundOpen ? "Ønskerunden er åben" : "Ønskerunden er ikke åben")</span></p>
+            @if (wishRoundOpen)
+            {
+                <a class="knap knap-primær" href="@Links.Hq">Meld ønsker ind på HQ</a>
+            }
+        </div>
+
+        @if (Model.TotalCount == 0)
+        {
+            <p class="underrubrik">Kataloget bliver offentliggjort, når aktiviteterne er klar. Kig forbi igen senere.</p>
+        }
+        else
+        {
+            <div class="katalog-værktøj">
+                @if (Model.Categories.Count > 0)
+                {
+                    <nav class="filtre" aria-label="Kategorier">
+                        <a href="@FilterUrl(null)" aria-current="@(string.IsNullOrEmpty(Model.SelectedCategory) ? "page" : null)">Alle</a>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <a href="@FilterUrl(category)" aria-current="@(category == Model.SelectedCategory ? "page" : null)">@category</a>
+                        }
+                    </nav>
+                }
+                <form class="søg-form" method="get" action="/aktivitetskatalog" role="search">
+                    @if (!string.IsNullOrEmpty(Model.SelectedCategory))
+                    {
+                        <input type="hidden" name="kategori" value="@Model.SelectedCategory">
+                    }
+                    <input class="søg" type="search" name="q" value="@Model.Search" placeholder="Søg i aktiviteterne" aria-label="Søg i aktiviteterne">
+                    <button class="knap knap-sekundær" type="submit">Søg</button>
+                </form>
+            </div>
+
+            <p class="antal">@Model.Activities.Count af @Model.TotalCount aktiviteter</p>
+
+            @if (Model.Activities.Count == 0)
+            {
+                <p class="underrubrik">Ingen aktiviteter passer til søgningen. <a href="/aktivitetskatalog">Vis alle</a>.</p>
+            }
+
+            <div class="katalog-gitter">
+                @foreach (var activity in Model.Activities)
+                {
+                    <article class="aktivitet">
+                        <div class="billede">
+                            @if (activity.ImagePublicId != null)
+                            {
+                                <img src="@Links.Hq/api/v1/files/public/@activity.ImagePublicId" alt="">
+                            }
+                            else
+                            {
+                                <img class="pladsholder-billede" src="~/site/img/postkort.svg" asp-append-version="true" alt="">
+                            }
+                        </div>
+                        <div class="tekst">
+                            @if (activity.Categories.Count > 0)
+                            {
+                                <div class="kat">
+                                    @foreach (var category in activity.Categories)
+                                    {
+                                        <span>@category</span>
+                                    }
+                                </div>
+                            }
+                            <h3>@activity.Name</h3>
+                            <p>@activity.Summary</p>
+                            <details>
+                                <summary>Læs mere</summary>
+                                <p class="beskrivelse">@activity.Description</p>
+                                @if (activity.TimeslotStarts.Count > 0)
+                                {
+                                    <h4>Tidspunkter</h4>
+                                    <ul class="tider">
+                                        @foreach (var start in activity.TimeslotStarts)
+                                        {
+                                            <li>@SiteFormat.TimeslotStart(start)</li>
+                                        }
+                                    </ul>
+                                }
+                            </details>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </div>
+</section>

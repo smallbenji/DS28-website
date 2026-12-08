@@ -1,0 +1,10 @@
+@model DS.Domain.DTOs.SiteNewsItemDto
+<article class="opslag">
+    <div class="meta"><time datetime="@SiteFormat.IsoDate(Model.PublishedAt)">@SiteFormat.Date(Model.PublishedAt)</time></div>
+    <h3><a href="/nyt/@Model.Slug">@Model.Title</a></h3>
+    @if (!string.IsNullOrWhiteSpace(Model.Summary))
+    {
+        <p>@Model.Summary</p>
+    }
+    <a href="/nyt/@Model.Slug" aria-hidden="true" tabindex="-1">Læs mere →</a>
+</article>

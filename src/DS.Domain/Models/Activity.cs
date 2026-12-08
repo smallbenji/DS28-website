@@ -26,6 +26,7 @@ public class Activity : IAuditableEntity, ISoftDeleteable
     public string ReviewedByUserId { get; set; }
     public User ReviewedBy { get; set; }
     public string ReviewFeedback { get; set; }
+    public bool IsCatalogPublished { get; set; }
 
 
     public DateTime CreatedAt { get; set; }

@@ -42,7 +42,7 @@ opretter schema `ds28`.
   query-filter `deleted_at IS NULL` på entiteten. Slettede rækker kan hentes med
   `IgnoreQueryFilters()`. Det gælder `scout_group`, `scout`, `activity_team`,
   `activity`, `activity_file`, `material`, `material_order`, `stored_file`,
-  `user_invitation`, `org_position`, `board` og `work_item`. Da rækken bliver
+  `user_invitation`, `org_position`, `board`, `work_item` og `site_page`. Da rækken bliver
   liggende, udløser en soft delete ikke databasens `ON DELETE`-regler.
 - **Indeks og constraints**: almindelige indeks hedder `idx_<tabel>_...` eller
   `ix_<tabel>_...` (begge præfikser findes). Unikke indeks og constraints med
@@ -217,6 +217,26 @@ Lejrens dage, som lejrchefen redigerer i lejrindstillingerne.
 
 **Soft delete:** nej.
 
+### `participant_price`
+
+Deltagerprisen pr. pristype. En pristype uden række er ikke fastsat.
+
+| Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
+| --- | --- | --- | --- | --- |
+| `id` | `INTEGER` identity | nej | | PK |
+| `kind` | `VARCHAR(16)` | nej | `ck_participant_price_kind`: `FullWeek`, `HalfWeek`, `Day` | unik |
+| `amount_dkk` | `INTEGER` | nej | `ck_participant_price_amount`: `>= 0` | |
+| `created_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+| `updated_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+
+**Nøgler og indeks:** `participant_price_pkey` (`id`); unik
+`uq_participant_price_kind` (`kind`).
+
+**Regler i koden:** beløbet er i hele kroner, højst 100.000. `Day` er prisen
+pr. deltager pr. dag.
+
+**Soft delete:** nej.
+
 ### `scout_camp_day`
 
 De lejrdage, en spejder deltager.
@@ -363,6 +383,7 @@ godkendelser; tabellen gemmer seneste vurdering, ikke et fuldt revisionsspor.
 | `reviewed_at` | `TIMESTAMPTZ` | ja | | |
 | `reviewed_by_user_id` | `TEXT` | ja | | FK `asp_net_users.id`, SET NULL |
 | `review_feedback` | `VARCHAR(4000)` | ja | | |
+| `is_catalog_published` | `BOOLEAN` | nej | `FALSE` | |
 | `created_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
 | `updated_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
 | `deleted_at` | `TIMESTAMPTZ` | ja | | |
@@ -372,7 +393,9 @@ godkendelser; tabellen gemmer seneste vurdering, ikke et fuldt revisionsspor.
 (`review_status, submitted_at`); `idx_activity_reviewed_by_user_id`
 (`reviewed_by_user_id`).
 
-**Regler i koden:** `review_version` er EF-concurrency-token ved redigering og
+**Regler i koden:** `is_catalog_published` kan kun sættes til `TRUE` for en
+godkendt aktivitet, og hjemmesidens katalog viser kun aktiviteter, der både er
+`Approved` og markeret. `review_version` er EF-concurrency-token ved redigering og
 godkendelseshandlinger. `review_feedback` indeholder seneste
 tilbagesendelsesbegrundelse; den bevares under rettelser og genindsendelse og
 ryddes ved en ny godkendelse. At der kræves en begrundelse ved
@@ -568,8 +591,8 @@ erDiagram
 
 ### `stored_file`
 
-En uploadet fil, som systemet selv opbevarer: katalogbilleder og
-profilbilleder.
+En uploadet fil, som systemet selv opbevarer: katalogbilleder,
+profilbilleder og billeder til hjemmesiden.
 
 | Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
 | --- | --- | --- | --- | --- |
@@ -584,7 +607,7 @@ profilbilleder.
 | `storage_key` | `TEXT` | ja | | |
 | `status` | `VARCHAR(16)` | nej | `'Pending'`; CHECK `Pending`, `Processing`, `Ready`, `Failed` | |
 | `error` | `TEXT` | ja | | |
-| `purpose` | `VARCHAR(32)` | nej | CHECK `CatalogImage`, `ProfilePicture` | |
+| `purpose` | `VARCHAR(32)` | nej | `stored_file_purpose_check`: `CatalogImage`, `ProfilePicture`, `SiteImage` | |
 | `is_public` | `BOOLEAN` | nej | `FALSE` | |
 | `uploaded_by_user_id` | `TEXT` | ja | | FK `asp_net_users.id`, SET NULL |
 | `created_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
@@ -600,8 +623,9 @@ upload, `Processing` under konvertering, `Ready` når WebP-filen er skrevet, og
 `Failed` med fejltekst i `error`, hvis konverteringen fejler. `storage_key` er
 først sat, når rækken er `Ready`; den midlertidige fil ligger under en
 `pending/`-nøgle og slettes efter konvertering. `public_id` er det ugættelige
-id, som offentlige katalogbilleder betjenes på. `catalog_data.image_file_id` og
-`asp_net_users.profile_picture_file_id` peger på tabellen med `SET NULL`.
+id, som offentlige katalogbilleder betjenes på. `catalog_data.image_file_id`,
+`asp_net_users.profile_picture_file_id` og `site_page.hero_image_file_id` peger
+på tabellen med `SET NULL`.
 
 **Soft delete:** ja.
 
@@ -1106,6 +1130,80 @@ Kobling mellem brugere og de stillinger, de beklæder (mange-til-mange).
 
 **Nøgler og indeks:** `org_position_holder_pkey` (`position_id, user_id`);
 `ix_org_position_holder_user_id` (`user_id`).
+
+**Soft delete:** nej.
+
+## Hjemmeside
+
+Indholdet på den offentlige hjemmeside, se
+[website.md](features/website.md).
+
+```mermaid
+erDiagram
+    site_page {
+        int id PK
+        varchar slug UK
+        int hero_image_file_id FK
+    }
+    site_redirect {
+        int id PK
+        varchar from_path UK
+    }
+
+    stored_file |o--o{ site_page : "hovedbillede, SET NULL"
+```
+
+### `site_page`
+
+En side eller en nyhed på hjemmesiden.
+
+| Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
+| --- | --- | --- | --- | --- |
+| `id` | `INTEGER` identity | nej | | PK |
+| `slug` | `VARCHAR(200)` | nej | | unik blandt ikke-slettede |
+| `type` | `VARCHAR(16)` | nej | `ck_site_page_type`: `Page`, `News` | |
+| `title` | `VARCHAR(200)` | nej | | |
+| `summary` | `TEXT` | ja | | |
+| `body_html` | `TEXT` | nej | `''` | |
+| `hero_image_file_id` | `INTEGER` | ja | | FK `stored_file.id`, SET NULL |
+| `status` | `VARCHAR(16)` | nej | `'Draft'`; `ck_site_page_status`: `Draft`, `Published` | |
+| `published_at` | `TIMESTAMPTZ` | ja | | |
+| `menu_order` | `INTEGER` | ja | | |
+| `seo_description` | `VARCHAR(300)` | ja | | |
+| `created_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+| `updated_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+| `deleted_at` | `TIMESTAMPTZ` | ja | | |
+
+**Nøgler og indeks:** `site_page_pkey` (`id`); unik partiel
+`uq_site_page_slug` (`slug`) `WHERE deleted_at IS NULL`, så en slettet sides
+adresse kan genbruges; `ix_site_page_hero_image_file_id`
+(`hero_image_file_id`).
+
+**Regler i koden:** `hero_image_file_id` skal pege på en offentlig fil.
+`slug` er stien uden skråstreg foran og bagved, med små
+bogstaver a-z, tal og bindestreger, eventuelt delt med skråstreg. Første led må
+ikke være `site`, `api`, `connect`, `hangfire`, `mcp` eller `nyt`. `body_html` er
+renset mod en tilladelsesliste, før den gemmes. En side vises kun, når `status`
+er `Published` og `published_at` er nået. `published_at` sættes ved første
+udgivelse, hvis den ikke er sat. `menu_order` er `NULL` for sider, der ikke
+står i menuen.
+
+**Soft delete:** ja.
+
+### `site_redirect`
+
+Gamle stier, der sendes videre til nye. Bruges endnu ikke af appen (DS-168).
+
+| Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
+| --- | --- | --- | --- | --- |
+| `id` | `INTEGER` identity | nej | | PK |
+| `from_path` | `VARCHAR(500)` | nej | | unik |
+| `to_path` | `VARCHAR(500)` | nej | | |
+| `created_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+| `updated_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+
+**Nøgler og indeks:** `site_redirect_pkey` (`id`); unik
+`uq_site_redirect_from_path` (`from_path`).
 
 **Soft delete:** nej.
 

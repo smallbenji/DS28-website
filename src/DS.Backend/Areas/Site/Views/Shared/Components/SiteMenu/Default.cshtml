@@ -1,0 +1,15 @@
+@model List<DS.Domain.DTOs.SiteMenuItemDto>
+@{
+    var currentPath = Context.Request.Path.Value?.Trim('/').ToLowerInvariant() ?? "";
+}
+<nav aria-label="Hovedmenu">
+    <ul class="menu">
+        <li><a href="/" aria-current="@(currentPath == "" ? "page" : null)">Forside</a></li>
+        <li><a href="/nyt" aria-current="@(currentPath == "nyt" || currentPath.StartsWith("nyt/") ? "page" : null)">Nyt fra lejren</a></li>
+        @foreach (var item in Model)
+        {
+            var isCurrent = currentPath == item.Slug || currentPath.StartsWith(item.Slug + "/");
+            <li><a href="/@item.Slug" aria-current="@(isCurrent ? "page" : null)">@item.Title</a></li>
+        }
+    </ul>
+</nav>

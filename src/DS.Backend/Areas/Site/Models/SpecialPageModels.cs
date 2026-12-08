@@ -1,0 +1,70 @@
+using DS.Domain.DTOs;
+using DS.Domain.Models;
+
+namespace DS.Backend.Areas.Site.Models
+{
+    public class FrontPageViewModel
+    {
+        public List<SiteNewsItemDto> LatestNews { get; set; } = [];
+        public RegistrationSettingsDto Registration { get; set; }
+    }
+
+    public class CampDatesViewModel
+    {
+        public DateOnly? Arrival { get; set; }
+        public DateOnly? Departure { get; set; }
+        public List<DateOnly> ChangeDays { get; set; } = [];
+
+        public static CampDatesViewModel From(List<CampDayDto> days)
+        {
+            if (days.Count == 0) return new CampDatesViewModel();
+
+            return new CampDatesViewModel
+            {
+                Arrival = days.Min(day => day.Date),
+                Departure = days.Max(day => day.Date),
+                ChangeDays = days
+                    .Where(day => day.Half == CampHalf.Both)
+                    .Select(day => day.Date)
+                    .OrderBy(date => date)
+                    .ToList()
+            };
+        }
+    }
+
+    public class RegistrationPageViewModel
+    {
+        public PublishedSitePageDto Intro { get; set; }
+        public RegistrationSettingsDto Registration { get; set; }
+        public CampDatesViewModel Dates { get; set; }
+    }
+
+    public class CatalogPageViewModel
+    {
+        public PublishedSitePageDto Intro { get; set; }
+        public RegistrationSettingsDto Registration { get; set; }
+        public List<PublicCatalogActivityDto> Activities { get; set; } = [];
+        public List<string> Categories { get; set; } = [];
+        public string SelectedCategory { get; set; }
+        public string Search { get; set; }
+        public int TotalCount { get; set; }
+    }
+
+    public class PricesPageViewModel
+    {
+        public PublishedSitePageDto Intro { get; set; }
+        public ParticipantPricesDto Prices { get; set; }
+        public int FullWeekCount { get; set; }
+        public int HalfWeekCount { get; set; }
+        public int DayCount { get; set; }
+        public bool Calculated { get; set; }
+        public long? Total { get; set; }
+        public bool AllPricesSet => Prices.FullWeek != null && Prices.HalfWeek != null && Prices.Day != null;
+    }
+
+    public class TransportPageViewModel
+    {
+        public PublishedSitePageDto Intro { get; set; }
+        public CampDatesViewModel Dates { get; set; }
+    }
+}

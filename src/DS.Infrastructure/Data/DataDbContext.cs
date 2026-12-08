@@ -28,6 +28,7 @@ public class DataDbContext : IdentityDbContext<User, Role, string>, IDataDbConte
     public DbSet<UserAccessToken> AccessTokens { get; set; }
     public DbSet<RegistrationSettings> RegistrationSettings { get; set; }
     public DbSet<CampDay> CampDays { get; set; }
+    public DbSet<ParticipantPrice> ParticipantPrices { get; set; }
     public DbSet<Group> Groups { get; set; }
     public DbSet<Patrol> Patrols { get; set; }
     public DbSet<Scout> Scouts { get; set; }
@@ -55,6 +56,9 @@ public class DataDbContext : IdentityDbContext<User, Role, string>, IDataDbConte
     public DbSet<MaterialOrder> MaterialOrders { get; set; }
 
     public DbSet<StoredFile> StoredFiles { get; set; }
+
+    public DbSet<SitePage> SitePages { get; set; }
+    public DbSet<SiteRedirect> SiteRedirects { get; set; }
 
     public DbSet<OrgPosition> OrgPositions { get; set; }
     public DbSet<OrgPositionGroup> OrgPositionGroups { get; set; }

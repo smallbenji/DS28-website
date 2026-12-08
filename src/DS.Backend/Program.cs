@@ -9,6 +9,7 @@ using Hangfire;
 using Hangfire.Dashboard;
 using DS.Backend.Extensions;
 using DS.Backend.Mcp;
+using DS.Backend.Routing;
 using DS.Domain;
 using DS.Application.Seeders;
 
@@ -21,6 +22,8 @@ builder.Services.AddMcpServer()
     .WithTools<BoardTools>();
 
 var app = builder.Build();
+
+var hosts = app.Services.GetRequiredService<HostSettings>();
 
 var forwardedHeadersOptions = new ForwardedHeadersOptions
 {
@@ -42,15 +45,20 @@ app.UseHttpsRedirection();
 app.UseRouting();
 app.UseRateLimiter();
 
+// OpenIddict handles these paths in middleware, so endpoint host restrictions do not reach them.
+app.MapWhen(
+    context => hosts.IsSite(context.Request.Host)
+        && (context.Request.Path.StartsWithSegments("/connect") || context.Request.Path.StartsWithSegments("/.well-known")),
+    site => site.Run(context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return Task.CompletedTask;
+    }));
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<UserActivityMiddleware>();
-
-app.UseHangfireDashboard("/hangfire", new DashboardOptions
-{
-    Authorization = [new HangfireDashboardAuthorizationFilter()],
-    IsReadOnlyFunc = context => !context.GetHttpContext().User.IsInRole(nameof(AppRoles.HangfireManage))
-});
+app.UseOutputCache();
 
 app.MapStaticAssets();
 
@@ -59,9 +67,17 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-app.MapHub<BoardHub>("/api/v1/boards/hub");
+app.MapHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization = [new HangfireDashboardAuthorizationFilter()],
+    IsReadOnlyFunc = context => !context.GetHttpContext().User.IsInRole(nameof(AppRoles.HangfireManage))
+}).RequireHost(hosts.Hq);
 
-app.MapMcp("/mcp").RequireAuthorization(McpAuthenticationHandler.PolicyName);
+app.MapHub<BoardHub>("/api/v1/boards/hub").RequireHost(hosts.Hq);
+
+app.MapMcp("/mcp")
+    .RequireAuthorization(McpAuthenticationHandler.PolicyName)
+    .RequireHost(hosts.Hq);
 
 app.MapGet(McpAuthenticationHandler.MetadataPath, (HttpRequest request) =>
 {
@@ -74,12 +90,13 @@ app.MapGet(McpAuthenticationHandler.MetadataPath, (HttpRequest request) =>
         scopes_supported = new[] { "openid", "profile", "email", "roles", "offline_access" },
         bearer_methods_supported = new[] { "header" },
     });
-});
+}).RequireHost(hosts.Hq);
 
 var env = app.Services.GetRequiredService<IWebHostEnvironment>();
 
 app.MapGet("/beta/{**path}", (string path, HttpRequest request) =>
-    Results.Redirect($"/{path}{request.QueryString}", permanent: true));
+    Results.Redirect($"/{path}{request.QueryString}", permanent: true))
+    .RequireHost(hosts.Hq);
 
 app.MapFallback(async context =>
 {
@@ -87,7 +104,9 @@ app.MapFallback(async context =>
 
     context.Response.ContentType = "text/html";
     await context.Response.SendFileAsync(filePath);
-}).RequireAuthorization();
+})
+    .RequireAuthorization()
+    .RequireHost(hosts.Hq);
 
 var dssettings = app.Configuration.GetSection("DS").Get<DSSettings>();
 

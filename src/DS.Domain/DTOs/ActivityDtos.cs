@@ -19,6 +19,7 @@ namespace DS.Domain.DTOs
             ReviewedByName = model.ReviewedBy?.GetFullName();
             ReviewFeedback = model.ReviewFeedback;
             ReviewMissingFields = ActivityReview.MissingFields(model);
+            IsCatalogPublished = model.IsCatalogPublished;
         }
 
         public int Id { get; set; }
@@ -32,6 +33,7 @@ namespace DS.Domain.DTOs
         public string ReviewedByName { get; set; }
         public string ReviewFeedback { get; set; }
         public List<string> ReviewMissingFields { get; set; }
+        public bool IsCatalogPublished { get; set; }
         public bool CanEdit { get; set; }
     }
 
