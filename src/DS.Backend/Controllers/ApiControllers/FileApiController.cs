@@ -68,7 +68,9 @@ namespace DS.Backend.Controllers.ApiControllers
 
         private bool CanEditSite()
         {
-            return User.IsInRole(nameof(AppRoles.WordPressEditor)) || User.IsInRole(nameof(AppRoles.WordPressAdmin));
+            return User.IsInRole(nameof(AppRoles.WordPressEditor))
+                || User.IsInRole(nameof(AppRoles.WordPressAdmin))
+                || User.IsInRole(nameof(AppRoles.SiteStaffManage));
         }
 
         private IActionResult Serve(FileDownload file)

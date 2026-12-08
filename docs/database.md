@@ -1059,7 +1059,8 @@ erDiagram
     asp_net_users ||--o{ org_position_holder : "CASCADE"
 ```
 
-`org_position` refereres desuden af `user_invitation.org_position_id`.
+`org_position` refereres desuden af `user_invitation.org_position_id` og
+`site_staff_area.position_id`.
 
 ### `org_position`
 
@@ -1149,8 +1150,14 @@ erDiagram
         int id PK
         varchar from_path UK
     }
+    site_staff_area {
+        int position_id PK, FK
+        int logo_file_id FK
+    }
 
     stored_file |o--o{ site_page : "hovedbillede, SET NULL"
+    org_position ||--o| site_staff_area : "CASCADE"
+    stored_file |o--o{ site_staff_area : "logo, SET NULL"
 ```
 
 ### `site_page`
@@ -1204,6 +1211,31 @@ Gamle stier, der sendes videre til nye. Bruges endnu ikke af appen (DS-168).
 
 **Nøgler og indeks:** `site_redirect_pkey` (`id`); unik
 `uq_site_redirect_from_path` (`from_path`).
+
+**Soft delete:** nej.
+
+### `site_staff_area`
+
+En stilling i organisationsdiagrammet, der er et udvalg på hjemmesidens Mød
+staben. Højst én række pr. stilling.
+
+| Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
+| --- | --- | --- | --- | --- |
+| `position_id` | `INTEGER` | nej | | PK; FK `org_position.id`, CASCADE |
+| `public_name` | `VARCHAR(200)` | nej | | |
+| `sort_order` | `INTEGER` | nej | `0` | |
+| `logo_file_id` | `INTEGER` | ja | | FK `stored_file.id`, SET NULL |
+| `open_spots` | `INTEGER` | ja | `ck_site_staff_area_open_spots`: `NULL` eller større end 0 | |
+| `created_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+| `updated_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+
+**Nøgler og indeks:** `site_staff_area_pkey` (`position_id`);
+`ix_site_staff_area_logo_file_id` (`logo_file_id`).
+
+**Regler i koden:** Systemstillingen og personlige assistenter kan ikke være
+udvalg. `logo_file_id` skal pege på en offentlig fil af typen `SiteImage`.
+`open_spots` er højst 99. Rækken bliver liggende, når stillingen
+soft-slettes, men udvalg på slettede stillinger vises ikke.
 
 **Soft delete:** nej.
 

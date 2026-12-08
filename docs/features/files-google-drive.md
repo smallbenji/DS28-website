@@ -42,7 +42,8 @@ DS-128).
   slettes. Ved fejl bliver den `Failed`, og Hangfire genprøver (30/120/300 s,
   3 forsøg). Biblioteket er SkiaSharp.
 - Endpoints under `/api/v1/files`: `POST /{purpose}` (`catalog`, `profile`
-  eller `site`, hvor `site` kræver `WordPressEditor` eller `WordPressAdmin`), `GET /public/{publicId}` (anonym, kun offentlige og `Ready`),
+  eller `site`, hvor `site` kræver `WordPressEditor`, `WordPressAdmin` eller
+  `SiteStaffManage`), `GET /public/{publicId}` (anonym, kun offentlige og `Ready`),
   `GET /{publicId}` (login) og `DELETE /{id}` (uploader eller SysAdmin).
 - Katalogbilleder og hjemmesidebilleder (`SiteImage`) er offentlige via et
   ugætteligt `public_id`. Profilbilleder kræver login.

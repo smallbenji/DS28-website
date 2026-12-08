@@ -119,7 +119,7 @@ import OrgColorSelect from "@/Components/Org/OrgColorSelect.vue";
 import { groupTitle, type OrgPositionCreateDto, type OrgPositionDto, type UserDto } from "@/types";
 
 type OrgLayout = "diagram" | "list";
-type OrgDrawerTab = "position" | "people" | "structure";
+type OrgDrawerTab = "position" | "people" | "structure" | "site";
 
 const minZoom = 0.4;
 const maxZoom = 1.5;
