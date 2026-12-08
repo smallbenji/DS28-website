@@ -1,0 +1,24 @@
+using System.Globalization;
+
+namespace DS.Backend.Areas.Site
+{
+    public static class SiteFormat
+    {
+        private static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
+        private static readonly TimeZoneInfo DanishTime = TimeZoneInfo.FindSystemTimeZoneById("Europe/Copenhagen");
+
+        public static string Date(DateTime? utc)
+        {
+            if (utc == null) return "";
+
+            var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc.Value, DateTimeKind.Utc), DanishTime);
+
+            return local.ToString("d. MMMM yyyy", Danish);
+        }
+
+        public static string IsoDate(DateTime? utc)
+        {
+            return utc == null ? "" : DateTime.SpecifyKind(utc.Value, DateTimeKind.Utc).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        }
+    }
+}

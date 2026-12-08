@@ -1159,7 +1159,7 @@ adresse kan genbruges; `ix_site_page_hero_image_file_id`
 **Regler i koden:** `hero_image_file_id` skal pege på en offentlig fil.
 `slug` er stien uden skråstreg foran og bagved, med små
 bogstaver a-z, tal og bindestreger, eventuelt delt med skråstreg. Første led må
-ikke være `site`, `api`, `connect`, `hangfire` eller `mcp`. `body_html` er
+ikke være `site`, `api`, `connect`, `hangfire`, `mcp` eller `nyt`. `body_html` er
 renset mod en tilladelsesliste, før den gemmes. En side vises kun, når `status`
 er `Published` og `published_at` er nået. `published_at` sættes ved første
 udgivelse, hvis den ikke er sat. `menu_order` er `NULL` for sider, der ikke

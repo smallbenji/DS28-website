@@ -1,4 +1,5 @@
 using System.Data.Common;
+using System.Linq.Expressions;
 using System.Text.RegularExpressions;
 using DS.Application.Data;
 using DS.Domain.DTOs;
@@ -16,7 +17,7 @@ namespace DS.Application.Services.Site
         private const string DuplicateSlugMessage = "Der findes allerede en side med den adresse.";
         private const string NotFoundMessage = "Siden findes ikke.";
 
-        private static readonly string[] ReservedFirstSegments = ["site", "api", "connect", "hangfire", "mcp"];
+        private static readonly string[] ReservedFirstSegments = ["site", "api", "connect", "hangfire", "mcp", "nyt"];
 
         [GeneratedRegex("^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$")]
         private static partial Regex SlugPattern();
@@ -93,6 +94,66 @@ namespace DS.Application.Services.Site
                     SeoDescription = page.SeoDescription
                 })
                 .SingleOrDefaultAsync();
+        }
+
+        public async Task<SiteNewsPageDto> GetNews(int page, int pageSize)
+        {
+            var query = PublishedNews();
+            var total = await query.CountAsync();
+            var pageCount = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+            var current = Math.Clamp(page, 1, pageCount);
+
+            var items = await query
+                .Skip((current - 1) * pageSize)
+                .Take(pageSize)
+                .Select(ToNewsItem())
+                .ToListAsync();
+
+            return new SiteNewsPageDto
+            {
+                Items = items,
+                Page = current,
+                PageCount = pageCount
+            };
+        }
+
+        public async Task<List<SiteNewsItemDto>> GetLatestNews(int count, string excludeSlug = null)
+        {
+            var exclude = NormalizeSlug(excludeSlug);
+
+            return await PublishedNews()
+                .Where(page => page.Slug != exclude)
+                .Take(count)
+                .Select(ToNewsItem())
+                .ToListAsync();
+        }
+
+        public async Task<SiteNewsNeighboursDto> GetNewsNeighbours(string slug)
+        {
+            var normalized = NormalizeSlug(slug);
+            var current = await PublishedNews()
+                .Where(page => page.Slug == normalized)
+                .Select(page => new { page.Id, page.PublishedAt })
+                .SingleOrDefaultAsync();
+            if (current == null) return new SiteNewsNeighboursDto();
+
+            var older = await PublishedNews()
+                .Where(page => page.PublishedAt < current.PublishedAt || (page.PublishedAt == current.PublishedAt && page.Id < current.Id))
+                .Select(ToNewsItem())
+                .FirstOrDefaultAsync();
+
+            var newer = await PublishedNewsUnordered()
+                .Where(page => page.PublishedAt > current.PublishedAt || (page.PublishedAt == current.PublishedAt && page.Id > current.Id))
+                .OrderBy(page => page.PublishedAt)
+                .ThenBy(page => page.Id)
+                .Select(ToNewsItem())
+                .FirstOrDefaultAsync();
+
+            return new SiteNewsNeighboursDto
+            {
+                Older = older,
+                Newer = newer
+            };
         }
 
         public async Task<List<SiteMenuItemDto>> GetMenu()
@@ -220,6 +281,35 @@ namespace DS.Application.Services.Site
             page.MenuOrder = data.MenuOrder;
             page.SeoDescription = string.IsNullOrWhiteSpace(data.SeoDescription) ? null : data.SeoDescription.Trim();
             if (data.PublishedAt != null) page.PublishedAt = data.PublishedAt.Value.ToUniversalTime();
+        }
+
+        private IQueryable<SitePage> PublishedNewsUnordered()
+        {
+            var now = DateTime.UtcNow;
+
+            return dataDb.SitePages
+                .AsNoTracking()
+                .Where(page => page.Type == SitePageType.News
+                    && page.Status == SitePageStatus.Published
+                    && page.PublishedAt <= now);
+        }
+
+        private IQueryable<SitePage> PublishedNews()
+        {
+            return PublishedNewsUnordered()
+                .OrderByDescending(page => page.PublishedAt)
+                .ThenByDescending(page => page.Id);
+        }
+
+        private static Expression<Func<SitePage, SiteNewsItemDto>> ToNewsItem()
+        {
+            return page => new SiteNewsItemDto
+            {
+                Slug = page.Slug,
+                Title = page.Title,
+                Summary = page.Summary,
+                PublishedAt = page.PublishedAt
+            };
         }
 
         private static string NormalizeSlug(string slug)

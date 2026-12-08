@@ -126,7 +126,7 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
   kassererens øvrige behov (DS-79, DS-80, DS-97, DS-4).
   ([finance.md](features/finance.md))
 - Hjemmesiden: kanonisk værtsnavn, hvem der ud over WordPress-rollerne må
-  redigere, og samtykke til "Mød staben".
+  redigere, samtykke til "Mød staben" og kategorier eller tags på nyheder.
   ([website.md](features/website.md))
 
 **Adgang og brugere**

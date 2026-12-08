@@ -1,3 +1,4 @@
+@model List<DS.Domain.DTOs.SiteNewsItemDto>
 <section class="hero">
     <div class="hero-kort">
         <p class="forlyd">Fionia &amp; Danehof Distrikt inviterer</p>
@@ -32,3 +33,20 @@
         </div>
     </div>
 </section>
+
+@if (Model.Count > 0)
+{
+    <section class="tavle" id="nyt">
+        <div class="indhold">
+            <h2>Nyt fra lejren</h2>
+            <p class="underrubrik">De seneste opslag fra lejren.</p>
+            <div class="opslag-gitter">
+                @foreach (var item in Model)
+                {
+                    <partial name="_NewsCard" model="item" />
+                }
+            </div>
+            <div class="knap-midt"><a class="knap knap-sekundær" href="/nyt">Se alle opslag</a></div>
+        </div>
+    </section>
+}

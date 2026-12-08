@@ -36,6 +36,27 @@ namespace DS.Domain.DTOs
         public string SeoDescription { get; set; }
     }
 
+    public class SiteNewsItemDto
+    {
+        public string Slug { get; set; }
+        public string Title { get; set; }
+        public string Summary { get; set; }
+        public DateTime? PublishedAt { get; set; }
+    }
+
+    public class SiteNewsPageDto
+    {
+        public List<SiteNewsItemDto> Items { get; set; } = [];
+        public int Page { get; set; }
+        public int PageCount { get; set; }
+    }
+
+    public class SiteNewsNeighboursDto
+    {
+        public SiteNewsItemDto Older { get; set; }
+        public SiteNewsItemDto Newer { get; set; }
+    }
+
     public class SiteMenuItemDto
     {
         public string Title { get; set; }

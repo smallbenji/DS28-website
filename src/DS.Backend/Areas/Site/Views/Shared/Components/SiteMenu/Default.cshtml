@@ -5,6 +5,7 @@
 <nav aria-label="Hovedmenu">
     <ul class="menu">
         <li><a href="/" aria-current="@(currentPath == "" ? "page" : null)">Forside</a></li>
+        <li><a href="/nyt" aria-current="@(currentPath == "nyt" || currentPath.StartsWith("nyt/") ? "page" : null)">Nyt fra lejren</a></li>
         @foreach (var item in Model)
         {
             var isCurrent = currentPath == item.Slug || currentPath.StartsWith(item.Slug + "/");

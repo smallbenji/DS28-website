@@ -1,0 +1,55 @@
+@model DS.Domain.DTOs.SiteNewsPageDto
+@{
+    ViewData["Title"] = Model.Page > 1 ? $"Nyt fra lejren, side {Model.Page}" : "Nyt fra lejren";
+}
+<section class="sidebanner">
+    <div class="sidebanner-kort">
+        <h1>Nyt fra lejren</h1>
+        <p class="brødkrumme"><a href="/">Forside</a> · Nyt fra lejren</p>
+    </div>
+</section>
+
+<div class="planke"></div>
+
+<section class="tavle">
+    <div class="indhold">
+        @if (Model.Items.Count == 0)
+        {
+            <p class="underrubrik">Der er endnu ingen opslag. Kig forbi igen snart.</p>
+        }
+        else
+        {
+            <div class="opslag-gitter">
+                @foreach (var item in Model.Items)
+                {
+                    <partial name="_NewsCard" model="item" />
+                }
+            </div>
+        }
+
+        @if (Model.PageCount > 1)
+        {
+            <nav class="sider" aria-label="Sider">
+                @if (Model.Page > 1)
+                {
+                    <a href="@(Model.Page == 2 ? "/nyt" : $"/nyt?side={Model.Page - 1}")">← Nyere</a>
+                }
+                @for (var number = 1; number <= Model.PageCount; number++)
+                {
+                    if (number == Model.Page)
+                    {
+                        <span aria-current="page">@number</span>
+                    }
+                    else
+                    {
+                        <a href="@(number == 1 ? "/nyt" : $"/nyt?side={number}")">@number</a>
+                    }
+                }
+                @if (Model.Page < Model.PageCount)
+                {
+                    <a href="/nyt?side=@(Model.Page + 1)">Ældre →</a>
+                }
+            </nav>
+        }
+    </div>
+</section>

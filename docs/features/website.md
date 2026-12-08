@@ -6,8 +6,8 @@ Under opbygning. Hjemmesiden på distriktssommerlejr.dk flyttes fra WordPress
 til HQ (DS-162). Arbejdet sker i epicen DS-161 med DS-163 til DS-170.
 Opdelingen efter værtsnavn, layoutet, en statisk forside og 404-siden er
 bygget (DS-163). Indholdssider med API, HTML-rensning og cache er bygget
-(DS-164), og sider og nyheder redigeres i HQ (DS-165). Resten af planen er
-ikke bygget.
+(DS-164), sider og nyheder redigeres i HQ (DS-165), og nyhederne vises på
+hjemmesiden (DS-166). Resten af planen er ikke bygget.
 Mockups af siderne ligger uden for repositoryet i designprojektet
 `ds-design/hjemmeside`.
 
@@ -38,10 +38,10 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
 - Hjemmesiden er området `Areas/Site` med `SiteController`: en statisk forside
   på `/` og en catch-all, der viser en udgivet side af typen `Page` med samme
   slug og ellers 404-siden med status 404. Kodede sider har forrang, fordi
-  catch-all har lavest prioritet. Nyheder vises ikke af catch-all (DS-166).
+  catch-all har lavest prioritet. Nyheder vises ikke af catch-all.
   Layoutet har
-  header med logo, menu og knap til HQ samt en bund. Menuen er Forside
-  efterfulgt af udgivne sider med en menuplacering, sorteret efter
+  header med logo, menu og knap til HQ samt en bund. Menuen er Forside og
+  Nyt fra lejren efterfulgt af udgivne sider med en menuplacering, sorteret efter
   placering og titel (`SiteMenuViewComponent`). Linket til HQ er `DS:PublicBaseUrl`.
 - Styling ligger i `wwwroot/site/css/site.css` uden build-trin og er taget fra
   mockuppen. Rye og Roboto Slab (latin, fra Fontsource) ligger i
@@ -53,6 +53,14 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   eller `WordPressAdmin` og har liste, hent, opret, ret, udgiv, afpublicér og
   slet (soft delete). Ændringer gemmes som kladde eller ændrer den udgivne
   side direkte. Der er ingen separat kladdeversion af en udgivet side.
+- Nyt fra lejren: `/nyt` viser udgivne nyheder som opslag på en
+  opslagstavle, nyeste først, 9 pr. side med `?side=` og sidetal.
+  `/nyt/{slug}` viser en nyhed som et ark med dato, titel, resumé som
+  ingress, hovedbillede og brødtekst, efterfulgt af links til den ældre og
+  nyere nyhed og tre andre seneste opslag. Forsiden viser de tre seneste
+  nyheder og skjuler afsnittet, når der ingen er. Datoer vises på dansk i
+  dansk tid. En nyhed vises kun, når den er udgivet og udgivelsestidspunktet
+  er nået.
 - I HQ står "Hjemmeside" i sidebaren for brugere med `WordPressEditor` eller
   `WordPressAdmin`. `/site` viser sider og nyheder hver for sig med status,
   menuplacering og seneste ændring. `/site/:id` (og `/site/new`) er editoren:
@@ -142,6 +150,10 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
 - 2026-12-08, DS-165: Forhåndsvisningen sker i HQ og viser det, der står i
   formularen, ikke den gemte side. Der er ingen forhåndsvisning på
   hjemmesidens værtsnavn, fordi HQ's login-cookie ikke sendes dertil.
+- 2026-12-08, DS-166: Nyheder ligger under `/nyt/{slug}`, og `nyt` er
+  reserveret som første led i adresser. Kategorier, fastgjorte opslag, tags,
+  forfatterlinje og "Kopiér link" fra mockuppen er ikke bygget, fordi
+  datamodellen ikke har felterne og siden ikke har JavaScript.
 - 2026-12-08, DS-164: `site_redirect` oprettes nu, men bruges først af
   redirects i DS-168. Hovedbilledet er en reference til `stored_file`. Upload
   af billeder kommer i DS-165.
@@ -150,7 +162,7 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
 
 ## Plan
 
-DS-163, DS-164 og DS-165 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
+DS-163 til DS-166 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
 request.
 
 | Kort | Indhold |
@@ -175,6 +187,8 @@ genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
   fx PR.
 - "Mød staben": samtykke til at vise navne og billeder, og om data hentes fra
   stillingerne i HQ.
+- Om nyhederne skal have kategorier, fastgjorte opslag eller tags som i
+  mockuppen.
 - Om der skal være statistik (i så fald uden cookies) eller en kontaktformular
   (antiforgery, rate limit og spambeskyttelse).
 - Om de eksisterende `AllowAnonymous`-API'er stadig skal være åbne, når
@@ -188,6 +202,8 @@ genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
 - `src/DS.Backend/Routing/HostSettings.cs`
 - `src/DS.Backend/Routing/HostRoutingConvention.cs`
 - `src/DS.Backend/Areas/Site`
+- `src/DS.Backend/Areas/Site/Views/Site/News.cshtml`
+- `src/DS.Backend/Areas/Site/Views/Site/NewsPost.cshtml`
 - `src/DS.Backend/Controllers/ApiControllers/SitePageApiController.cs`
 - `src/DS.Application/Services/Site`
 - `src/DS.Domain/Models/SitePage.cs`
