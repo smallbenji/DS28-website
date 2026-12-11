@@ -39,7 +39,7 @@
                                 :model-value="forms[candidate.userId]!.listed"
                                 label="Med på stabslisten"
                                 :disabled="busy === candidate.userId || (!candidate.positionTitle && !candidate.isListed)"
-                                @update:model-value="(value) => toggle(candidate, value)"
+                                @update:model-value="(value: boolean) => toggle(candidate, value)"
                             />
                         </div>
 
