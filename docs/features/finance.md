@@ -13,14 +13,14 @@ HQ.
   skrivebeskyttet på aktivitetsdashboardet. Der er ingen brugerflade til at
   tildele budgetter.
 - Spejdernes deltagelsesdage registreres i den endelige tilmelding.
-- Der er ingen økonomiroller, poster eller faktureringsoversigt.
+- Lejrchef og kasserer har `FinanceView` og `FinanceManage`. Kasserer har
+  også `ActivityView` og `ExportsView`, men ikke `ActivityAdmin`. Der er
+  endnu ingen økonomiposter eller faktureringsoversigt.
 - Deltagerpriserne for hel uge, halv uge og enkelte dage ligger i
   `participant_price` i hele kroner. En pris, der ikke er sat, findes ikke som
   række. De redigeres i "Deltagerpriser" under lejrindstillingerne og via
   `api/v1/participant-prices`, som kræver `AdminAccess`, og vises på
   hjemmesiden med en prisberegner, se [website.md](website.md).
-  `FinanceAdmin` ("Kasserer") findes som gruppe, men har ingen
-  økonomirettigheder.
 - `Material.Price` er `double` i modellen og gemmes som `numeric(10, 2)`.
 
 ## Beslutninger
@@ -54,7 +54,8 @@ HQ.
     refusion og fakturering.
 - 2026-12-08, DS-167: Deltagerpriserne gemmes nu, før resten af
   økonomimodulet, så hjemmesiden kan vise dem. Redigering kræver foreløbig
-  `AdminAccess`, indtil `FinanceManage` findes.
+  `AdminAccess`. Overgangen til `FinanceManage` hører til deltagerprisflowet
+  (DS-79).
 - 2026-11-23, DS-72: Spejdere uden deltagelsesdage tæller ikke med i
   deltagerbetaling og faktureringsoversigt, men vises som "N spejdere mangler
   dage" pr. gruppe (DS-80, DS-81).

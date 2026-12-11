@@ -50,7 +50,10 @@ export const AppRole = {
 
     MaterialView: "MaterialView",
     MaterialCreate: "MaterialCreate",
-    MaterialDelete: "MaterialDelete"
+    MaterialDelete: "MaterialDelete",
+
+    FinanceView: "FinanceView",
+    FinanceManage: "FinanceManage"
 } as const;
 
 export type AppRoleName = (typeof AppRole)[keyof typeof AppRole];

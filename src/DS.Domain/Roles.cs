@@ -53,6 +53,9 @@ namespace DS.Domain
         MaterialView,
         MaterialCreate,
         MaterialDelete,
+
+        FinanceView,
+        FinanceManage,
     }
 
     public static class AppAccess
@@ -133,6 +136,9 @@ namespace DS.Domain
 
                     nameof(AppRoles.BoardView),
                     nameof(AppRoles.BoardViewAll),
+
+                    nameof(AppRoles.FinanceView),
+                    nameof(AppRoles.FinanceManage),
                 ]
             },
             {
@@ -170,6 +176,11 @@ namespace DS.Domain
                     nameof(AppRoles.OrgManage),
 
                     nameof(AppRoles.BoardView),
+
+                    nameof(AppRoles.FinanceView),
+                    nameof(AppRoles.FinanceManage),
+                    nameof(AppRoles.ActivityView),
+                    nameof(AppRoles.ExportsView),
                 ]
             },
             {
