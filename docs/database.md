@@ -500,6 +500,19 @@ databasen, men har ingen tilsvarende entitet i `DataDbContext`.
 
 **Soft delete:** nej.
 
+## Økonomitræ
+
+- `finance_category`: identitetsnøgle, `kind` (1 = Indtægter, 2 = Udgifter),
+  navn på 1–160 tegn, valgfri `parent_id` og versionsnummer, der starter på 1.
+  Kategorier uden forælder ligger direkte under deres type. En indekseret
+  reference på `(parent_id, kind)` peger på en kategori af samme type.
+- `finance_entry`: identitetsnøgle, påkrævet `category_id`, valgfri
+  `activity_id`, navn på 1–160 tegn, `budget_dkk` og `actual_dkk` som
+  nullable `numeric(14, 2)`, samt versionsnummer fra 1. Kategori- og
+  aktivitetsreferencer er indekserede. Endelig sletning af en aktivitet
+  nulstiller referencen; kategorier med børn eller poster er beskyttede mod
+  sletning. Der gemmes ingen summer; `NULL` er forskelligt fra nul.
+
 ## Materialer
 
 ```mermaid

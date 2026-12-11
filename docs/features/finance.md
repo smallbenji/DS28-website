@@ -2,10 +2,11 @@
 
 ## Status
 
-Besluttet, ikke bygget (DS-17). Første forudsætning, deltagelsesdage (DS-72),
-er implementeret og beskrevet i [groups-registration.md](groups-registration.md).
-Aktiviteternes budget ligger i dag i `activity_budget` og er skrivebeskyttet i
-HQ.
+Økonomitræets database og API er implementeret (DS-74). Brugerfladen,
+beregningerne og faktureringsoversigten er ikke bygget endnu (DS-17).
+Deltagelsesdage (DS-72) er beskrevet i
+[groups-registration.md](groups-registration.md). Aktiviteternes budget ligger
+fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 
 ## Nuværende adfærd
 
@@ -16,7 +17,14 @@ HQ.
 - Systemadministrator, lejrchef og kasserer har `FinanceView` og
   `FinanceManage`. Kasserer har
   også `ActivityView` og `ExportsView`, men ikke `ActivityAdmin`. Der er
-  endnu ingen økonomiposter eller faktureringsoversigt.
+  endnu ingen brugerflade til økonomitræet eller faktureringsoversigt.
+- API'et `GET /api/v1/finance/tree` kræver `FinanceView` og returnerer
+  kategorier og poster med deres relationer, uden summer. Indtægter og
+  Udgifter er to faste typer, men kategorierne oprettes af brugerne.
+  `POST`/`PUT` på `categories` og `entries` kræver også
+  `FinanceManage`. En ændring kræver den senest læste version og afvises
+  med en konflikt ved samtidige ændringer. Flytning og sortering er ikke
+  del af API'et endnu (DS-77).
 - Deltagerpriserne for hel uge, halv uge og enkelte dage ligger i
   `participant_price` i hele kroner. En pris, der ikke er sat, findes ikke som
   række. De redigeres i "Deltagerpriser" under lejrindstillingerne og via
@@ -63,6 +71,9 @@ HQ.
 
 - 2026-12-11, DS-188: Systemadministrator får også `FinanceView` og
   `FinanceManage`. De øvrige gruppers rettigheder ændres ikke.
+
+- 2026-12-11, DS-74: Økonomitræet gemmes som kategorier og poster. Beløb i
+  DKK har højst to decimaler; tomme felter gemmes som `NULL`.
 
 ## Åbne spørgsmål
 

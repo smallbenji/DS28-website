@@ -21,6 +21,8 @@ namespace DS.Application.Data
         DbSet<RegistrationSettings> RegistrationSettings { get; }
         DbSet<CampDay> CampDays { get; }
         DbSet<ParticipantPrice> ParticipantPrices { get; }
+        DbSet<FinanceCategory> FinanceCategories { get; }
+        DbSet<FinanceEntry> FinanceEntries { get; }
         DbSet<ScoutCampDay> ScoutCampDays { get; }
         DbSet<Activity> Activities { get; }
         DbSet<ActivityTimeslot> ActivityTimeslots { get; }

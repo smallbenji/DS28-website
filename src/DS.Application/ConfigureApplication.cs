@@ -2,6 +2,7 @@ using DS.Application.FormTemplates;
 using DS.Application.Seeders;
 using DS.Application.Services.Email;
 using DS.Application.Services.Groups;
+using DS.Application.Services.Finance;
 using DS.Application.Services.Activities;
 using DS.Application.Services.BackgroundJobs;
 using DS.Application.Services.Invitations;
@@ -43,6 +44,7 @@ public static class ConfigureApplication
         services.AddScoped<SiteStaffService>();
         services.AddScoped<PublicCatalogService>();
         services.AddScoped<ParticipantPriceService>();
+        services.AddScoped<FinanceTreeService>();
         services.AddScoped<UserService>();
         services.AddScoped<BoardService>();
         services.AddScoped<SearchService>();

@@ -29,6 +29,8 @@ public class DataDbContext : IdentityDbContext<User, Role, string>, IDataDbConte
     public DbSet<RegistrationSettings> RegistrationSettings { get; set; }
     public DbSet<CampDay> CampDays { get; set; }
     public DbSet<ParticipantPrice> ParticipantPrices { get; set; }
+    public DbSet<FinanceCategory> FinanceCategories { get; set; }
+    public DbSet<FinanceEntry> FinanceEntries { get; set; }
     public DbSet<Group> Groups { get; set; }
     public DbSet<Patrol> Patrols { get; set; }
     public DbSet<Scout> Scouts { get; set; }
