@@ -80,6 +80,11 @@ const routes: RouteRecordRaw[] = [
                 meta: { pageTitle: "Hjemmeside", requiredAnyRole: [AppRole.WordPressEditor, AppRole.WordPressAdmin] }
             },
             {
+                path: "site/stabsliste",
+                component: () => import("@/Views/SiteStaff.vue"),
+                meta: { pageTitle: "Stabsliste", requiredRole: AppRole.SiteStaffManage }
+            },
+            {
                 path: "site/:id",
                 component: () => import("@/Views/SitePageEdit.vue"),
                 meta: { pageTitle: "Rediger side", requiredAnyRole: [AppRole.WordPressEditor, AppRole.WordPressAdmin] }

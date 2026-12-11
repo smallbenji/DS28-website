@@ -14,7 +14,9 @@ Frontend i [AGENTS.md](../../AGENTS.md).
 - Indloggede sider bruger `DashboardLayout.vue` med sidebar, søgning,
   temavalg og brugermenu (»Min profil«, »Vis som …« for SysAdmin og »Log ud«).
   Moduler vises i sidebaren efter rolle. "Hjemmeside" (`/site`) vises for
-  `WordPressEditor` og `WordPressAdmin`, se [website.md](website.md).
+  `WordPressEditor` og `WordPressAdmin`, og "Stabsliste"
+  (`/site/stabsliste`) for `SiteStaffManage`. Har brugeren begge, er
+  Stabsliste et underpunkt under Hjemmeside, se [website.md](website.md).
 - Sider uden login (`/login`, `/register`, `/forgot-password`,
   `/reset-password/:id`, `/invitation/:id`, `/group-invitation/:id`,
   `/group-pre-signup`) og `/forms/:id?` bruger `GuestLayout.vue` uden sidebar
