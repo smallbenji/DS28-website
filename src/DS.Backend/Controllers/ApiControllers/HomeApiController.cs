@@ -36,6 +36,14 @@ namespace DS.Backend.Controllers.ApiControllers
 
                 new()
                 {
+                    Title = "Økonomi",
+                    Url = "/finance",
+                    Icon = ["calculator"],
+                    RequiredRole = nameof(AppRoles.FinanceView)
+                },
+
+                new()
+                {
                     Title = "Organisation",
                     Url = "/org",
                     Icon = ["sitemap"],
@@ -72,7 +80,6 @@ namespace DS.Backend.Controllers.ApiControllers
 
                 // Not in use
                 // new() { Title = "Materialesystem", Url = "#", Icon = ["fa-solid fa-cart-plus"], RequiredRole = nameof(AppRoles.GroupsDelete) },
-                // new() { Title = "Økonomi", Url = "#", Icon = ["fa-solid fa-money-check-dollar"], RequiredRole = nameof(AppRoles.GroupsDelete) },
                 // new() { Title = "Tilmeldingssystem", Url = "#", Icon = ["fa-solid fa-plus-circle"] },
                 // new() { Title = "Grafana", Url = "#", Icon = ["fa-solid fa-arrow-trend-up"] },
             ];
