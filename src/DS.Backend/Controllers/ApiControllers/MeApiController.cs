@@ -2,15 +2,17 @@ using DS.Application.Services.Profile;
 using DS.Domain;
 using DS.Domain.DTOs;
 using DS.Domain.Models;
+using DS.Backend.Areas.Site;
 using DS.Backend.Extensions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 using System.Security.Claims;
 
 namespace DS.Backend.Controllers.ApiControllers
 {
     [Route("/api/v1/me")]
-    public class MeApiController(MeService service, UserManager<User> userManager) : Controller
+    public class MeApiController(MeService service, UserManager<User> userManager, IOutputCacheStore outputCache) : Controller
     {
         public async Task<IActionResult> Index()
         {
@@ -35,6 +37,7 @@ namespace DS.Backend.Controllers.ApiControllers
             if (data == null) return BadRequest("Invalid request body.");
 
             var result = await service.UpdateProfilePicture(GetActor(), data);
+            await outputCache.ClearSiteCacheAsync(HttpContext.RequestAborted);
 
             return this.ToActionResult(result);
         }

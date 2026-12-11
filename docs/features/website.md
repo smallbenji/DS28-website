@@ -11,8 +11,9 @@ bygget (DS-163). Indholdssider med API, HTML-rensning og cache er bygget
 hjemmesiden (DS-166), og specialsiderne for tilmelding, aktivitetskatalog,
 priser og transport er bygget (DS-167). Praktisk info, menuen, bunden og
 forsidens genveje følger mockuppen (DS-175). Udvalgene til Mød staben kan
-markeres i organisationsdiagrammet (DS-176), og stabslisten styres i HQ
-(DS-177). Resten af planen er ikke bygget.
+markeres i organisationsdiagrammet (DS-176), stabslisten styres i HQ
+(DS-177), og Mød staben vises på hjemmesiden (DS-9). Resten af planen er
+ikke bygget.
 Mockups af siderne ligger uden for repositoryet i designprojektet
 `ds-design/hjemmeside`.
 
@@ -61,7 +62,7 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   skuffe på `/org` og gennem `SiteStaffAreaApiController` på
   `api/v1/site/staff-areas` (liste, sæt og fjern). Begge kræver
   `SiteStaffManage`, som kun ligger på gruppen `SysAdmin`. Logoet uploades
-  som `SiteImage`. Udvalgene vises endnu ikke på hjemmesiden (DS-9).
+  som `SiteImage`.
 - Stabslisten ligger i `site_staff_member` og styres på `/site/stabsliste`
   i HQ og gennem `SiteStaffApiController` på `api/v1/site/staff` (liste,
   sæt og fjern), som kræver `SiteStaffManage`. Listen viser alle brugere, der
@@ -69,8 +70,7 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   assistent, med profilbillede, stilling og udvalg. En person på listen har
   hele navnet, en titel, et distrikt og en rækkefølge. Titlen er stillingens
   titel og distriktet spejdergruppens, medmindre de er rettet på listen. Har en person flere stillinger, bruges den, hvis udvalg står
-  først, og stillinger uden udvalg sidst. Stabslisten vises endnu ikke på
-  hjemmesiden (DS-9).
+  først, og stillinger uden udvalg sidst.
 - Kortene, menuen og bunden er defineret i `SiteNavigation`. Adresserne på
   sider, der endnu ikke findes, er de adresser, editoren foreslår ud fra
   titlen.
@@ -106,8 +106,7 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
     førstehjælp) og "Kontakt og nyt" (Nyt fra lejren, Mød staben, Kontakt os,
     DS28 HQ). Kort til en CMS-side, der ikke er udgivet, vises med stiplet
     kant og "Kommer snart". Adresserne er `hq-faq`, `program`,
-    `lejromradet`, `sikkerhed-og-forstehjaelp`, `mod-staben` og
-    `kontakt-os`.
+    `lejromradet`, `sikkerhed-og-forstehjaelp` og `kontakt-os`.
   - `/tilmelding`: trinene forhåndstilmelding, endelig tilmelding,
     ønskerunde og aktivitetstilmelding med "Åben nu" eller "Ikke åben" fra
     tilmeldingsflagene og en knap til HQ på åbne trin, derefter betaling og
@@ -123,14 +122,38 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
     først, når alle tre priser er sat.
   - `/transport-og-bus`: lejrens adresse med link til Google Maps og
     ankomst, skiftedage og afrejse fra lejrdagene.
+  - `/mod-staben`: stabslisten som en plakatvæg grupperet efter udvalg i
+    udvalgenes rækkefølge. En plakat viser profilbilledet skåret til 4:5
+    eller initialerne, udvalgets logo i hjørnet, hele navnet, titlen og
+    distriktet, sorteret efter rækkefølgen på stabslisten og navn. Mail og
+    telefonnummer vises ikke. Kun personer på stabslisten, der stadig
+    beklæder en stilling, som kan stå på listen, vises. Personer, hvis
+    stilling ikke ligger under et udvalg, står sidst under "Øvrige". Et udvalg
+    med ledige pladser får en wanted-plakat med antallet. Et udvalg uden
+    personer og uden ledige pladser vises ikke. Filterknapperne er links med
+    `?omraade=` og en adresse dannet af udvalgets navn som i editoren. En
+    ukendt værdi viser alle. "Er dette dig?" og boksen "Vi søger frivillige"
+    linker til `kontakt-os#frivillig` og vises kun, når Kontakt os er
+    udgivet. Siden har stien "Forside · Mød staben" og står i menuen, hvis
+    CMS-siden `mod-staben` har en menuplacering.
+  - Profilbillederne leveres af `/mod-staben/billede/{publicId}` på
+    hjemmesidens værtsnavn. Endpointet svarer kun for det nuværende
+    profilbillede hos en person, der vises på Mød staben, og ellers med 404.
+    Filen forbliver privat i HQ. Svaret caches ikke af OutputCache, men har
+    `Cache-Control: public, max-age=3600`, så en browser kan vise et fjernet
+    billede i op til en time.
 - Forsiden viser en status for tilmeldingen ud fra de fire flag med link til
   `/tilmelding`. Herokortets anden knap går til Praktisk info. Nederst er
   "Find vej på lejren" med genveje til Mød staben, HQ FAQ og Kontakt os.
-  Kun genveje til udgivne CMS-sider vises, og afsnittet skjules, når der
-  ingen er.
+  Mød staben vises altid. HQ FAQ og Kontakt os vises kun, når CMS-siden er
+  udgivet.
 - Ændringer af tilmeldingsflag, lejrdage, deltagerpriser, aktiviteters
   godkendelse og katalogvisning rydder hjemmesidens cache, så de vises med
-  det samme.
+  det samme. Det gør ændringer af udvalg, stabslisten, stillinger og
+  stillingernes personer i organisationsdiagrammet også, og når en bruger
+  rettes eller slettes eller får nyt profilbillede. Et nyt profilbillede
+  vises først, når det er konverteret til WebP. Indtil da vises
+  initialerne.
 - I HQ står "Hjemmeside" i sidebaren for brugere med `WordPressEditor` eller
   `WordPressAdmin`. `/site` viser sider og nyheder hver for sig med status,
   menuplacering og seneste ændring. `/site/:id` (og `/site/new`) er editoren:
@@ -258,10 +281,28 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   bygges ikke et samtykkeflow nu.
 - 2026-12-08, DS-163: Lokalt dækker udviklercertifikatet kun `localhost`, så
   hjemmesiden ses over HTTP på `http://ds28.localhost:<port>`.
+- 2026-12-11, DS-9: Mød staben er en kodet specialside og ikke en CMS-side.
+  Kortet på Praktisk info og forsidens genvej vises derfor altid. Afløser,
+  at de kun blev vist, når CMS-siden `mod-staben` var udgivet. CMS-siden
+  bruges stadig til teksten øverst, og stabsbilledet fra mockuppen kan stå
+  i den som billede.
+- 2026-12-11, DS-9: Profilbilleder vises gennem et endpoint på hjemmesidens
+  værtsnavn, der kun svarer for personer på Mød staben. De gøres ikke
+  offentlige i HQ.
+- 2026-12-11, DS-9: Personer på stabslisten, hvis stilling ikke ligger under
+  et udvalg, vises sidst under "Øvrige" i stedet for at blive skjult.
+- 2026-12-11, DS-9: Filtrene bruger en adresse dannet af udvalgets navn
+  (`?omraade=mad-drikke-kiosk`), ikke stillingens id.
+- 2026-12-11, DS-9: Mød staben kommer i menuen ved at give CMS-siden
+  `mod-staben` en menuplacering, som mockuppens menu viser. Der bygges ikke
+  en særskilt menuplads til den.
+- 2026-12-11, DS-9: Udvalgenes logoer uploades som PNG, fordi
+  billedbehandlingen ikke kan læse SVG. De runde logoer fra designprojektet
+  eksporteres derfor til PNG, før de uploades.
 
 ## Plan
 
-DS-163 til DS-167 og DS-175 til DS-177 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
+DS-163 til DS-167, DS-175 til DS-177 og DS-9 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
 request.
 
 | Kort | Indhold |
@@ -323,6 +364,7 @@ genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
 - `src/DS.Backend/Areas/Site/Views/Site/Catalog.cshtml`
 - `src/DS.Backend/Areas/Site/Views/Site/Prices.cshtml`
 - `src/DS.Backend/Areas/Site/Views/Site/Transport.cshtml`
+- `src/DS.Backend/Areas/Site/Views/Site/Staff.cshtml`
 - `src/DS.Application/Services/Site/PublicCatalogService.cs`
 - `src/DS.Backend/Areas/Site/Views/Site/NewsPost.cshtml`
 - `src/DS.Backend/Controllers/ApiControllers/SitePageApiController.cs`

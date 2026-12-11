@@ -75,4 +75,12 @@ namespace DS.Backend.Areas.Site.Models
         public PublishedSitePageDto Intro { get; set; }
         public CampDatesViewModel Dates { get; set; }
     }
+
+    public class StaffPageViewModel
+    {
+        public PublishedSitePageDto Intro { get; set; }
+        public List<PublicStaffAreaDto> Areas { get; set; } = [];
+        public string SelectedArea { get; set; }
+        public bool ContactPublished { get; set; }
+    }
 }

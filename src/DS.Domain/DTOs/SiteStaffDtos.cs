@@ -23,4 +23,22 @@ namespace DS.Domain.DTOs
         public District? District { get; set; }
         public int SortOrder { get; set; }
     }
+
+    public class PublicStaffAreaDto
+    {
+        public string Key { get; set; }
+        public string Name { get; set; }
+        public Guid? LogoPublicId { get; set; }
+        public int? OpenSpots { get; set; }
+        public List<PublicStaffMemberDto> Members { get; set; } = [];
+    }
+
+    public class PublicStaffMemberDto
+    {
+        public string Name { get; set; }
+        public string Initials { get; set; }
+        public string Title { get; set; }
+        public District? District { get; set; }
+        public Guid? PicturePublicId { get; set; }
+    }
 }

@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using DS.Application.Data;
 using DS.Domain.DTOs;
 using DS.Domain.Models;
@@ -8,8 +10,74 @@ namespace DS.Application.Services.Site
     public class SiteStaffService(IDataDbContext dataDb)
     {
         private const int MaxTitleLength = 200;
+        private const string OtherAreaName = "Øvrige";
+        private const string FallbackAreaKey = "udvalg";
 
         private record StaffPosition(OrgPosition Position, SiteStaffArea Area);
+
+        private record ListedMember(SiteStaffMember Member, StaffPosition Staff);
+
+        public async Task<List<PublicStaffAreaDto>> GetPublicStaff()
+        {
+            var positions = await GetStaffPositionsAsync();
+            var members = await dataDb.SiteStaffMembers
+                .AsNoTracking()
+                .Include(member => member.User).ThenInclude(user => user.Group)
+                .Include(member => member.User).ThenInclude(user => user.ProfilePicture)
+                .ToListAsync();
+            var areas = await dataDb.SiteStaffAreas
+                .AsNoTracking()
+                .Include(area => area.LogoFile)
+                .Where(area => area.Position.DeletedAt == null)
+                .OrderBy(area => area.SortOrder)
+                .ThenBy(area => area.PublicName)
+                .ToListAsync();
+
+            var listed = members
+                .Where(member => member.User != null && positions.ContainsKey(member.UserId))
+                .Select(member => new ListedMember(member, positions[member.UserId]))
+                .ToList();
+            var areaIds = areas.Select(area => area.PositionId).ToHashSet();
+            var usedKeys = new HashSet<string>();
+            var result = new List<PublicStaffAreaDto>();
+
+            foreach (var area in areas)
+            {
+                var areaMembers = listed.Where(entry => entry.Staff.Area?.PositionId == area.PositionId).ToList();
+                if (areaMembers.Count == 0 && area.OpenSpots == null) continue;
+
+                result.Add(new PublicStaffAreaDto
+                {
+                    Key = UniqueKey(area.PublicName, usedKeys),
+                    Name = area.PublicName,
+                    LogoPublicId = area.LogoFile is { IsPublic: true, Status: StoredFileStatus.Ready } logo ? logo.PublicId : null,
+                    OpenSpots = area.OpenSpots,
+                    Members = ToPublicMembers(areaMembers)
+                });
+            }
+
+            var others = listed
+                .Where(entry => entry.Staff.Area == null || !areaIds.Contains(entry.Staff.Area.PositionId))
+                .ToList();
+            if (others.Count > 0)
+            {
+                result.Add(new PublicStaffAreaDto
+                {
+                    Key = UniqueKey(OtherAreaName, usedKeys),
+                    Name = OtherAreaName,
+                    Members = ToPublicMembers(others)
+                });
+            }
+
+            return result;
+        }
+
+        public async Task<bool> IsPublicStaffPicture(Guid publicId)
+        {
+            var staff = await GetPublicStaff();
+
+            return staff.Any(area => area.Members.Any(member => member.PicturePublicId == publicId));
+        }
 
         public async Task<List<SiteStaffCandidateDto>> GetCandidates()
         {
@@ -113,6 +181,80 @@ namespace DS.Application.Services.Site
                         .ThenBy(staff => staff.Area?.SortOrder)
                         .ThenBy(staff => staff.Position.Title)
                         .First());
+        }
+
+        private static List<PublicStaffMemberDto> ToPublicMembers(IEnumerable<ListedMember> entries)
+        {
+            return entries
+                .OrderBy(entry => entry.Member.SortOrder)
+                .ThenBy(entry => entry.Member.User.FirstName)
+                .ThenBy(entry => entry.Member.User.LastName)
+                .Select(entry =>
+                {
+                    var user = entry.Member.User;
+                    var name = user.GetFullName().Trim();
+
+                    return new PublicStaffMemberDto
+                    {
+                        Name = name,
+                        Initials = Initials(name),
+                        Title = entry.Member.Title ?? entry.Staff.Position.Title,
+                        District = entry.Member.District ?? user.Group?.District,
+                        PicturePublicId = user.ProfilePicture is { Status: StoredFileStatus.Ready } picture ? picture.PublicId : null
+                    };
+                })
+                .ToList();
+        }
+
+        private static string Initials(string name)
+        {
+            var parts = name.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 0) return "";
+
+            var first = char.ToUpperInvariant(parts[0][0]).ToString();
+
+            return parts.Length == 1 ? first : first + char.ToUpperInvariant(parts[^1][0]);
+        }
+
+        private static string UniqueKey(string name, HashSet<string> usedKeys)
+        {
+            var baseKey = Slugify(name);
+            if (baseKey.Length == 0) baseKey = FallbackAreaKey;
+
+            var key = baseKey;
+            for (var suffix = 2; !usedKeys.Add(key); suffix++)
+            {
+                key = $"{baseKey}-{suffix}";
+            }
+
+            return key;
+        }
+
+        private static string Slugify(string value)
+        {
+            var normalized = value
+                .ToLowerInvariant()
+                .Replace("æ", "ae")
+                .Replace("ø", "o")
+                .Replace("å", "a")
+                .Normalize(NormalizationForm.FormD);
+            var builder = new StringBuilder();
+
+            foreach (var character in normalized)
+            {
+                if (CharUnicodeInfo.GetUnicodeCategory(character) == UnicodeCategory.NonSpacingMark) continue;
+
+                if (character is >= 'a' and <= 'z' or >= '0' and <= '9')
+                {
+                    builder.Append(character);
+                }
+                else if (builder.Length > 0 && builder[^1] != '-')
+                {
+                    builder.Append('-');
+                }
+            }
+
+            return builder.ToString().TrimEnd('-');
         }
 
         private static SiteStaffArea FindArea(OrgPosition position, Dictionary<int, OrgPosition> byId, Dictionary<int, SiteStaffArea> areas)

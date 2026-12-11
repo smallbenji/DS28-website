@@ -2,16 +2,18 @@ using DS.Application.Services.Organization;
 using DS.Domain;
 using DS.Domain.DTOs;
 using DS.Domain.Models;
+using DS.Backend.Areas.Site;
 using DS.Backend.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace DS.Backend.Controllers.ApiControllers
 {
     [Authorize]
     [Route("api/v1/org")]
-    public class OrgApiController(OrgService orgService, UserManager<User> userManager) : Controller
+    public class OrgApiController(OrgService orgService, UserManager<User> userManager, IOutputCacheStore outputCache) : Controller
     {
         [HttpGet]
         public async Task<IActionResult> GetPositions()
@@ -35,6 +37,7 @@ namespace DS.Backend.Controllers.ApiControllers
             if (data == null || string.IsNullOrWhiteSpace(data.Title)) return BadRequest("Titel er påkrævet.");
 
             var result = await orgService.CreatePosition(GetActor(), data);
+            await outputCache.ClearSiteCacheAsync(HttpContext.RequestAborted);
 
             return this.ToActionResult(result);
         }
@@ -53,6 +56,7 @@ namespace DS.Backend.Controllers.ApiControllers
             if (data == null || string.IsNullOrWhiteSpace(data.Title)) return BadRequest("Titel er påkrævet.");
 
             var result = await orgService.UpdatePosition(GetActor(), data, id);
+            await outputCache.ClearSiteCacheAsync(HttpContext.RequestAborted);
 
             return this.ToActionResult(result);
         }
@@ -61,6 +65,7 @@ namespace DS.Backend.Controllers.ApiControllers
         public async Task<IActionResult> MovePosition([FromBody] OrgPositionMoveDto data, int id)
         {
             var result = await orgService.MovePosition(GetActor(), data, id);
+            await outputCache.ClearSiteCacheAsync(HttpContext.RequestAborted);
 
             return this.ToActionResult(result);
         }
@@ -69,6 +74,7 @@ namespace DS.Backend.Controllers.ApiControllers
         public async Task<IActionResult> DeletePosition(int id)
         {
             var result = await orgService.DeletePosition(GetActor(), id);
+            await outputCache.ClearSiteCacheAsync(HttpContext.RequestAborted);
 
             return this.ToActionResult(result);
         }
@@ -79,6 +85,7 @@ namespace DS.Backend.Controllers.ApiControllers
             if (data == null || string.IsNullOrWhiteSpace(data.UserId)) return BadRequest("Bruger-id er påkrævet.");
 
             var result = await orgService.AddHolder(GetActor(), data, id);
+            await outputCache.ClearSiteCacheAsync(HttpContext.RequestAborted);
 
             return this.ToActionResult(result);
         }
@@ -87,6 +94,7 @@ namespace DS.Backend.Controllers.ApiControllers
         public async Task<IActionResult> RemoveHolder(int id, string userId)
         {
             var result = await orgService.RemoveHolder(GetActor(), id, userId);
+            await outputCache.ClearSiteCacheAsync(HttpContext.RequestAborted);
 
             return this.ToActionResult(result);
         }

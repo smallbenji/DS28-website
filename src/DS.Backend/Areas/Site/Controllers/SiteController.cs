@@ -1,3 +1,4 @@
+using DS.Application.Services.Files;
 using DS.Application.Services.Registration;
 using DS.Application.Services.Site;
 using DS.Backend.Areas.Site.Models;
@@ -18,11 +19,14 @@ namespace DS.Backend.Areas.Site.Controllers
         RegistrationSettingsService registrationSettingsService,
         CampDayService campDayService,
         PublicCatalogService publicCatalogService,
-        ParticipantPriceService participantPriceService) : Controller
+        ParticipantPriceService participantPriceService,
+        SiteStaffService siteStaffService,
+        FileService fileService) : Controller
     {
         private const int NewsPageSize = 9;
         private const int LatestNewsCount = 3;
         private const int MaxCalculatorCount = 10_000;
+        private const string StaffPictureCacheControl = "public, max-age=3600";
 
         [HttpGet("/")]
         public async Task<IActionResult> Index()
@@ -128,6 +132,36 @@ namespace DS.Backend.Areas.Site.Controllers
             };
 
             return View(model);
+        }
+
+        [HttpGet("/" + SiteNavigation.StaffPath)]
+        public async Task<IActionResult> Staff([FromQuery] string omraade)
+        {
+            var areas = await siteStaffService.GetPublicStaff();
+            var publishedPaths = await sitePageService.GetPublishedPageSlugs([SiteNavigation.Contact.Path]);
+            var model = new StaffPageViewModel
+            {
+                Intro = await sitePageService.GetPublishedPage(SiteNavigation.StaffPath, SitePageType.Page),
+                Areas = areas,
+                SelectedArea = areas.Any(area => area.Key == omraade) ? omraade : null,
+                ContactPublished = publishedPaths.Contains(SiteNavigation.Contact.Path)
+            };
+
+            return View(model);
+        }
+
+        [HttpGet("/" + SiteNavigation.StaffPath + "/billede/{publicId:guid}")]
+        [OutputCache(NoStore = true)]
+        public async Task<IActionResult> StaffPicture(Guid publicId)
+        {
+            if (!await siteStaffService.IsPublicStaffPicture(publicId)) return NotFound();
+
+            var file = await fileService.Get(publicId);
+            if (file == null) return NotFound();
+
+            Response.Headers.CacheControl = StaffPictureCacheControl;
+
+            return File(file.Content, file.ContentType);
         }
 
         [HttpGet("/nyt")]
