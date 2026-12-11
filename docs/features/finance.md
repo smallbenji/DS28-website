@@ -2,8 +2,9 @@
 
 ## Status
 
-Økonomitræets database og API er implementeret (DS-74). Brugerfladen,
-beregningerne og faktureringsoversigten er ikke bygget endnu (DS-17).
+Økonomitræets database, API og læsevisning er implementeret (DS-74, DS-76).
+Redigering, automatisk beregnede poster og faktureringsoversigten er ikke
+bygget endnu (DS-17).
 Deltagelsesdage (DS-72) er beskrevet i
 [groups-registration.md](groups-registration.md). Aktiviteternes budget ligger
 fortsat i `activity_budget` og er skrivebeskyttet i HQ.
@@ -17,7 +18,11 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 - Systemadministrator, lejrchef og kasserer har `FinanceView` og
   `FinanceManage`. Kasserer har
   også `ActivityView` og `ExportsView`, men ikke `ActivityAdmin`. Der er
-  endnu ingen brugerflade til økonomitræet eller faktureringsoversigt.
+  endnu ingen redigering af økonomitræet eller faktureringsoversigt.
+- Økonomi i HQ's navigation åbner `/finance` for brugere med `FinanceView`.
+  Overblikket viser budget, realiserede beløb, kategorisummer og resultat.
+  Summer omfatter udfyldte beløb; nul vises som nul og tomme beløb forbliver
+  tomme. Resultatet vises, når der er beløb på begge sider for den kolonne.
 - API'et `GET /api/v1/finance/tree` kræver `FinanceView` og returnerer
   kategorier og poster med deres relationer, uden summer. Indtægter og
   Udgifter er to faste typer, men kategorierne oprettes af brugerne.
