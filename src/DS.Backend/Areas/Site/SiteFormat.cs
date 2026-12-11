@@ -1,4 +1,5 @@
 using System.Globalization;
+using DS.Domain.Models;
 
 namespace DS.Backend.Areas.Site
 {
@@ -36,6 +37,21 @@ namespace DS.Backend.Areas.Site
             var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), DanishTime);
 
             return local.ToString("dddd d. MMMM 'kl.' HH.mm", Danish);
+        }
+
+        public static string DistrictName(District? district)
+        {
+            return district switch
+            {
+                District.FIONIA => "Fionia",
+                District.DANEHOF => "Danehof",
+                _ => ""
+            };
+        }
+
+        public static string OpenSpots(int count)
+        {
+            return count == 1 ? "1 ledig plads" : $"{count} ledige pladser";
         }
 
         public static string IsoDate(DateTime? utc)

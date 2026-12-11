@@ -3,17 +3,19 @@ using DS.Application.Services.Users;
 using DS.Domain;
 using DS.Domain.DTOs;
 using DS.Domain.Models;
+using DS.Backend.Areas.Site;
 using DS.Backend.Extensions;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace DS.Backend.Controllers.ApiControllers
 {
     [Authorize(Roles = nameof(AppRoles.UsersView))]
     [Route("/api/v1/user")]
-    public class UserApiController(UserService userService, AccessTokenService accessTokenService, UserManager<User> userManager, IAntiforgery antiforgery) : Controller
+    public class UserApiController(UserService userService, AccessTokenService accessTokenService, UserManager<User> userManager, IAntiforgery antiforgery, IOutputCacheStore outputCache) : Controller
     {
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -43,6 +45,7 @@ namespace DS.Backend.Controllers.ApiControllers
             if (string.IsNullOrWhiteSpace(data.Id)) return BadRequest("Bruger-id er påkrævet.");
 
             var result = await userService.UpdateUser(data);
+            await outputCache.ClearSiteCacheAsync(HttpContext.RequestAborted);
 
             return this.ToActionResult(result);
         }
@@ -54,6 +57,7 @@ namespace DS.Backend.Controllers.ApiControllers
             if (data == null) return BadRequest("Invalid request body.");
 
             var result = await userService.UpdateProfilePicture(userManager.GetUserId(User), id, data);
+            await outputCache.ClearSiteCacheAsync(HttpContext.RequestAborted);
 
             return this.ToActionResult(result);
         }
@@ -101,6 +105,7 @@ namespace DS.Backend.Controllers.ApiControllers
         public async Task<IActionResult> DeleteUser(string id)
         {
             var result = await userService.DeleteUser(id);
+            await outputCache.ClearSiteCacheAsync(HttpContext.RequestAborted);
 
             return this.ToActionResult(result);
         }

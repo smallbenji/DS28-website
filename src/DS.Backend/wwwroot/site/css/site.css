@@ -298,6 +298,43 @@ h2.venstre { text-align: left; }
 .søg-form .knap { padding: 8px 14px; font-size: 14px; box-shadow: none; }
 .søg { flex: 1; min-width: 0; font: inherit; padding: 9px 14px; border: 3px solid var(--mørkebrun); border-radius: 8px; background: #fff; color: var(--mørkebrun); }
 .antal { font-size: 14px; color: var(--mellembrun); margin: -12px 0 18px; }
+
+.stab-filtre { justify-content: center; margin: 0 0 34px; }
+.stab-væg {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 40px 28px; align-items: start;
+  padding: 44px 34px 40px; border: 4px solid var(--mørkebrun); border-radius: 14px;
+  background: repeating-linear-gradient(180deg, var(--træ) 0 58px, var(--træ-mørk) 58px 61px);
+  box-shadow: inset 0 0 0 6px rgba(90, 50, 16, .15);
+}
+.plakat {
+  position: relative; background: var(--pergament-lys); border: 3px solid var(--mørkebrun); border-radius: 4px;
+  padding: 18px 16px 16px; text-align: center; box-shadow: 0 8px 0 rgba(90, 50, 16, .55);
+  transform: rotate(-1.2deg); transition: transform .15s;
+}
+.plakat:nth-child(3n+2) { transform: rotate(1deg); }
+.plakat:nth-child(3n) { transform: rotate(-.4deg); }
+.plakat:hover { transform: rotate(0) translateY(-4px); }
+.plakat::before {
+  content: ""; position: absolute; top: -9px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%;
+  background: #8F959E; border: 3px solid var(--mørkebrun);
+}
+.foto { position: relative; aspect-ratio: 4 / 5; border: 3px solid var(--mørkebrun); background: linear-gradient(160deg, var(--pergament) 0%, var(--træ) 130%); }
+.foto .portræt { width: 100%; height: 100%; object-fit: cover; }
+.initialer { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--western); font-size: 58px; color: var(--træ-mørk); }
+.badge { position: absolute; right: -16px; bottom: -16px; width: 64px; height: 64px; }
+.plakat h2 { font-family: var(--slab); font-weight: 700; font-size: 19px; line-height: 1.2; margin: 24px 0 4px; text-align: center; }
+.titel { margin: 0; color: var(--rust); font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.distrikt { margin: 2px 0 0; font-size: 14px; color: var(--mellembrun); }
+.wanted { background: var(--pergament); border-style: dashed; }
+.wanted-top { margin: -4px 0 10px; font-family: var(--western); font-size: 36px; line-height: 1; letter-spacing: .04em; }
+.wanted .initialer { font-size: 80px; }
+.wanted .knap { margin-top: 14px; }
+.stab-cta {
+  margin: 56px auto 0; max-width: 760px; text-align: center; background: var(--babyblå);
+  border: 3px solid var(--mørkebrun); border-radius: 14px; padding: 28px 24px;
+}
+.stab-cta h2 { margin-bottom: 6px; }
+.stab-cta p { margin: 0 0 18px; }
 .katalog-gitter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .aktivitet {
   display: flex; flex-direction: column; background: var(--pergament-lys); border: 3px solid var(--mørkebrun); border-radius: 6px;
@@ -443,6 +480,16 @@ h2.venstre { text-align: left; }
   .genveje-gitter { grid-template-columns: 1fr; }
   .datoer { grid-template-columns: 1fr 1fr; row-gap: 22px; }
   .datoer::before { display: none; }
+  .stab-filtre { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin: 0 -20px 26px; padding: 0 20px 6px; }
+  .stab-filtre a { flex-shrink: 0; }
+  .stab-væg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 16px; padding: 30px 14px 26px; }
+  .plakat { padding: 14px 10px 12px; }
+  .initialer { font-size: 42px; }
+  .badge { width: 48px; height: 48px; right: -12px; bottom: -12px; }
+  .plakat h2 { font-size: 16px; margin-top: 18px; overflow-wrap: anywhere; }
+  .titel { text-transform: none; letter-spacing: 0; overflow-wrap: anywhere; }
+  .distrikt { font-size: 13px; }
+  .wanted-top { font-size: 26px; }
 }
 
 @media (max-width: 520px) {

@@ -1,0 +1,105 @@
+@model DS.Backend.Areas.Site.Models.StaffPageViewModel
+@{
+    ViewData["Title"] = "Mød staben";
+    var staffUrl = "/" + SiteNavigation.StaffPath;
+    var volunteerUrl = "/" + SiteNavigation.Contact.Path + "#frivillig";
+    string FilterUrl(string key) => key == null ? staffUrl : $"{staffUrl}?omraade={Uri.EscapeDataString(key)}";
+    var shownAreas = Model.Areas.Where(area => Model.SelectedArea == null || area.Key == Model.SelectedArea).ToList();
+}
+<section class="sidebanner">
+    <div class="sidebanner-kort">
+        <h1>Mød staben</h1>
+        <p class="brødkrumme"><a href="/">Forside</a> · Mød staben</p>
+    </div>
+</section>
+
+<div class="planke"></div>
+
+<section>
+    <div class="indhold">
+        @{ ViewData["DefaultIntro"] = "Staben er allerede i fuld gang med forberedelserne til DS28. Her er folkene bag lejren."; }
+        <partial name="_SpecialIntro" model="Model.Intro" view-data="ViewData" />
+
+        @if (Model.Areas.Count == 0)
+        {
+            <p class="underrubrik">Staben bliver præsenteret her snart. Kig forbi igen senere.</p>
+        }
+        else
+        {
+            @if (Model.Areas.Count > 1)
+            {
+                <nav class="filtre stab-filtre" aria-label="Vis udvalg">
+                    <a href="@FilterUrl(null)" aria-current="@(Model.SelectedArea == null ? "page" : null)">Alle</a>
+                    @foreach (var area in Model.Areas)
+                    {
+                        <a href="@FilterUrl(area.Key)" aria-current="@(area.Key == Model.SelectedArea ? "page" : null)">@area.Name</a>
+                    }
+                </nav>
+            }
+
+            <div class="stab-væg">
+                @foreach (var area in shownAreas)
+                {
+                    var logoUrl = area.LogoPublicId == null ? null : $"{Links.Hq}/api/v1/files/public/{area.LogoPublicId}";
+                    foreach (var member in area.Members)
+                    {
+                        var district = SiteFormat.DistrictName(member.District);
+                        <article class="plakat">
+                            <div class="foto">
+                                @if (member.PicturePublicId != null)
+                                {
+                                    <img class="portræt" src="@staffUrl/billede/@member.PicturePublicId" alt="Billede af @member.Name" loading="lazy">
+                                }
+                                else
+                                {
+                                    <span class="initialer" aria-hidden="true">@member.Initials</span>
+                                }
+                                @if (logoUrl != null)
+                                {
+                                    <img class="badge" src="@logoUrl" alt="@area.Name">
+                                }
+                            </div>
+                            <h2>@member.Name</h2>
+                            @if (!string.IsNullOrWhiteSpace(member.Title))
+                            {
+                                <p class="titel">@member.Title</p>
+                            }
+                            @if (district.Length > 0)
+                            {
+                                <p class="distrikt">@district</p>
+                            }
+                        </article>
+                    }
+                    if (area.OpenSpots is int openSpots)
+                    {
+                        <article class="plakat wanted">
+                            <p class="wanted-top">Wanted</p>
+                            <div class="foto">
+                                <span class="initialer" aria-hidden="true">?</span>
+                                @if (logoUrl != null)
+                                {
+                                    <img class="badge" src="@logoUrl" alt="">
+                                }
+                            </div>
+                            <h2>@area.Name</h2>
+                            <p class="titel">@SiteFormat.OpenSpots(openSpots)</p>
+                            @if (Model.ContactPublished)
+                            {
+                                <a class="knap knap-primær" href="@volunteerUrl">Er dette dig?</a>
+                            }
+                        </article>
+                    }
+                }
+            </div>
+        }
+
+        @if (Model.ContactPublished)
+        {
+            <div class="stab-cta">
+                <h2>Vi søger frivillige</h2>
+                <p>Har du lyst til at være med? Skriv til os, så fortæller vi om opgaverne.</p>
+                <a class="knap knap-primær" href="/@SiteNavigation.Contact.Path">Skriv til os</a>
+            </div>
+        }
+    </div>
+</section>
