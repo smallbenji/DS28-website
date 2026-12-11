@@ -88,6 +88,14 @@ const moduleItems = computed<NavigationMenuItem[]>(() => {
         }
     ];
 
+    if (hasAppRole(AppRole.FinanceView)) {
+        items.push({
+            label: "Økonomi",
+            icon: "i-lucide-calculator",
+            to: "/finance"
+        });
+    }
+
     if (hasAppRole(AppRole.BoardView)) {
         const onMyCards = route.path.startsWith("/board/mine");
         items.push({
