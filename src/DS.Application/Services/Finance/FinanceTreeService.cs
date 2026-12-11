@@ -8,7 +8,7 @@ namespace DS.Application.Services.Finance
     public class FinanceTreeService(IDataDbContext dataDb)
     {
         private const int MaxNameLength = 160;
-        private const decimal MaxAmount = 999_999_999_999.99m;
+        private const decimal MaxStoredAmountDkk = 999_999_999_999.99m;
 
         public async Task<FinanceTreeDto> GetTree(CancellationToken cancellationToken)
         {
@@ -134,7 +134,7 @@ namespace DS.Application.Services.Finance
             !string.IsNullOrWhiteSpace(name) && name.Trim().Length <= MaxNameLength;
 
         private static bool IsValidAmount(decimal? amount) =>
-            amount is not decimal value || (value >= -MaxAmount && value <= MaxAmount && decimal.Round(value, 2) == value);
+            amount is not decimal value || (value >= -MaxStoredAmountDkk && value <= MaxStoredAmountDkk && decimal.Round(value, 2) == value);
 
         private static bool IsValidEntry(string name, decimal? budgetDkk, decimal? actualDkk) =>
             IsValidName(name) && IsValidAmount(budgetDkk) && IsValidAmount(actualDkk);
