@@ -2,12 +2,61 @@ using DS.Domain.Models;
 
 namespace DS.Domain.DTOs
 {
-    public record FinanceCategoryDto(int Id, FinanceKind Kind, int? ParentId, string Name, long Version);
-    public record FinanceEntryDto(int Id, int CategoryId, int? ActivityId, string Name, decimal? BudgetDkk, decimal? ActualDkk, long Version);
-    public record FinanceTreeDto(IReadOnlyList<FinanceCategoryDto> Categories, IReadOnlyList<FinanceEntryDto> Entries);
+    public class FinanceCategoryDto
+    {
+        public int Id { get; set; }
+        public FinanceKind Kind { get; set; }
+        public int? ParentId { get; set; }
+        public string Name { get; set; }
+        public long Version { get; set; }
+    }
 
-    public record FinanceCategoryCreateDto(FinanceKind Kind, int? ParentId, string Name);
-    public record FinanceCategoryUpdateDto(string Name, long Version);
-    public record FinanceEntryCreateDto(int CategoryId, int? ActivityId, string Name, decimal? BudgetDkk, decimal? ActualDkk);
-    public record FinanceEntryUpdateDto(int? ActivityId, string Name, decimal? BudgetDkk, decimal? ActualDkk, long Version);
+    public class FinanceEntryDto
+    {
+        public int Id { get; set; }
+        public int CategoryId { get; set; }
+        public int? ActivityId { get; set; }
+        public string Name { get; set; }
+        public decimal? BudgetDkk { get; set; }
+        public decimal? ActualDkk { get; set; }
+        public long Version { get; set; }
+    }
+
+    public class FinanceTreeDto
+    {
+        public IReadOnlyList<FinanceCategoryDto> Categories { get; set; } = [];
+        public IReadOnlyList<FinanceEntryDto> Entries { get; set; } = [];
+    }
+
+    public class FinanceCategoryCreateDto
+    {
+        public FinanceKind Kind { get; set; }
+        public int? ParentId { get; set; }
+        public string Name { get; set; }
+    }
+
+    public class FinanceCategoryUpdateDto
+    {
+        public string Name { get; set; }
+        public long Version { get; set; }
+    }
+
+    public class FinanceEntryCreateDto
+    {
+        public int CategoryId { get; set; }
+        public int? ActivityId { get; set; }
+        public string Name { get; set; }
+        public decimal? BudgetDkk { get; set; }
+        public decimal? ActualDkk { get; set; }
+    }
+
+    public class FinanceEntryUpdateDto
+    {
+        public int? ActivityId { get; set; }
+        public string Name { get; set; }
+        public decimal? BudgetDkk { get; set; }
+        public decimal? ActualDkk { get; set; }
+        public long Version { get; set; }
+    }
+
 }

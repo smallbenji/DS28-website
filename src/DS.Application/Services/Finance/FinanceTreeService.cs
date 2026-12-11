@@ -13,13 +13,29 @@ namespace DS.Application.Services.Finance
         public async Task<FinanceTreeDto> GetTree(CancellationToken cancellationToken)
         {
             var entries = await dataDb.FinanceEntries.AsNoTracking().OrderBy(x => x.Id)
-                .Select(x => new FinanceEntryDto(x.Id, x.CategoryId, x.ActivityId, x.Name, x.BudgetDkk, x.ActualDkk, x.Version))
+                .Select(x => new FinanceEntryDto
+                {
+                    Id = x.Id,
+                    CategoryId = x.CategoryId,
+                    ActivityId = x.ActivityId,
+                    Name = x.Name,
+                    BudgetDkk = x.BudgetDkk,
+                    ActualDkk = x.ActualDkk,
+                    Version = x.Version,
+                })
                 .ToListAsync(cancellationToken);
             var categories = await dataDb.FinanceCategories.AsNoTracking().OrderBy(x => x.Id)
-                .Select(x => new FinanceCategoryDto(x.Id, x.Kind, x.ParentId, x.Name, x.Version))
+                .Select(x => new FinanceCategoryDto
+                {
+                    Id = x.Id,
+                    Kind = x.Kind,
+                    ParentId = x.ParentId,
+                    Name = x.Name,
+                    Version = x.Version,
+                })
                 .ToListAsync(cancellationToken);
 
-            return new FinanceTreeDto(categories, entries);
+            return new FinanceTreeDto { Categories = categories, Entries = entries };
         }
 
         public async Task<ServiceResult<FinanceCategoryDto>> CreateCategory(FinanceCategoryCreateDto data, CancellationToken cancellationToken)
@@ -146,9 +162,25 @@ namespace DS.Application.Services.Finance
             new(ServiceOutcome.Conflict, "Posten eller kategorien er ændret. Hent den seneste version og prøv igen.");
 
         private static ServiceResult<FinanceCategoryDto> CategoryResult(FinanceCategory category) =>
-            new(ServiceOutcome.Success, new FinanceCategoryDto(category.Id, category.Kind, category.ParentId, category.Name, category.Version));
+            new(ServiceOutcome.Success, new FinanceCategoryDto
+            {
+                Id = category.Id,
+                Kind = category.Kind,
+                ParentId = category.ParentId,
+                Name = category.Name,
+                Version = category.Version,
+            });
 
         private static ServiceResult<FinanceEntryDto> EntryResult(FinanceEntry entry) =>
-            new(ServiceOutcome.Success, new FinanceEntryDto(entry.Id, entry.CategoryId, entry.ActivityId, entry.Name, entry.BudgetDkk, entry.ActualDkk, entry.Version));
+            new(ServiceOutcome.Success, new FinanceEntryDto
+            {
+                Id = entry.Id,
+                CategoryId = entry.CategoryId,
+                ActivityId = entry.ActivityId,
+                Name = entry.Name,
+                BudgetDkk = entry.BudgetDkk,
+                ActualDkk = entry.ActualDkk,
+                Version = entry.Version,
+            });
     }
 }
