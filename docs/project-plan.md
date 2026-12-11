@@ -189,4 +189,5 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
 | Frontend, navigation, søgning, PWA, rolletjek | [features/frontend.md](features/frontend.md) | DS-94, DS-145, DS-165 |
 | Offentlig hjemmeside i HQ (erstatter WordPress) | [features/website.md](features/website.md) | DS-161 til DS-170, DS-175 til DS-177, DS-9 |
 | Databaseskema | [database.md](database.md) | DS-117 |
-| Kort, pull requests, udgivelse og deploy | [AGENTS.md](../AGENTS.md) | |
+| Kort, pull requests, udgivelse og deploy | [AGENTS.md](../AGENTS.md) | DS-24 |
+| Opsætning og drift af produktiondeploy | [deploy.md](deploy.md) | DS-24 |
