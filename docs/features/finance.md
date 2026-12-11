@@ -13,7 +13,8 @@ HQ.
   skrivebeskyttet på aktivitetsdashboardet. Der er ingen brugerflade til at
   tildele budgetter.
 - Spejdernes deltagelsesdage registreres i den endelige tilmelding.
-- Lejrchef og kasserer har `FinanceView` og `FinanceManage`. Kasserer har
+- Systemadministrator, lejrchef og kasserer har `FinanceView` og
+  `FinanceManage`. Kasserer har
   også `ActivityView` og `ExportsView`, men ikke `ActivityAdmin`. Der er
   endnu ingen økonomiposter eller faktureringsoversigt.
 - Deltagerpriserne for hel uge, halv uge og enkelte dage ligger i
@@ -59,6 +60,9 @@ HQ.
 - 2026-11-23, DS-72: Spejdere uden deltagelsesdage tæller ikke med i
   deltagerbetaling og faktureringsoversigt, men vises som "N spejdere mangler
   dage" pr. gruppe (DS-80, DS-81).
+
+- 2026-12-11, DS-188: Systemadministrator får også `FinanceView` og
+  `FinanceManage`. De øvrige gruppers rettigheder ændres ikke.
 
 ## Åbne spørgsmål
 

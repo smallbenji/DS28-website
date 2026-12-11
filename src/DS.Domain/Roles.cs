@@ -100,6 +100,9 @@ namespace DS.Domain
 
                     nameof(AppRoles.BoardView),
                     nameof(AppRoles.BoardViewAll),
+
+                    nameof(AppRoles.FinanceView),
+                    nameof(AppRoles.FinanceManage),
                 ]
             },
             {
