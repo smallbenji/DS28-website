@@ -393,7 +393,7 @@ namespace DS.Application.Services.Boards
             {
                 var next = await dataDb.WorkItemDependencies
                     .AsNoTracking()
-                    .Where(dependency => frontier.Contains(dependency.WorkItemId))
+                    .Where(dependency => frontier.Contains(dependency.WorkItemId) && dependency.DependsOnWorkItem.DeletedAt == null)
                     .Select(dependency => dependency.DependsOnWorkItemId)
                     .Distinct()
                     .ToListAsync();
@@ -830,7 +830,8 @@ namespace DS.Application.Services.Boards
             var hasCards = await dataDb.BoardCards.AnyAsync(card => card.ColumnId == columnId);
             if (hasCards) return new ServiceResult(ServiceOutcome.Invalid, "Kolonnen indeholder kort og kan ikke slettes.");
 
-            dataDb.BoardColumns.Remove(column);
+            column.DeletedAt = DateTime.UtcNow;
+            column.UpdatedAt = DateTime.UtcNow;
             await dataDb.SaveChangesAsync();
             await boardEvents.BoardChanged(id);
 
@@ -1134,24 +1135,20 @@ namespace DS.Application.Services.Boards
                 .FirstOrDefaultAsync(card => card.BoardId == id && card.WorkItemId == workItemId);
             if (card == null) return new ServiceResult(ServiceOutcome.NotFound);
 
-            dataDb.BoardCards.Remove(card);
+            var epicCards = await dataDb.BoardCards
+                .Where(candidate => candidate.EpicBoardCardId == card.Id)
+                .ToListAsync();
+            foreach (var epicCard in epicCards) epicCard.EpicBoardCardId = null;
+
+            card.DeletedAt = DateTime.UtcNow;
             await dataDb.SaveChangesAsync();
 
-            var relatedWorkItemIds = new List<int>();
             var stillPlaced = await dataDb.BoardCards.AnyAsync(candidate => candidate.WorkItemId == workItemId);
             if (!stillPlaced)
             {
                 var item = await dataDb.WorkItems.FirstOrDefaultAsync(candidate => candidate.Id == workItemId && candidate.DeletedAt == null);
                 if (item != null)
                 {
-                    var dependencies = await dataDb.WorkItemDependencies
-                        .Where(dependency => dependency.WorkItemId == workItemId || dependency.DependsOnWorkItemId == workItemId)
-                        .ToListAsync();
-                    relatedWorkItemIds = dependencies
-                        .Select(dependency => dependency.WorkItemId == workItemId ? dependency.DependsOnWorkItemId : dependency.WorkItemId)
-                        .ToList();
-
-                    dataDb.WorkItemDependencies.RemoveRange(dependencies);
                     item.DeletedAt = DateTime.UtcNow;
                     item.UpdatedAt = DateTime.UtcNow;
                     await dataDb.SaveChangesAsync();
@@ -1159,7 +1156,7 @@ namespace DS.Application.Services.Boards
             }
 
             await boardEvents.BoardChanged(id);
-            await NotifyBoardsWithCardsAsync([workItemId, .. relatedWorkItemIds]);
+            await NotifyBoardsWithCardAsync(workItemId);
 
             return new ServiceResult(ServiceOutcome.Success);
         }

@@ -324,7 +324,7 @@ const tools = [
     },
     {
         name: "delete_card",
-        description: "Remove a DS28 card from a board. The card itself is soft-deleted when this was its last board.",
+        description: "Remove a DS28 card from a board. The placement is soft-deleted and kept as history, and so is the card itself when this was its last board.",
         inputSchema: {
             type: "object",
             properties: {

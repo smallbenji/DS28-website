@@ -24,8 +24,17 @@ arbejdsgangen for kort i udviklingen står i [AGENTS.md](../../AGENTS.md).
   Samme kort kan være i gang på én tavle og færdigt på en anden.
 - Kortnummeret `DS-<id>` er `work_item.id` og vises på tavlen og i
   kortdialogen. Nye kort får nummer, når de er oprettet.
-- Fjernes kortet fra sin sidste tavle, soft-slettes det. Nye tavler får
-  kolonnerne Backlog, I gang og Færdig, og nøglen udledes af titlen.
+- Fjernes kortet fra en tavle, soft-slettes placeringen. Kolonne, position,
+  tags, PR-links og epic bevares på den. Fjernes kortet fra sin sidste tavle,
+  soft-slettes kortet også, og ansvarlige, klarmeldinger og afhængigheder
+  bevares. Slettede kort og placeringer vises ingen steder i HQ, API eller MCP
+  og kan kun læses i databasen.
+- Lægges et kort igen på en tavle, det er fjernet fra, får det en ny placering
+  uden de gamle tags og PR-links. Den gamle bliver liggende som historik.
+- En kolonne kan kun slettes, når den ikke har aktive kort, og soft-slettes, så
+  slettede placeringer stadig peger på den kolonne, de lå i.
+- Nye tavler får kolonnerne Backlog, I gang og Færdig, og nøglen udledes af
+  titlen.
 - `work_item_link` kan pege på domæneobjekter (`entity_type`, `entity_id`),
   men ingen kilde er koblet på, og kort seedes ikke fra domænet.
 
@@ -138,8 +147,9 @@ arbejdsgangen for kort i udviklingen står i [AGENTS.md](../../AGENTS.md).
   markering og spærrer ingen flytning.
 - `BoardService` afviser afhængighed af kortet selv og ringe. Skjulte kort
   vises kun med nummer og færdig-status. Oprettelse kræver, at man kan
-  redigere det ventende kort og se det andet. Soft delete fjerner
-  afhængighederne.
+  redigere det ventende kort og se det andet. Afhængigheder til og fra
+  slettede kort bevares i databasen, men vises ikke og tæller ikke med, når
+  der tjekkes for ringe.
 - Kortsøgningen (`GET /api/v1/boards/cards/search`) finder ikke-slettede kort
   på synlige tavler, højst 10.
 
@@ -205,7 +215,7 @@ tavleindstillingerne. Deaktivering skjuler data uden at slette dem og afviser
 - **Epics:** et kort markeret som epic (`board_card.is_epic`); andre kort på
   samme tavle kan høre til én epic (`epic_board_card_id`). Kun ét niveau, og
   epic og kort skal være på samme tavle. Fjernes markeringen eller epic'en,
-  slippes kortene. Serveren beregner fremdrift (færdige af alle). Epics står i
+  slippes de aktive kort. Serveren beregner fremdrift (færdige af alle). Epics står i
   de normale kolonner og flyttes manuelt til Færdig. Tavle-menuen har et
   overblik over epics, og kortdialogen viser epic'ens kort.
 - DS28 IT-tavlen er inddelt i epics efter område (DS-17, DS-107, DS-108,
@@ -272,6 +282,10 @@ tavleindstillingerne. Deaktivering skjuler data uden at slette dem og afviser
 - 2026-12-04, DS-149: »Mine kort« flyttes ind som underpunkt under »Tavler« i
   sidebaren sammen med »Alle tavler«. Afløser DS-139's eget menupunkt ved
   siden af »Tavler«.
+- 2026-12-16, DS-190: Kort soft-slettes med placering, tags, PR-links og
+  afhængigheder, fordi et slettet kort kan være historik. Afløser, at
+  placeringen og afhængighederne blev slettet helt. Kolonner soft-slettes også,
+  fordi slettede placeringer peger på dem.
 
 ## Åbne spørgsmål
 
@@ -293,8 +307,10 @@ tavleindstillingerne. Deaktivering skjuler data uden at slette dem og afviser
 - Skal adressen også ændres, når kortdialogen åbnes på tavlen (fx
   `?card=142`), eller er fuldskærmssiden nok? DS-120 byggede kun siden.
 - Automatisk kobling af release-tags til merges eller deploys er ikke afklaret.
-- Ikke med i første version af afhængigheder: notifikationer, andre
-  relationstyper og gendannelse af slettede kort. Kommentarer, checklister og
+- Skal slettede kort kunne ses og gendannes i HQ, og i så fald af hvem? DS-190
+  bevarer kun data.
+- Ikke med i første version af afhængigheder: notifikationer og andre
+  relationstyper. Kommentarer, checklister og
   vedhæftninger er udskudt.
 - Samtidige ændringer af afhængigheder og epics er ikke beskyttet mod ringe
   eller dobbelte epic-relationer.
@@ -309,6 +325,7 @@ tavleindstillingerne. Deaktivering skjuler data uden at slette dem og afviser
 - `src/DS.Backend/services/BoardEventPublisher.cs`
 - `src/DS.Domain/Migrations/015_boards.sql`
 - `src/DS.Domain/Migrations/039_board_card_epics.sql`
+- `src/DS.Domain/Migrations/048_board_card_soft_delete.sql`
 - `src/DS.Frontend/src/Views/Boards.vue`
 - `src/DS.Frontend/src/Views/BoardDetail.vue`
 - `src/DS.Frontend/src/Views/BoardCardPage.vue`

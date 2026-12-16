@@ -254,7 +254,7 @@ namespace DS.Backend.Mcp
         }
 
         [McpServerTool(Name = "delete_card")]
-        [Description("Remove a DS28 card from a board. The card itself is soft-deleted when this was its last board.")]
+        [Description("Remove a DS28 card from a board. The placement is soft-deleted and kept as history, and so is the card itself when this was its last board.")]
         public async Task<string> DeleteCard(
             [Description("Board id from list_boards.")] int boardId,
             [Description("Card number from DS-<id>, for example 42 for DS-42.")] int cardId)

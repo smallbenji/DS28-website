@@ -12,7 +12,8 @@ public class BoardCardConfiguration : IEntityTypeConfiguration<BoardCard>
         builder.HasKey(x => x.Id);
 
         builder.HasIndex(x => new { x.WorkItemId, x.BoardId })
-            .IsUnique();
+            .IsUnique()
+            .HasFilter("deleted_at IS NULL");
 
         builder.HasIndex(x => x.BoardId);
 
