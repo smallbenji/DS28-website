@@ -58,7 +58,7 @@ public class BoardMember
     public User User { get; set; }
 }
 
-public class BoardColumn : IAuditableEntity
+public class BoardColumn : IAuditableEntity, ISoftDeleteable
 {
     public int Id { get; set; }
     public int BoardId { get; set; }
@@ -70,6 +70,7 @@ public class BoardColumn : IAuditableEntity
 
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
+    public DateTime? DeletedAt { get; set; }
 }
 
 public class WorkItem : IAuditableEntity, ISoftDeleteable
@@ -112,7 +113,7 @@ public class WorkItemDependency
     public WorkItem DependsOnWorkItem { get; set; }
 }
 
-public class BoardCard
+public class BoardCard : ISoftDeleteable
 {
     public List<BoardCardPullRequest> PullRequests { get; set; } = [];
     public List<BoardCardTag> Tags { get; set; } = [];
@@ -127,6 +128,7 @@ public class BoardCard
     public bool IsEpic { get; set; }
     public int? EpicBoardCardId { get; set; }
     public BoardCard EpicBoardCard { get; set; }
+    public DateTime? DeletedAt { get; set; }
 }
 
 public class BoardCardPullRequest

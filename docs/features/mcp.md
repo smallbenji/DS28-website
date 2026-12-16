@@ -42,7 +42,7 @@ ansvarlige, PR-links), står kun i [AGENTS.md](../../AGENTS.md).
   opdatering; `[]` rydder den aktuelle placerings tags. `update_tag` med tom
   `color` fjerner farven.
 - `move_card` flytter inden for samme tavle, som standard bagerst.
-  `delete_card` fjerner placeringen og soft-sletter kortet, hvis det var den
+  `delete_card` soft-sletter placeringen, og kortet selv, hvis det var den
   sidste.
 - `get_board` viser kolonner, farver, tags, ansvarlige med »(klarmeldt)«,
   »venter på« og »blokerer« (skjulte kort som »(skjult kort)«), PR-links og

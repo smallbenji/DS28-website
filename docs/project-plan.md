@@ -147,7 +147,8 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
 **Funktioner**
 
 - Board: oprydning af døde domænelinks, "smart boards", visning af hvem der
-  klarmeldte for en anden, og om kortdialogen også skal ændre adressen.
+  klarmeldte for en anden, om kortdialogen også skal ændre adressen, og om
+  slettede kort skal kunne ses og gendannes (DS-190).
   ([boards.md](features/boards.md))
 - Mine kort (DS-139): skjules klarmeldte og færdige kort som standard,
   hvilken tavle åbnes et kort på flere tavler på, og skal menupunktet vise
@@ -177,7 +178,7 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
 | Login, OpenIddict, antiforgery, adgangstokens, hærdning | [security.md](security.md) | DS-36, DS-91, DS-144, DS-163, DS-164 |
 | Roller, brugere, impersonation, profil, login, notifikationer | [features/access-and-users.md](features/access-and-users.md) | DS-64, DS-65, DS-84, DS-85, DS-144 |
 | Stillinger og organisationsdiagram | [features/organization.md](features/organization.md) | DS-89, DS-144, DS-176 |
-| Tavler og kort | [features/boards.md](features/boards.md) | DS-27, DS-35, DS-40, DS-50, DS-56 til DS-62, DS-87, DS-88, DS-99 til DS-104, DS-109, DS-119, DS-120, DS-121, DS-122, DS-139 til DS-142, DS-149 |
+| Tavler og kort | [features/boards.md](features/boards.md) | DS-27, DS-35, DS-40, DS-50, DS-56 til DS-62, DS-87, DS-88, DS-99 til DS-104, DS-109, DS-119, DS-120, DS-121, DS-122, DS-139 til DS-142, DS-149, DS-190 |
 | MCP og CLI til tavler | [features/mcp.md](features/mcp.md) | DS-33, DS-43, DS-67, DS-102, DS-143 |
 | Aktiviteter og godkendelse | [features/activities.md](features/activities.md) | DS-167 |
 | Grupper, forhåndstilmelding, endelig tilmelding, lejrdage | [features/groups-registration.md](features/groups-registration.md) | DS-72, DS-92, DS-96 |

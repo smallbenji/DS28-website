@@ -15,7 +15,8 @@ public class BoardColumnConfiguration : IEntityTypeConfiguration<BoardColumn>
         builder.HasKey(x => x.Id);
 
         builder.HasIndex(x => new { x.BoardId, x.Position })
-            .IsUnique();
+            .IsUnique()
+            .HasFilter("deleted_at IS NULL");
 
         builder.Property(x => x.Id)
             .UseIdentityAlwaysColumn();

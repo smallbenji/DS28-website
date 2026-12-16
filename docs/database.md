@@ -42,8 +42,9 @@ opretter schema `ds28`.
   query-filter `deleted_at IS NULL` på entiteten. Slettede rækker kan hentes med
   `IgnoreQueryFilters()`. Det gælder `scout_group`, `scout`, `activity_team`,
   `activity`, `activity_file`, `material`, `material_order`, `stored_file`,
-  `user_invitation`, `org_position`, `board`, `work_item` og `site_page`. Da rækken bliver
-  liggende, udløser en soft delete ikke databasens `ON DELETE`-regler.
+  `user_invitation`, `org_position`, `board`, `board_column`, `board_card`,
+  `work_item` og `site_page`. Da rækken bliver liggende, udløser en soft delete
+  ikke databasens `ON DELETE`-regler.
 - **Indeks og constraints**: almindelige indeks hedder `idx_<tabel>_...` eller
   `ix_<tabel>_...` (begge præfikser findes). Unikke indeks og constraints med
   eksplicit navn hedder `uq_`, unikke udtryksindeks `ux_`, alternative nøgler
@@ -1387,8 +1388,9 @@ En tavle.
 redigere og invitere eksisterende brugere; SysAdmin og CampAdmin har samme
 adgang til alle ikke-slettede tavler uden medlemskab. En soft delete af en
 tavle sætter kun `deleted_at`; `board_color`, `board_member`, `board_column`,
-`board_card` og `work_item_link` bevares. De slettes hårdt, når de fjernes
-enkeltvis eller via `ON DELETE CASCADE` fra en hårdt slettet tavle eller et
+`board_card` og `work_item_link` bevares. Kolonner og placeringer soft-slettes,
+når de fjernes enkeltvis. Farver, medlemskaber og links slettes hårdt enkeltvis,
+og alle slettes via `ON DELETE CASCADE` fra en hårdt slettet tavle eller et
 hårdt slettet kort.
 
 **Soft delete:** ja.
@@ -1444,14 +1446,17 @@ En kolonne på en tavle.
 | `is_done_column` | `BOOLEAN` | nej | `FALSE` | |
 | `created_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
 | `updated_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+| `deleted_at` | `TIMESTAMPTZ` | ja | | |
 
-**Nøgler og indeks:** `board_column_pkey` (`id`); unik
-`board_column_board_id_position_key` (`board_id, position`).
+**Nøgler og indeks:** `board_column_pkey` (`id`); unikt partielt indeks
+`uq_board_column_board_id_position` (`board_id, position`) `WHERE deleted_at IS
+NULL`.
 
 **Regler i koden:** `is_done_column` markerer de kolonner, der tæller som
-færdige, så "færdig" gælder pr. tavle.
+færdige, så "færdig" gælder pr. tavle. En kolonne kan kun slettes, når ingen
+aktive placeringer bruger den.
 
-**Soft delete:** nej.
+**Soft delete:** ja, så slettede placeringer beholder deres kolonne.
 
 ### `board_tag`
 
@@ -1495,8 +1500,8 @@ Et kort med indhold, der deles af alle kortets tavleplaceringer.
 
 **Regler:** `color` har ingen standardværdi; `NULL` betyder ingen farve.
 Farven tilhører kortet, ikke dets tavleplacering, og refererer ikke til
-`board_color`. Når et kort soft-slettes, slettes dets rækker i
-`work_item_dependency` hårdt i samme transaktion.
+`board_color`. Når et kort soft-slettes, bevares dets rækker i
+`work_item_assignee`, `work_item_link` og `work_item_dependency`.
 
 **Soft delete:** ja.
 
@@ -1562,7 +1567,8 @@ At kortet `work_item_id` venter på kortet `depends_on_work_item_id`.
 til opslag af de kort, et kort blokerer.
 
 **Regler i koden:** ringe på tværs af flere rækker afvises i koden, ikke i
-databasen. Relationen tilhører kortet, ikke en tavleplacering.
+databasen. Relationen tilhører kortet, ikke en tavleplacering. Rækker til og
+fra soft-slettede kort bevares, men vises ikke og indgår ikke i ringtjekket.
 
 **Soft delete:** nej.
 
@@ -1579,10 +1585,12 @@ En placering af et `work_item` på en tavle.
 | `position` | `INTEGER` | nej | | |
 | `is_epic` | `BOOLEAN` | nej | `FALSE` | |
 | `epic_board_card_id` | `INTEGER` | ja | `ck_board_card_epic_not_self`: `epic_board_card_id <> id` | FK `board_card.id`, SET NULL |
+| `deleted_at` | `TIMESTAMPTZ` | ja | | |
 
-**Nøgler og indeks:** `board_card_pkey` (`id`); unik
-`board_card_work_item_id_board_id_key` (`work_item_id, board_id`), så et kort
-højst har én placering pr. tavle; alternativ nøgle `ak_board_card_board_id_id`
+**Nøgler og indeks:** `board_card_pkey` (`id`); unikt partielt indeks
+`uq_board_card_work_item_id_board_id` (`work_item_id, board_id`) `WHERE
+deleted_at IS NULL`, så et kort højst har én aktiv placering pr. tavle;
+alternativ nøgle `ak_board_card_board_id_id`
 (`board_id, id`) til `board_card_tag`; `ix_board_card_board_id` (`board_id`);
 `ix_board_card_column_id` (`column_id`); `ix_board_card_epic_board_card_id`
 (`epic_board_card_id`) til opslag af en epics kort.
@@ -1591,13 +1599,13 @@ højst har én placering pr. tavle; alternativ nøgle `ak_board_card_board_id_id
 
 - At `column_id` tilhører samme tavle som placeringen, håndhæves i koden.
 - `is_epic` markerer placeringen som epic, og `epic_board_card_id` peger på
-  den epic, placeringen hører til. `SET NULL` slipper kortene, når epic'ens
-  placering slettes. At epic og kort ligger på samme tavle, at målet er
+  den epic, placeringen hører til. Når epic'ens placering soft-slettes,
+  sætter koden feltet til `NULL` på de aktive kort under den. At epic og kort ligger på samme tavle, at målet er
   markeret som epic, og at der kun er ét niveau, håndhæves i koden. Begge
   kolonner bruges kun på udviklertavler; deaktivering af udviklerfunktionen
   bevarer værdierne.
 
-**Soft delete:** nej.
+**Soft delete:** ja. Tags og PR-links på placeringen bevares.
 
 ### `board_card_tag`
 
@@ -1615,8 +1623,8 @@ som forhindrer dobbelt tildeling; `ix_board_card_tag_board_id_board_card_id`
 (`board_id, board_tag_id`).
 
 **Regler:** de sammensatte fremmednøgler gør, at databasen afviser tildeling
-af et tag fra en anden tavle. Sletning af en tagdefinition eller en placering
-fjerner dens tildelinger; et delt `work_item` bevares.
+af et tag fra en anden tavle. Sletning af en tagdefinition fjerner dens
+tildelinger, også på soft-slettede placeringer.
 
 **Soft delete:** nej.
 
