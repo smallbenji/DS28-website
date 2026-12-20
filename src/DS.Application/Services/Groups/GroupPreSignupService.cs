@@ -26,11 +26,8 @@ namespace DS.Application.Services.Groups
                 return new GroupPreSignupResult(GroupPreSignupOutcome.NotFound, "Gruppen blev ikke fundet. Kontrollér gruppenummeret.");
             }
 
-            var hasUsers = await dataDb.Users.AnyAsync(u => u.Group != null && u.Group.Id == groupId);
-            if (hasUsers)
-            {
-                return new GroupPreSignupResult(GroupPreSignupOutcome.Conflict, "Gruppen er allerede forhåndstilmeldt. Log ind eller kontakt gruppens kontaktperson.");
-            }
+            var lockMessage = await GetLockMessage(group);
+            if (lockMessage != null) return new GroupPreSignupResult(GroupPreSignupOutcome.Conflict, lockMessage);
 
             return new GroupPreSignupResult(GroupPreSignupOutcome.Success, Details: new GroupPreSignupDetails(
                 group.Id,
@@ -55,8 +52,8 @@ namespace DS.Application.Services.Groups
                 .SingleOrDefaultAsync(g => g.Id == data.GroupId);
             if (group == null) return new GroupPreSignupResult(GroupPreSignupOutcome.NotFound, "Gruppen blev ikke fundet. Kontrollér gruppenummeret.");
 
-            var hasUsers = await dataDb.Users.AnyAsync(u => u.Group != null && u.Group.Id == group.Id);
-            if (hasUsers) return new GroupPreSignupResult(GroupPreSignupOutcome.Conflict, "Gruppen er allerede forhåndstilmeldt. Log ind eller kontakt gruppens kontaktperson.");
+            var lockMessage = await GetLockMessage(group);
+            if (lockMessage != null) return new GroupPreSignupResult(GroupPreSignupOutcome.Conflict, lockMessage);
 
             var user = new User
             {
@@ -87,7 +84,8 @@ namespace DS.Application.Services.Groups
                         Trop = data.Trop,
                         Senior = data.Senior,
                         Rover = data.Rover,
-                        Leader = data.Leader
+                        Leader = data.Leader,
+                        SignedUpByUserId = user.Id
                     });
                 }
                 else
@@ -99,6 +97,7 @@ namespace DS.Application.Services.Groups
                     group.PreSignup.Senior = data.Senior;
                     group.PreSignup.Rover = data.Rover;
                     group.PreSignup.Leader = data.Leader;
+                    group.PreSignup.SignedUpByUserId = user.Id;
                 }
 
                 await dataDb.SaveChangesAsync();
@@ -113,6 +112,27 @@ namespace DS.Application.Services.Groups
             }
 
             return new GroupPreSignupResult(GroupPreSignupOutcome.Success, NewUser: user);
+        }
+
+        private async Task<string> GetLockMessage(Group group)
+        {
+            var userIds = await dataDb.Users
+                .Where(u => u.Group != null && u.Group.Id == group.Id)
+                .Select(u => u.Id)
+                .ToListAsync();
+
+            var isSignedUp = group.PreSignup != null
+                && userIds.Count > 0
+                && (group.PreSignup.HasParticipants() || userIds.Contains(group.PreSignup.SignedUpByUserId));
+            if (isSignedUp) return "Gruppen er allerede forhåndstilmeldt. Log ind, eller bed en fra gruppen om at invitere dig.";
+
+            var hasRegistrations = await dataDb.Scouts.AnyAsync(s => s.GroupId == group.Id)
+                || await dataDb.Patrols.AnyAsync(p => p.GroupId == group.Id);
+            if (!hasRegistrations) return null;
+
+            return userIds.Count > 0
+                ? "Gruppen er allerede i gang med tilmeldingen. Log ind, eller bed en fra gruppen om at invitere dig."
+                : "Gruppen er allerede i gang med tilmeldingen. Kontakt lejrens ledelse for at få adgang.";
         }
     }
 }

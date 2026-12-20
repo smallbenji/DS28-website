@@ -39,11 +39,20 @@ aktivitetsønskerunde og aktivitetstilmelding for grupper.
 - Det offentlige flow `/group-pre-signup` starter med et gruppenummer, gemmer
   `GroupPreSignup` for syv aldersgrupper, opretter en bruger og logger ind på
   `/group`. Det sker i en transaktion med rækkelåse.
-- Har gruppen allerede en forhåndstilmelding (fx oprettet af staben), men
-  ingen bruger, kan flowet oprette gruppens første bruger med tallene
-  forudfyldt. Så snart en bruger er tilknyttet, spærres flowet for gruppen.
+- En tilknyttet bruger, fx en frivillig, spærrer ikke i sig selv flowet.
+  Flowet er spærret for gruppen, når ét af disse er opfyldt:
+  - Gruppen har en bruger og en forhåndstilmelding med mere end 0 deltagere.
+  - Brugeren, der gennemførte flowet (`signed_up_by_user_id`), er stadig i
+    gruppen, også når alle tal er 0. Tallene rettes så efter login.
+  - Gruppen har spejdere eller patruljer. Ellers kunne et gruppenummer alene
+    give adgang til spejdernes navne og fødselsdatoer.
+- Har gruppen en forhåndstilmelding, men ingen bruger, kan flowet oprette
+  gruppens første bruger med tallene forudfyldt.
+- Beskeden ved spærring henviser til login eller en invitation fra gruppen, og
+  til lejrens ledelse, når gruppen ingen brugere har.
 - `/group/pre-signup` lader gruppens medlemmer redigere tallene. Mangler en
-  forhåndstilmelding, oprettes en tom. Brugere uden gruppe får ikke adgang.
+  forhåndstilmelding, vises 0, og rækken oprettes først, når der gemmes.
+  Brugere uden gruppe får ikke adgang.
 - Når forhåndstilmeldingen er lukket, blokerer backenden både nye
   tilmeldinger og ændringer af tal. Eksisterende tilmeldinger kan ses.
 
@@ -92,8 +101,10 @@ aktivitetsønskerunde og aktivitetstilmelding for grupper.
 
 ## Beslutninger
 
-- 2026-09-29: Gruppemedlemmer uden forhåndstilmelding får oprettet en tom.
-  Det offentlige flow kan oprette en gruppes første bruger én gang.
+- 2026-12-16, DS-191: Det offentlige flow spærres af en reel
+  forhåndstilmelding og ikke af, at gruppen har en bruger. Visning af
+  forhåndstilmeldingen opretter ikke en tom række. Afløser beslutningen fra
+  2026-09-29 om begge dele.
 - 2026-09-30: Nye lejrindstillinger starter med begge tilmeldinger lukket.
   Overgangen fra v0.1.6 bevarede de eksisterende værdier.
 - 2026-10-02: Endelig tilmelding med spejdere og patruljer.
