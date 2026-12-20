@@ -521,6 +521,12 @@ databasen, men har ingen tilsvarende entitet i `DataDbContext`.
   aktivitetsreferencer er indekserede. Endelig sletning af en aktivitet
   nulstiller referencen; kategorier med børn eller poster er beskyttede mod
   sletning. Der gemmes ingen summer; `NULL` er forskelligt fra nul.
+  `is_participant_payment` er en påkrævet bool med standardværdien `FALSE`,
+  som markerer posten med deltagerbetaling. Et unikt partielt indeks
+  (`uq_finance_entry_participant_payment`, `WHERE is_participant_payment`)
+  tillader højst én markeret post, og check-constrainten
+  `ck_finance_entry_participant_payment_actual` kræver, at `actual_dkk` er
+  `NULL` på den, fordi realiseret beregnes ved læsning.
 
 ## Materialer
 

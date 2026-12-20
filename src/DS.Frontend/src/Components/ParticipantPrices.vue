@@ -42,6 +42,7 @@ import { getErrorMessage } from "@/lib/api";
 import { useNotify } from "@/lib/notify";
 
 defineProps<{ canEdit: boolean }>();
+const emit = defineEmits<{ saved: [] }>();
 
 const service = new ParticipantPriceService();
 const notify = useNotify();
@@ -81,6 +82,7 @@ async function save() {
     try {
         Object.assign(prices, await service.update({ ...prices }));
         notify.success("Priserne er gemt.");
+        emit("saved");
     } catch (e) {
         error.value = getErrorMessage(e, "Priserne kunne ikke gemmes.");
     } finally {

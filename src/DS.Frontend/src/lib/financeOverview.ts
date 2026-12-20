@@ -1,4 +1,4 @@
-import type { FinanceCategoryDto, FinanceEntryDto, FinanceKind, FinanceTreeDto } from "@/Services/FinanceTreeService";
+import type { FinanceCategoryDto, FinanceEntryDto, FinanceKind, FinanceParticipantPaymentDto, FinanceTreeDto } from "@/Services/FinanceTreeService";
 
 interface Amounts {
     budget: number | null;
@@ -10,6 +10,7 @@ export interface FinanceOverviewRow extends Amounts {
     name: string;
     depth: number;
     category: boolean;
+    participantPayment: FinanceParticipantPaymentDto | null;
 }
 
 interface FinanceBranch extends Amounts {
@@ -66,6 +67,7 @@ export function financeOverview(tree: FinanceTreeDto) {
             name: entry.name,
             depth: depth + 1,
             category: false,
+            participantPayment: entry.participantPayment,
             budget: toOre(entry.budgetDkk),
             actual: toOre(entry.actualDkk)
         }));
@@ -75,6 +77,7 @@ export function financeOverview(tree: FinanceTreeDto) {
             name: category.name,
             depth,
             category: true,
+            participantPayment: null,
             ...amounts
         };
 
@@ -91,6 +94,7 @@ export function financeOverview(tree: FinanceTreeDto) {
     return {
         income,
         expense,
+        participantPaymentEntry: tree.entries.find(entry => entry.participantPayment !== null) ?? null,
         result: {
             budget: income.budget === null || expense.budget === null ? null : income.budget - expense.budget,
             actual: income.actual === null || expense.actual === null ? null : income.actual - expense.actual
