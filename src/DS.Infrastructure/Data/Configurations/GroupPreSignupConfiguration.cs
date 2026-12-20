@@ -26,6 +26,12 @@ public class GroupPreSignupConfiguration : IEntityTypeConfiguration<GroupPreSign
         builder.HasIndex(x => x.GroupId)
             .IsUnique();
 
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(x => x.SignedUpByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
+        builder.HasIndex(x => x.SignedUpByUserId);
+
         builder.Property(x => x.Id)
             .UseIdentityAlwaysColumn();
 

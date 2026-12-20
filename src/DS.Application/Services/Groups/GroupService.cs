@@ -18,16 +18,7 @@ namespace DS.Application.Services.Groups
                 .SingleOrDefaultAsync(u => u.Id == userId);
             if (user?.Group == null) return new ServiceResult(ServiceOutcome.NotFound, "Din bruger er ikke tilknyttet en gruppe.");
 
-            var signup = user.Group.PreSignup;
-            if (signup == null)
-            {
-                signup = new GroupPreSignup
-                {
-                    GroupId = user.Group.Id
-                };
-                dataDb.GroupPreSignups.Add(signup);
-                await dataDb.SaveChangesAsync();
-            }
+            var signup = user.Group.PreSignup ?? new GroupPreSignup();
 
             return new ServiceResult<object>(ServiceOutcome.Success, new
             {
@@ -46,12 +37,12 @@ namespace DS.Application.Services.Groups
                 return new ServiceResult(ServiceOutcome.Conflict, "Forhåndstilmeldingen er lukket. Deltagerantallene kan ikke ændres.");
             }
 
-            var user = await userManager.Users
-                .Include(u => u.Group).ThenInclude(g => g.PreSignup)
-                .SingleOrDefaultAsync(u => u.Id == userId);
+            var user = await userManager.GetUserWithGroupAsync(userId);
             if (user?.Group == null) return new ServiceResult(ServiceOutcome.NotFound, "Din bruger er ikke tilknyttet en gruppe.");
 
-            var signup = user.Group.PreSignup;
+            await dataDb.LockGroupForUpdateAsync(user.Group.Id);
+
+            var signup = await dataDb.GroupPreSignups.SingleOrDefaultAsync(s => s.GroupId == user.Group.Id);
             if (signup == null)
             {
                 signup = new GroupPreSignup

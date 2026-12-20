@@ -189,4 +189,10 @@ public class GroupPreSignup
     public int Senior { get; set; }
     public int Rover { get; set; }
     public int Leader { get; set; }
+    public string SignedUpByUserId { get; set; }
+
+    public bool HasParticipants()
+    {
+        return Beaver > 0 || Wolf > 0 || Junior > 0 || Trop > 0 || Senior > 0 || Rover > 0 || Leader > 0;
+    }
 }

@@ -80,6 +80,7 @@ erDiagram
     group_pre_signup {
         int id PK
         int group_id FK, UK
+        text signed_up_by_user_id FK
     }
     camp_day {
         int id PK
@@ -98,6 +99,7 @@ erDiagram
     scout_group ||--o{ scout : "RESTRICT"
     scout_group ||--o{ patrol : "CASCADE"
     scout_group ||--o| group_pre_signup : "CASCADE"
+    asp_net_users |o--o{ group_pre_signup : "signed_up_by, SET NULL"
     scout ||--o{ patrol_membership : "CASCADE"
     patrol ||--o{ patrol_membership : "CASCADE"
     scout ||--o{ scout_camp_day : "CASCADE"
@@ -194,10 +196,15 @@ Gruppens forhåndstilmelding: forventet antal pr. gren.
 | `senior` | `INTEGER` | nej | `0`, CHECK `>= 0` | |
 | `rover` | `INTEGER` | nej | `0`, CHECK `>= 0` | |
 | `leader` | `INTEGER` | nej | `0`, CHECK `>= 0` | |
+| `signed_up_by_user_id` | `TEXT` | ja | | FK `asp_net_users.id`, SET NULL |
 
 **Nøgler og indeks:** `group_pre_signup_pkey` (`id`); unik
 `group_pre_signup_group_id_key` (`group_id`), så en gruppe har højst én
-forhåndstilmelding.
+forhåndstilmelding; `idx_group_pre_signup_signed_up_by_user_id`
+(`signed_up_by_user_id`).
+
+**Regler:** `signed_up_by_user_id` er brugeren, der blev oprettet gennem det
+offentlige flow. Den er `NULL`, når tallene er gemt i HQ af et gruppemedlem.
 
 **Soft delete:** nej.
 
