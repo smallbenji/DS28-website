@@ -41,6 +41,11 @@ const routes: RouteRecordRaw[] = [
                 meta: { pageTitle: "Økonomi", requiredRole: AppRole.FinanceView }
             },
             {
+                path: "material",
+                component: () => import("@/Views/Materials.vue"),
+                meta: { pageTitle: "Materialer", requiredRole: AppRole.MaterialView }
+            },
+            {
                 path: "admin",
                 component: () => import("@/Views/Admin.vue"),
                 meta: { pageTitle: "Admin", requiredRole: AppRole.AdminAccess }

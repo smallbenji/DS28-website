@@ -7,6 +7,7 @@ export const AppGroup = {
     FinanceAdmin: "FinanceAdmin",
     PRAdmin: "PRAdmin",
     FoodAdmin: "FoodAdmin",
+    MaterialAdmin: "MaterialAdmin",
     PersonalAssistant: "PersonalAssistant",
     User: "User",
     McpUser: "McpUser"
@@ -49,8 +50,7 @@ export const AppRole = {
     HangfireManage: "HangfireManage",
 
     MaterialView: "MaterialView",
-    MaterialCreate: "MaterialCreate",
-    MaterialDelete: "MaterialDelete",
+    MaterialManage: "MaterialManage",
 
     FinanceView: "FinanceView",
     FinanceManage: "FinanceManage"

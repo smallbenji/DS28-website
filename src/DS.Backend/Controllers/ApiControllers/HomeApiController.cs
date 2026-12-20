@@ -44,6 +44,14 @@ namespace DS.Backend.Controllers.ApiControllers
 
                 new()
                 {
+                    Title = "Materialer",
+                    Url = "/material",
+                    Icon = ["box"],
+                    RequiredRole = nameof(AppRoles.MaterialView)
+                },
+
+                new()
+                {
                     Title = "Organisation",
                     Url = "/org",
                     Icon = ["sitemap"],
@@ -79,7 +87,6 @@ namespace DS.Backend.Controllers.ApiControllers
                 },
 
                 // Not in use
-                // new() { Title = "Materialesystem", Url = "#", Icon = ["fa-solid fa-cart-plus"], RequiredRole = nameof(AppRoles.GroupsDelete) },
                 // new() { Title = "Tilmeldingssystem", Url = "#", Icon = ["fa-solid fa-plus-circle"] },
                 // new() { Title = "Grafana", Url = "#", Icon = ["fa-solid fa-arrow-trend-up"] },
             ];

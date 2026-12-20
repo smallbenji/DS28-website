@@ -96,6 +96,14 @@ const moduleItems = computed<NavigationMenuItem[]>(() => {
         });
     }
 
+    if (hasAppRole(AppRole.MaterialView)) {
+        items.push({
+            label: "Materialer",
+            icon: "i-lucide-package",
+            to: "/material"
+        });
+    }
+
     if (hasAppRole(AppRole.BoardView)) {
         const onMyCards = route.path.startsWith("/board/mine");
         items.push({

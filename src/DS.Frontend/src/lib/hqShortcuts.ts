@@ -3,6 +3,7 @@ import type { HQPanelEntryDto } from "@/types";
 const lucideIcons: Record<string, string> = {
     gear: "i-lucide-settings",
     calculator: "i-lucide-calculator",
+    box: "i-lucide-package",
     newspaper: "i-lucide-newspaper",
     sitemap: "i-lucide-network",
     "table-columns": "i-lucide-columns-3",
@@ -18,7 +19,7 @@ const lucideIcons: Record<string, string> = {
     "list-check": "i-lucide-list-checks"
 };
 
-const appPaths = ["/activity", "/finance", "/admin", "/admin/user", "/admin/groups", "/admin/camp-settings", "/admin/exports", "/admin/jobs", "/admin/google", "/admin/openiddict", "/org", "/board", "/group"];
+const appPaths = ["/activity", "/finance", "/material", "/admin", "/admin/user", "/admin/groups", "/admin/camp-settings", "/admin/exports", "/admin/jobs", "/admin/google", "/admin/openiddict", "/org", "/board", "/group"];
 
 export interface HqShortcut {
     title: string;
