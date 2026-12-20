@@ -123,7 +123,7 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
   standardvalgene for de nye flag?
   ([groups-registration.md](features/groups-registration.md))
 - Regler fra deltagelsesdage til pris, ledere og hjælperes deltagelse og
-  kassererens øvrige behov (DS-79, DS-80, DS-97, DS-4).
+  kassererens øvrige behov (DS-80, DS-97, DS-4).
   ([finance.md](features/finance.md))
 - Hjemmesiden: kanonisk værtsnavn, hvem der ud over WordPress-rollerne må
   redigere, kategorier eller tags på nyheder og hvor tilmeldingens datoer

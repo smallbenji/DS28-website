@@ -3,8 +3,9 @@
 ## Status
 
 Økonomitræets database, API og læsevisning er implementeret (DS-74, DS-76).
-Redigering, automatisk beregnede poster og faktureringsoversigten er ikke
-bygget endnu (DS-17).
+Deltagerpriserne redigeres under Økonomi (DS-79). Redigering af træet,
+automatisk beregnede poster og faktureringsoversigten er ikke bygget endnu
+(DS-17).
 Deltagelsesdage (DS-72) er beskrevet i
 [groups-registration.md](groups-registration.md). Aktiviteternes budget ligger
 fortsat i `activity_budget` og er skrivebeskyttet i HQ.
@@ -32,9 +33,11 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
   del af API'et endnu (DS-77).
 - Deltagerpriserne for hel uge, halv uge og enkelte dage ligger i
   `participant_price` i hele kroner. En pris, der ikke er sat, findes ikke som
-  række. De redigeres i "Deltagerpriser" under lejrindstillingerne og via
-  `api/v1/participant-prices`, som kræver `AdminAccess`, og vises på
-  hjemmesiden med en prisberegner, se [website.md](website.md).
+  række og vises som "Ikke fastsat". De vises i "Deltagerpriser" nederst på
+  `/finance`, hvor brugere med `FinanceManage` kan rette dem. Brugere med kun
+  `FinanceView` ser dem uden at kunne rette. `GET api/v1/participant-prices`
+  kræver `FinanceView` og `PUT` kræver også `FinanceManage`. Priserne vises
+  på hjemmesiden med en prisberegner, se [website.md](website.md).
 - `Material.Price` er katalogvarens budgetpris pr. enhed som `decimal` og
   gemmes som `numeric(10, 2)`. Indkøb og materialeønskers priser er også
   `decimal`, se Materialer i [database.md](../database.md).
@@ -72,6 +75,12 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
   økonomimodulet, så hjemmesiden kan vise dem. Redigering kræver foreløbig
   `AdminAccess`. Overgangen til `FinanceManage` hører til deltagerprisflowet
   (DS-79).
+- 2026-12-20, DS-79: Deltagerpriserne flyttes fra lejrindstillingerne til
+  Økonomi og kræver `FinanceView` for at se og `FinanceManage` for at rette,
+  så kassereren kan rette dem. Afløser `AdminAccess` fra DS-167. Priserne
+  forbliver i hele kroner som besluttet i DS-167, ikke `decimal` som i det
+  oprindelige kort. Reglen fra deltagelsesdage til pristype er ikke en del af
+  DS-79 og afklares i DS-80.
 - 2026-11-23, DS-72: Spejdere uden deltagelsesdage tæller ikke med i
   deltagerbetaling og faktureringsoversigt, men vises som "N spejdere mangler
   dage" pr. gruppe (DS-80, DS-81).
@@ -84,9 +93,11 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 
 ## Åbne spørgsmål
 
-- Reglen fra deltagelsesdage til pris (DS-79, DS-80).
+- Reglen fra deltagelsesdage til pris: hvornår tæller en spejder som hel
+  uge, halv uge eller dage, og hvordan regnes skiftedagen (DS-80).
 - Registreres og betaler ledere og hjælpere (DS-97)?
-- Særlige priser for ledere eller aldersgrupper?
+- Særlige priser for ledere eller aldersgrupper? I dag findes kun de tre
+  pristyper.
 - Kassererens øvrige behov (DS-4).
 
 ## Kodehenvisninger
@@ -95,3 +106,7 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 - `src/DS.Domain/Migrations/038_scout_camp_days.sql`
 - `src/DS.Domain/Roles.cs`
 - `src/DS.Application/Services/Activities/ActivityService.cs`
+- `src/DS.Application/Services/Registration/ParticipantPriceService.cs`
+- `src/DS.Backend/Controllers/ApiControllers/ParticipantPriceApiController.cs`
+- `src/DS.Frontend/src/Components/ParticipantPrices.vue`
+- `src/DS.Frontend/src/Views/FinanceOverview.vue`

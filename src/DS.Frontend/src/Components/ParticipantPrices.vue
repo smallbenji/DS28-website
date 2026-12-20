@@ -20,13 +20,14 @@
                         :max="100000"
                         :format-options="{ style: 'currency', currency: 'DKK', maximumFractionDigits: 0 }"
                         placeholder="Ikke fastsat"
+                        :disabled="!canEdit"
                         class="w-full"
                         @update:model-value="(value: number | null) => prices[field.key] = value ?? null"
                     />
                 </UFormField>
             </div>
 
-            <div class="flex justify-end gap-2">
+            <div v-if="canEdit" class="flex justify-end gap-2">
                 <UButton color="neutral" variant="ghost" label="Ryd alle" :disabled="saving" @click="clearAll" />
                 <UButton type="submit" label="Gem priser" :loading="saving" />
             </div>
@@ -39,6 +40,8 @@ import { onMounted, reactive, ref } from "vue";
 import ParticipantPriceService, { type ParticipantPrices } from "@/Services/ParticipantPriceService";
 import { getErrorMessage } from "@/lib/api";
 import { useNotify } from "@/lib/notify";
+
+defineProps<{ canEdit: boolean }>();
 
 const service = new ParticipantPriceService();
 const notify = useNotify();
