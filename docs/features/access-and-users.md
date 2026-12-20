@@ -15,7 +15,7 @@ Stillinger står i [organization.md](organization.md), login og tokens i
 - `src/DS.Domain/Roles.cs` er kilden til de globale roller. `AppGroups` er
   Identity-roller og adgangsbundter (SysAdmin, CampAdmin, EventAdmin,
   ActivityAdmin, ActivityUser, FinanceAdmin, PRAdmin, FoodAdmin,
-  PersonalAssistant, User, McpUser). `AppRoles` er de fine-grained
+  MaterialAdmin, PersonalAssistant, User, McpUser). `AppRoles` er de fine-grained
   rettigheder, og `AppAccess.Matrix` fordeler dem på grupperne.
   `AppAccess.AssignableGroups` og `CanAssignRole` afgør, hvem der må tildele
   hvilke grupper.
@@ -36,6 +36,13 @@ Stillinger står i [organization.md](organization.md), login og tokens i
   `lib/permissions.ts`, se [frontend.md](frontend.md).
 - `McpUser` er en særskilt gruppe uden rettigheder i matricen. Den tildeles
   eksplicit og kan ikke arves gennem stillinger, se [mcp.md](mcp.md).
+- `MaterialAdmin` (Materialeansvarlig) har `MaterialView` og
+  `MaterialManage` og intet andet, så de materialeansvarlige får adgang uden
+  at være SysAdmin. SysAdmin har også begge. SysAdmin og CampAdmin kan
+  tildele gruppen. `MaterialView` giver menupunktet og HQ-genvejen
+  "Materialer" (`/material`) og `GET /api/v1/material`. `MaterialManage`
+  bruges endnu ikke af noget endpoint. Materialesystemet bygges i epicen
+  DS-129.
 - `AuditLogView` er tildelt SysAdmin og CampAdmin, men auditloggen findes
   ikke, se [admin-exports.md](admin-exports.md).
 
@@ -146,6 +153,10 @@ Stillinger står i [organization.md](organization.md), login og tokens i
   notifikationer, `userinfo`-roller og SysAdmins 2FA-krav. Afløser, at
   rolletildeling kun tjekkede direkte Identity-roller. `McpUser` er fortsat
   kun direkte.
+- 2026-12-20, DS-130: Ny global gruppe `MaterialAdmin` (Materialeansvarlig)
+  med `MaterialView` og `MaterialManage`. `MaterialManage` afløser
+  `MaterialCreate` og `MaterialDelete`, som ingen endpoints brugte. Den
+  dobbelte `MaterialDelete` hos SysAdmin er erstattet af `MaterialManage`.
 
 ## Åbne spørgsmål
 

@@ -13,7 +13,9 @@ Frontend i [AGENTS.md](../../AGENTS.md).
 
 - Indloggede sider bruger `DashboardLayout.vue` med sidebar, søgning,
   temavalg og brugermenu (»Min profil«, »Vis som …« for SysAdmin og »Log ud«).
-  Moduler vises i sidebaren efter rolle. "Hjemmeside" (`/site`) vises for
+  Moduler vises i sidebaren efter rolle. "Materialer" (`/material`) vises
+  for `MaterialView` og lister indtil videre de eksisterende materialer.
+  "Hjemmeside" (`/site`) vises for
   `WordPressEditor` og `WordPressAdmin`, og "Stabsliste"
   (`/site/stabsliste`) for `SiteStaffManage`. Har brugeren begge, er
   Stabsliste et underpunkt under Hjemmeside, se [website.md](website.md).

@@ -50,6 +50,7 @@ export const groupTitleLabels: Record<string, string> = {
     FinanceAdmin: 'Kasserer',
     PRAdmin: 'PR-ansvarlig',
     FoodAdmin: 'Madansvarlig',
+    MaterialAdmin: 'Materialeansvarlig',
     PersonalAssistant: 'Personlig assistent',
     User: 'Deltager'
 };

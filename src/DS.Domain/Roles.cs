@@ -10,6 +10,7 @@ namespace DS.Domain
         FinanceAdmin,
         PRAdmin,
         FoodAdmin,
+        MaterialAdmin,
         PersonalAssistant,
         User,
         McpUser,
@@ -51,8 +52,7 @@ namespace DS.Domain
         HangfireManage,
 
         MaterialView,
-        MaterialCreate,
-        MaterialDelete,
+        MaterialManage,
 
         FinanceView,
         FinanceManage,
@@ -95,8 +95,7 @@ namespace DS.Domain
                     nameof(AppRoles.HangfireManage),
 
                     nameof(AppRoles.MaterialView),
-                    nameof(AppRoles.MaterialDelete),
-                    nameof(AppRoles.MaterialDelete),
+                    nameof(AppRoles.MaterialManage),
 
                     nameof(AppRoles.BoardView),
                     nameof(AppRoles.BoardViewAll),
@@ -198,6 +197,13 @@ namespace DS.Domain
                 ]
             },
             {
+                AppGroups.MaterialAdmin,
+                [
+                    nameof(AppRoles.MaterialView),
+                    nameof(AppRoles.MaterialManage),
+                ]
+            },
+            {
                 AppGroups.PersonalAssistant,
                 [
                     nameof(AppRoles.OrgView),
@@ -226,6 +232,7 @@ namespace DS.Domain
                     AppGroups.FinanceAdmin,
                     AppGroups.PRAdmin,
                     AppGroups.FoodAdmin,
+                    AppGroups.MaterialAdmin,
                     AppGroups.PersonalAssistant,
                     AppGroups.User,
                     AppGroups.McpUser,
@@ -240,6 +247,7 @@ namespace DS.Domain
                     AppGroups.FinanceAdmin,
                     AppGroups.PRAdmin,
                     AppGroups.FoodAdmin,
+                    AppGroups.MaterialAdmin,
                     AppGroups.PersonalAssistant,
                     AppGroups.User,
                     AppGroups.McpUser,
@@ -279,6 +287,7 @@ namespace DS.Domain
                 AppGroups.FinanceAdmin => "Kasserer",
                 AppGroups.PRAdmin => "PR-ansvarlig",
                 AppGroups.FoodAdmin => "Madansvarlig",
+                AppGroups.MaterialAdmin => "Materialeansvarlig",
                 AppGroups.PersonalAssistant => "Personlig assistent",
                 AppGroups.User => "Deltager",
                 AppGroups.McpUser => "MCP-adgang",
