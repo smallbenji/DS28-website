@@ -5,25 +5,18 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DS.Application.Services.Finance
 {
-    public class FinanceTreeService(IDataDbContext dataDb)
+    public class FinanceTreeService(IDataDbContext dataDb, ParticipantBillingService billingService)
     {
         private const int MaxNameLength = 160;
         private const decimal MaxStoredAmountDkk = 999_999_999_999.99m;
+        private const string ParticipantPaymentActualMessage = "Realiseret på deltagerbetaling beregnes ud fra tilmeldingen og kan ikke rettes.";
 
         public async Task<FinanceTreeDto> GetTree(CancellationToken cancellationToken)
         {
-            var entries = await dataDb.FinanceEntries.AsNoTracking().OrderBy(x => x.Id)
-                .Select(x => new FinanceEntryDto
-                {
-                    Id = x.Id,
-                    CategoryId = x.CategoryId,
-                    ActivityId = x.ActivityId,
-                    Name = x.Name,
-                    BudgetDkk = x.BudgetDkk,
-                    ActualDkk = x.ActualDkk,
-                    Version = x.Version,
-                })
-                .ToListAsync(cancellationToken);
+            var entries = await dataDb.FinanceEntries.AsNoTracking().OrderBy(x => x.Id).ToListAsync(cancellationToken);
+            var participantPayment = entries.Any(x => x.IsParticipantPayment)
+                ? await GetParticipantPaymentTotals(cancellationToken)
+                : null;
             var categories = await dataDb.FinanceCategories.AsNoTracking().OrderBy(x => x.Id)
                 .Select(x => new FinanceCategoryDto
                 {
@@ -35,7 +28,11 @@ namespace DS.Application.Services.Finance
                 })
                 .ToListAsync(cancellationToken);
 
-            return new FinanceTreeDto { Categories = categories, Entries = entries };
+            return new FinanceTreeDto
+            {
+                Categories = categories,
+                Entries = entries.Select(entry => ToEntryDto(entry, participantPayment)).ToList(),
+            };
         }
 
         public async Task<ServiceResult<FinanceCategoryDto>> CreateCategory(FinanceCategoryCreateDto data, CancellationToken cancellationToken)
@@ -78,15 +75,27 @@ namespace DS.Application.Services.Finance
         public async Task<ServiceResult<FinanceEntryDto>> CreateEntry(FinanceEntryCreateDto data, CancellationToken cancellationToken)
         {
             if (!IsValidEntry(data.Name, data.BudgetDkk, data.ActualDkk)) return InvalidEntry();
+            if (data.IsParticipantPayment && data.ActualDkk != null) return new ServiceResult(ServiceOutcome.Invalid, ParticipantPaymentActualMessage);
 
-            if (!await dataDb.FinanceCategories.AnyAsync(x => x.Id == data.CategoryId, cancellationToken))
-            {
-                return new ServiceResult(ServiceOutcome.Invalid, "Vælg en eksisterende kategori.");
-            }
+            var categoryKind = await dataDb.FinanceCategories
+                .Where(x => x.Id == data.CategoryId)
+                .Select(x => (FinanceKind?)x.Kind)
+                .SingleOrDefaultAsync(cancellationToken);
+            if (categoryKind == null) return new ServiceResult(ServiceOutcome.Invalid, "Vælg en eksisterende kategori.");
 
             if (!await ActivityExists(data.ActivityId, cancellationToken))
             {
                 return new ServiceResult(ServiceOutcome.Invalid, "Vælg en eksisterende aktivitet.");
+            }
+
+            if (data.IsParticipantPayment)
+            {
+                if (categoryKind != FinanceKind.Income)
+                {
+                    return new ServiceResult(ServiceOutcome.Invalid, "Deltagerbetaling skal ligge under indtægter.");
+                }
+
+                if (await dataDb.FinanceEntries.AnyAsync(x => x.IsParticipantPayment, cancellationToken)) return ParticipantPaymentExists();
             }
 
             var entry = new FinanceEntry
@@ -96,12 +105,20 @@ namespace DS.Application.Services.Finance
                 Name = data.Name.Trim(),
                 BudgetDkk = data.BudgetDkk,
                 ActualDkk = data.ActualDkk,
+                IsParticipantPayment = data.IsParticipantPayment,
             };
 
             dataDb.FinanceEntries.Add(entry);
-            await dataDb.SaveChangesAsync(cancellationToken);
+            try
+            {
+                await dataDb.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException) when (data.IsParticipantPayment)
+            {
+                return ParticipantPaymentExists();
+            }
 
-            return EntryResult(entry);
+            return await EntryResult(entry, cancellationToken);
         }
 
         public async Task<ServiceResult<FinanceEntryDto>> UpdateEntry(int id, FinanceEntryUpdateDto data, CancellationToken cancellationToken)
@@ -111,6 +128,7 @@ namespace DS.Application.Services.Finance
             var entry = await dataDb.FinanceEntries.SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
             if (entry == null) return new ServiceResult(ServiceOutcome.NotFound);
             if (entry.Version != data.Version) return VersionConflict();
+            if (entry.IsParticipantPayment && data.ActualDkk != null) return new ServiceResult(ServiceOutcome.Invalid, ParticipantPaymentActualMessage);
 
             if (entry.ActivityId != data.ActivityId && !await ActivityExists(data.ActivityId, cancellationToken))
             {
@@ -123,7 +141,7 @@ namespace DS.Application.Services.Finance
             entry.ActualDkk = data.ActualDkk;
             entry.Version++;
 
-            return await SaveUpdate(cancellationToken) ? EntryResult(entry) : VersionConflict();
+            return await SaveUpdate(cancellationToken) ? await EntryResult(entry, cancellationToken) : VersionConflict();
         }
 
         private async Task<bool> SaveUpdate(CancellationToken cancellationToken)
@@ -137,6 +155,13 @@ namespace DS.Application.Services.Finance
             {
                 return false;
             }
+        }
+
+        private async Task<ParticipantBillingLineDto> GetParticipantPaymentTotals(CancellationToken cancellationToken)
+        {
+            var billing = await billingService.GetBilling(cancellationToken);
+
+            return billing.Totals;
         }
 
         private Task<bool> ActivityExists(int? id, CancellationToken cancellationToken)
@@ -158,6 +183,9 @@ namespace DS.Application.Services.Finance
         private static ServiceResult InvalidEntry() =>
             new(ServiceOutcome.Invalid, "Angiv et gyldigt navn, højst to decimaler pr. beløb og en version ved ændringer.");
 
+        private static ServiceResult ParticipantPaymentExists() =>
+            new(ServiceOutcome.Conflict, "Der findes allerede en post med deltagerbetaling.");
+
         private static ServiceResult VersionConflict() =>
             new(ServiceOutcome.Conflict, "Posten eller kategorien er ændret. Hent den seneste version og prøv igen.");
 
@@ -171,16 +199,34 @@ namespace DS.Application.Services.Finance
                 Version = category.Version,
             });
 
-        private static ServiceResult<FinanceEntryDto> EntryResult(FinanceEntry entry) =>
-            new(ServiceOutcome.Success, new FinanceEntryDto
+        private async Task<ServiceResult<FinanceEntryDto>> EntryResult(FinanceEntry entry, CancellationToken cancellationToken)
+        {
+            var participantPayment = entry.IsParticipantPayment ? await GetParticipantPaymentTotals(cancellationToken) : null;
+
+            return new(ServiceOutcome.Success, ToEntryDto(entry, participantPayment));
+        }
+
+        private static FinanceEntryDto ToEntryDto(FinanceEntry entry, ParticipantBillingLineDto participantPayment)
+        {
+            var isParticipantPayment = entry.IsParticipantPayment && participantPayment != null;
+
+            return new FinanceEntryDto
             {
                 Id = entry.Id,
                 CategoryId = entry.CategoryId,
                 ActivityId = entry.ActivityId,
                 Name = entry.Name,
                 BudgetDkk = entry.BudgetDkk,
-                ActualDkk = entry.ActualDkk,
+                ActualDkk = isParticipantPayment ? participantPayment.TotalAmountDkk : entry.ActualDkk,
+                ParticipantPayment = isParticipantPayment
+                    ? new FinanceParticipantPaymentDto
+                    {
+                        IsMissingPrice = participantPayment.IsMissingPrice,
+                        ScoutsWithoutDays = participantPayment.ScoutsWithoutDays,
+                    }
+                    : null,
                 Version = entry.Version,
-            });
+            };
+        }
     }
 }

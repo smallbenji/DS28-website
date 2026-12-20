@@ -1,4 +1,4 @@
-import { apiGet } from "@/lib/api";
+import { apiGet, apiPost } from "@/lib/api";
 
 export type FinanceKind = "Income" | "Expense";
 
@@ -10,6 +10,11 @@ export interface FinanceCategoryDto {
     version: number;
 }
 
+export interface FinanceParticipantPaymentDto {
+    isMissingPrice: boolean;
+    scoutsWithoutDays: number;
+}
+
 export interface FinanceEntryDto {
     id: number;
     categoryId: number;
@@ -17,6 +22,7 @@ export interface FinanceEntryDto {
     name: string;
     budgetDkk: number | null;
     actualDkk: number | null;
+    participantPayment: FinanceParticipantPaymentDto | null;
     version: number;
 }
 
@@ -25,8 +31,32 @@ export interface FinanceTreeDto {
     entries: FinanceEntryDto[];
 }
 
+export interface FinanceEntryCreateDto {
+    categoryId: number;
+    name: string;
+    budgetDkk: number | null;
+    actualDkk: number | null;
+    isParticipantPayment: boolean;
+}
+
+function toEntry(entry: FinanceEntryDto): FinanceEntryDto {
+    return {
+        ...entry,
+        participantPayment: entry.participantPayment && {
+            isMissingPrice: entry.participantPayment.isMissingPrice,
+            scoutsWithoutDays: Number(entry.participantPayment.scoutsWithoutDays)
+        }
+    };
+}
+
 export default class FinanceTreeService {
     async getTree(): Promise<FinanceTreeDto> {
-        return await apiGet<FinanceTreeDto>("/api/v1/finance/tree");
+        const tree = await apiGet<FinanceTreeDto>("/api/v1/finance/tree");
+
+        return { ...tree, entries: tree.entries.map(toEntry) };
+    }
+
+    async createEntry(data: FinanceEntryCreateDto): Promise<FinanceEntryDto> {
+        return toEntry(await apiPost<FinanceEntryDto>("/api/v1/finance/tree/entries", data));
     }
 }

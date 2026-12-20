@@ -26,6 +26,7 @@ namespace DS.Domain.Models
         public string Name { get; set; }
         public decimal? BudgetDkk { get; set; }
         public decimal? ActualDkk { get; set; }
+        public bool IsParticipantPayment { get; set; }
         public long Version { get; set; } = 1;
     }
 }

@@ -3,10 +3,10 @@
 ## Status
 
 Økonomitræets database, API og læsevisning er implementeret (DS-74, DS-76).
-Deltagerpriserne redigeres under Økonomi (DS-79), og faktureringsoversigten
-pr. gruppe er bygget (DS-81). Redigering af træet og automatisk beregnede
-poster, herunder deltagerbetaling som indtægt (DS-80), er ikke bygget endnu
-(DS-17).
+Deltagerpriserne redigeres under Økonomi (DS-79), faktureringsoversigten
+pr. gruppe er bygget (DS-81), og deltagerbetaling kan stå som en beregnet
+indtægt i træet (DS-80). Redigering af træet i HQ (DS-77) og forventet
+materialeforbrug (DS-82) er ikke bygget endnu.
 Deltagelsesdage (DS-72) er beskrevet i
 [groups-registration.md](groups-registration.md). Aktiviteternes budget ligger
 fortsat i `activity_budget` og er skrivebeskyttet i HQ.
@@ -28,6 +28,8 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 - API'et `GET /api/v1/finance/tree` kræver `FinanceView` og returnerer
   kategorier og poster med deres relationer, uden summer. Indtægter og
   Udgifter er to faste typer, men kategorierne oprettes af brugerne.
+  Realiseret på posten med deltagerbetaling udfyldes ved læsning, se
+  nedenfor.
   `POST`/`PUT` på `categories` og `entries` kræver også
   `FinanceManage`. En ændring kræver den senest læste version og afvises
   med en konflikt ved samtidige ændringer. Flytning og sortering er ikke
@@ -47,8 +49,8 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 - `GET /api/v1/finance/billing` kræver `FinanceView` og returnerer kun antal
   og beløb pr. gruppe (gruppenummer, navn og distrikt), aldrig spejdernes
   navne eller andre persondata. Beregningen ligger i
-  `ParticipantBillingService.GetBilling`, som også skal bruges til
-  deltagerbetaling som indtægt (DS-80).
+  `ParticipantBillingService.GetBilling`, som også giver deltagerbetalingen i
+  økonomitræet (DS-80).
 - Hver spejder med mindst én deltagelsesdag får en pristype ud fra sine dage
   sammenlignet med lejrdagene, i denne rækkefølge: præcis alle lejrdage er
   hel uge, præcis dagene i 1. halvdel (1. halvdel og skiftedag) eller præcis
@@ -64,6 +66,31 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
   ufuldstændig. En pristype uden deltagere giver 0 kr.
 - Kun grupper med mindst én spejder vises. Soft-slettede grupper og spejdere
   tæller ikke med. Excel-udtræk og selve faktureringen er ude af scope.
+- Højst én post i træet er markeret som deltagerbetaling
+  (`finance_entry.is_participant_payment`). Den skal ligge i en kategori under
+  Indtægter. Realiseret på posten er `TotalAmountDkk` fra
+  `ParticipantBillingService.GetBilling`, altså samme beløb som totalen på
+  `/finance/billing`. Beløbet beregnes, hver gang træet læses, og gemmes ikke;
+  `actual_dkk` er altid `NULL` for posten. Summerne op gennem træet og
+  resultatet på overblikket regner det beregnede beløb med.
+- Budgettet på posten tastes som på andre poster af brugere med
+  `FinanceManage`. `POST` og `PUT` på `entries` afviser posten med 400, hvis
+  realiseret sendes med en værdi, og databasen har en check-constraint, der
+  sikrer, at `actual_dkk` er tom. En post nummer to med deltagerbetaling
+  afvises med 409.
+- `POST api/v1/finance/tree/entries` opretter posten med
+  `isParticipantPayment: true`. Markeringen kan ikke ændres med `PUT`, og
+  posten kan ikke flyttes eller slettes i HQ endnu (DS-77). På `/finance` ser
+  brugere med `FinanceManage` et kort "Deltagerbetaling", hvor de vælger en
+  kategori under Indtægter og tilføjer posten, når den ikke findes. Kortet
+  vises kun, når der er mindst én kategori under Indtægter.
+- I træet har posten feltet `participantPayment` med `isMissingPrice` og
+  `scoutsWithoutDays`. Overblikket viser kilden "Beregnet ud fra
+  tilmeldingen" med link til `/finance/billing`, "N spejdere mangler dage" og
+  "Ufuldstændig, ikke alle priser er fastsat" ved posten, og en advarsel
+  under summerne om, at deltagerbetalingen ikke er endelig. Når en pris ikke
+  er fastsat, vises det kendte beløb. Overblikket henter træet igen, når
+  deltagerpriserne gemmes.
 - `Material.Price` er katalogvarens budgetpris pr. enhed som `decimal` og
   gemmes som `numeric(10, 2)`. Indkøb og materialeønskers priser er også
   `decimal`, se Materialer i [database.md](../database.md).
@@ -116,6 +143,20 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
   ufuldstændig total i stedet for et gættet beløb. Afløser det åbne spørgsmål
   om reglen, som var placeret i DS-80. Faktureringsoversigten og DS-80 bruger
   den samme beregning.
+- 2026-12-20, DS-80: Deltagerbetaling er en almindelig post i træet, der
+  er markeret med `is_participant_payment`, og hvis realiserede beløb
+  beregnes ved læsning med `ParticipantBillingService.GetBilling` og ikke
+  gemmes. Budgettet tastes manuelt. Spejdere uden dage tæller ikke med og
+  vises som "N spejdere mangler dage", og en manglende pris giver det kendte
+  beløb markeret som ufuldstændigt (bekræftet i kortet og DS-81). Bekræftet
+  af Benjamin Falch 2026-12-20: markeringen ligger på
+  posten frem for en særlig kategori eller en virtuel linje; migreringen
+  opretter ingen kategori eller post, fordi kategorier ikke hardkodes
+  (DS-17), så `FinanceManage` tilføjer posten under en valgfri kategori
+  under Indtægter fra overblikket; højst én post må være markeret, og
+  markeringen kan ikke fjernes eller flyttes, før DS-77 giver redigering af
+  træet. Uddyber punktet i DS-17 om, at deltagerbetaling beregnes som
+  indtægt.
 - 2026-11-23, DS-72: Spejdere uden deltagelsesdage tæller ikke med i
   deltagerbetaling og faktureringsoversigt, men vises som "N spejdere mangler
   dage" pr. gruppe (DS-80, DS-81).
@@ -132,11 +173,20 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 - Særlige priser for ledere eller aldersgrupper? I dag findes kun de tre
   pristyper.
 - Kassererens øvrige behov (DS-4).
+- Skal markeringen af deltagerbetaling kunne fjernes eller flyttes, når
+  træet kan redigeres (DS-77)?
 
 ## Kodehenvisninger
 
 - `src/DS.Domain/Migrations/003_activity.sql`
 - `src/DS.Domain/Migrations/038_scout_camp_days.sql`
+- `src/DS.Domain/Migrations/047_finance_tree.sql`
+- `src/DS.Domain/Migrations/051_finance_entry_participant_payment.sql`
+- `src/DS.Domain/Models/FinanceTree.cs`
+- `src/DS.Domain/DTOs/FinanceTreeDtos.cs`
+- `src/DS.Infrastructure/Data/Configurations/FinanceTreeConfiguration.cs`
+- `src/DS.Application/Services/Finance/FinanceTreeService.cs`
+- `src/DS.Backend/Controllers/ApiControllers/FinanceTreeApiController.cs`
 - `src/DS.Domain/Roles.cs`
 - `src/DS.Application/Services/Activities/ActivityService.cs`
 - `src/DS.Application/Services/Registration/ParticipantPriceService.cs`
@@ -146,5 +196,7 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 - `src/DS.Backend/Controllers/ApiControllers/ParticipantPriceApiController.cs`
 - `src/DS.Frontend/src/Components/ParticipantPrices.vue`
 - `src/DS.Frontend/src/Views/FinanceOverview.vue`
+- `src/DS.Frontend/src/lib/financeOverview.ts`
+- `src/DS.Frontend/src/Services/FinanceTreeService.ts`
 - `src/DS.Frontend/src/Views/FinanceBilling.vue`
 - `src/DS.Frontend/src/lib/campDays.ts`

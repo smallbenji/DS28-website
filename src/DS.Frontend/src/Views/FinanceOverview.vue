@@ -69,6 +69,19 @@
                         Summer omfatter kun udfyldte beløb. Resultatet vises, når der er beløb på både indtægter og udgifter.
                     </p>
 
+                    <UAlert
+                        v-if="participantPaymentWarning"
+                        color="warning"
+                        variant="subtle"
+                        icon="i-lucide-triangle-alert"
+                        title="Deltagerbetalingen er ikke endelig"
+                        :description="participantPaymentWarning"
+                    >
+                        <template #actions>
+                            <UButton label="Se faktureringen" color="warning" variant="subtle" to="/finance/billing" />
+                        </template>
+                    </UAlert>
+
                     <section v-for="section in sections" :key="section.kind" class="min-w-0">
                         <UCard :ui="{ body: 'p-0 sm:p-0' }">
                             <template #header>
@@ -83,7 +96,30 @@
                                         :class="row.original.category ? 'font-semibold text-highlighted' : 'text-default'"
                                     >
                                         <UIcon v-if="row.original.category" name="i-lucide-folder" class="size-4 shrink-0 text-muted" />
-                                        <span>{{ row.original.name }}</span>
+                                        <div class="flex flex-col gap-1">
+                                            <span>{{ row.original.name }}</span>
+                                            <div v-if="row.original.participantPayment" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                                                <ULink to="/finance/billing" class="inline-flex items-center gap-1 text-muted hover:text-default">
+                                                    <UIcon name="i-lucide-calculator" class="size-3.5" />
+                                                    Beregnet ud fra tilmeldingen
+                                                </ULink>
+                                                <UBadge
+                                                    v-if="row.original.participantPayment.scoutsWithoutDays > 0"
+                                                    color="warning"
+                                                    variant="subtle"
+                                                    size="sm"
+                                                    icon="i-lucide-calendar-x"
+                                                    :label="missingDaysLabel(row.original.participantPayment.scoutsWithoutDays)"
+                                                />
+                                                <UBadge
+                                                    v-if="row.original.participantPayment.isMissingPrice"
+                                                    color="warning"
+                                                    variant="subtle"
+                                                    size="sm"
+                                                    label="Ufuldstændig, ikke alle priser er fastsat"
+                                                />
+                                            </div>
+                                        </div>
                                     </div>
                                 </template>
                                 <template #budget-cell="{ row }">
@@ -103,9 +139,31 @@
                             <p v-else class="p-4 text-sm text-muted">Der er ingen kategorier her endnu.</p>
                         </UCard>
                     </section>
+
+                    <UCard v-if="canAddParticipantPayment">
+                        <template #header>
+                            <h2 class="font-semibold text-highlighted">Deltagerbetaling</h2>
+                            <p class="text-sm text-muted">
+                                Tilføj en post under indtægter, hvor realiseret beregnes ud fra tilmeldingen og deltagerpriserne. Budgettet tastes som på andre poster.
+                            </p>
+                        </template>
+
+                        <form class="flex flex-wrap items-end gap-3" @submit.prevent="addParticipantPayment">
+                            <UFormField label="Kategori under indtægter" class="min-w-64 flex-1">
+                                <USelect v-model="participantPaymentCategoryId" :items="incomeCategoryItems" placeholder="Vælg kategori" class="w-full" />
+                            </UFormField>
+                            <UButton
+                                type="submit"
+                                icon="i-lucide-plus"
+                                label="Tilføj deltagerbetaling"
+                                :loading="adding"
+                                :disabled="participantPaymentCategoryId === undefined"
+                            />
+                        </form>
+                    </UCard>
                 </template>
 
-                <ParticipantPrices :can-edit="hasAppRole(AppRole.FinanceManage)" />
+                <ParticipantPrices :can-edit="canManage" @saved="refresh" />
             </div>
         </template>
     </UDashboardPanel>
@@ -114,16 +172,21 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import type { TableColumn } from "@nuxt/ui";
-import FinanceTreeService, { type FinanceTreeDto } from "@/Services/FinanceTreeService";
+import FinanceTreeService, { type FinanceCategoryDto, type FinanceTreeDto } from "@/Services/FinanceTreeService";
 import { financeOverview, type FinanceOverviewRow } from "@/lib/financeOverview";
 import { getErrorMessage } from "@/lib/api";
 import { usePermissions } from "@/lib/permissions";
+import { useNotify } from "@/lib/notify";
 import { AppRole } from "@/lib/roles";
 import ParticipantPrices from "@/Components/ParticipantPrices.vue";
 
 const service = new FinanceTreeService();
 const { hasAppRole } = usePermissions();
+const notify = useNotify();
+const canManage = computed(() => hasAppRole(AppRole.FinanceManage));
 const loading = ref(true);
+const adding = ref(false);
+const participantPaymentCategoryId = ref<number | undefined>();
 const error = ref("");
 const tree = ref<FinanceTreeDto | null>(null);
 const overview = computed(() => financeOverview(tree.value ?? { categories: [], entries: [] }));
@@ -136,6 +199,35 @@ const summaries = computed(() => [
     { ...overview.value.expense, label: "Udgifter i alt", icon: "i-lucide-arrow-up-right" },
     { ...overview.value.result, label: "Resultat", icon: "i-lucide-calculator" }
 ]);
+
+const participantPaymentWarning = computed(() => {
+    const participantPayment = overview.value.participantPaymentEntry?.participantPayment;
+    if (!participantPayment) return "";
+
+    const reasons: string[] = [];
+    if (participantPayment.isMissingPrice) reasons.push("Ikke alle deltagerpriser er fastsat, så kun det kendte beløb er regnet med.");
+    if (participantPayment.scoutsWithoutDays > 0) {
+        reasons.push(`${missingDaysLabel(participantPayment.scoutsWithoutDays)} og tæller ikke med.`);
+    }
+
+    return reasons.join(" ");
+});
+const incomeCategoryItems = computed(() => {
+    const categories = tree.value?.categories ?? [];
+    const byId = new Map(categories.map(category => [category.id, category]));
+
+    function path(category: FinanceCategoryDto): string {
+        const parent = category.parentId === null ? undefined : byId.get(category.parentId);
+        return parent ? `${path(parent)} / ${category.name}` : category.name;
+    }
+
+    return categories
+        .filter(category => category.kind === "Income")
+        .map(category => ({ label: path(category), value: category.id }))
+        .sort((a, b) => a.label.localeCompare(b.label, "da-DK"));
+});
+const canAddParticipantPayment = computed(() =>
+    canManage.value && !overview.value.participantPaymentEntry && incomeCategoryItems.value.length > 0);
 
 const amountColumn = { class: { th: "text-right", td: "text-right tabular-nums" } };
 const columns: TableColumn<FinanceOverviewRow>[] = [
@@ -158,15 +250,44 @@ function formatAmount(value: number | null): string {
     return value === null ? "" : currency.format(value / 100);
 }
 
-async function load() {
-    loading.value = true;
+function missingDaysLabel(count: number): string {
+    return count === 1 ? "1 spejder mangler dage" : `${count} spejdere mangler dage`;
+}
+
+async function refresh() {
     error.value = "";
     try {
         tree.value = await service.getTree();
     } catch (e) {
         error.value = getErrorMessage(e, "Prøv igen om lidt.");
+    }
+}
+
+async function load() {
+    loading.value = true;
+    await refresh();
+    loading.value = false;
+}
+
+async function addParticipantPayment() {
+    if (participantPaymentCategoryId.value === undefined) return;
+
+    adding.value = true;
+    try {
+        await service.createEntry({
+            categoryId: participantPaymentCategoryId.value,
+            name: "Deltagerbetaling",
+            budgetDkk: null,
+            actualDkk: null,
+            isParticipantPayment: true
+        });
+        notify.success("Deltagerbetaling er tilføjet under indtægter.");
+        participantPaymentCategoryId.value = undefined;
+        await refresh();
+    } catch (e) {
+        notify.error(getErrorMessage(e, "Deltagerbetaling kunne ikke tilføjes."));
     } finally {
-        loading.value = false;
+        adding.value = false;
     }
 }
 
