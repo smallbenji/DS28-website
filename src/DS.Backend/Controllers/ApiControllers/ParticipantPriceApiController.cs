@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.OutputCaching;
 
 namespace DS.Backend.Controllers.ApiControllers
 {
-    [Authorize(Roles = nameof(AppRoles.AdminAccess))]
+    [Authorize(Roles = nameof(AppRoles.FinanceView))]
     [Route("api/v1/participant-prices")]
     public class ParticipantPriceApiController(ParticipantPriceService priceService, IOutputCacheStore outputCache) : Controller
     {
@@ -22,6 +22,7 @@ namespace DS.Backend.Controllers.ApiControllers
         }
 
         [HttpPut]
+        [Authorize(Roles = nameof(AppRoles.FinanceManage))]
         public async Task<IActionResult> UpdatePrices([FromBody] ParticipantPricesDto data)
         {
             var result = await priceService.UpdatePrices(data);

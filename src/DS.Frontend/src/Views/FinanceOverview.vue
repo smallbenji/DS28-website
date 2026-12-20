@@ -104,6 +104,8 @@
                         </UCard>
                     </section>
                 </template>
+
+                <ParticipantPrices :can-edit="hasAppRole(AppRole.FinanceManage)" />
             </div>
         </template>
     </UDashboardPanel>
@@ -115,8 +117,12 @@ import type { TableColumn } from "@nuxt/ui";
 import FinanceTreeService, { type FinanceTreeDto } from "@/Services/FinanceTreeService";
 import { financeOverview, type FinanceOverviewRow } from "@/lib/financeOverview";
 import { getErrorMessage } from "@/lib/api";
+import { usePermissions } from "@/lib/permissions";
+import { AppRole } from "@/lib/roles";
+import ParticipantPrices from "@/Components/ParticipantPrices.vue";
 
 const service = new FinanceTreeService();
+const { hasAppRole } = usePermissions();
 const loading = ref(true);
 const error = ref("");
 const tree = ref<FinanceTreeDto | null>(null);
