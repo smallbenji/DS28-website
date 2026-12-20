@@ -45,6 +45,7 @@ public static class ConfigureApplication
         services.AddScoped<PublicCatalogService>();
         services.AddScoped<ParticipantPriceService>();
         services.AddScoped<FinanceTreeService>();
+        services.AddScoped<ParticipantBillingService>();
         services.AddScoped<UserService>();
         services.AddScoped<BoardService>();
         services.AddScoped<SearchService>();

@@ -122,8 +122,7 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
 - Hvad betyder lukket endelig aktivitetstilmelding (DS-92), og bekræftes
   standardvalgene for de nye flag?
   ([groups-registration.md](features/groups-registration.md))
-- Regler fra deltagelsesdage til pris, ledere og hjælperes deltagelse og
-  kassererens øvrige behov (DS-80, DS-97, DS-4).
+- Ledere og hjælperes deltagelse og kassererens øvrige behov (DS-97, DS-4).
   ([finance.md](features/finance.md))
 - Hjemmesiden: kanonisk værtsnavn, hvem der ud over WordPress-rollerne må
   redigere, kategorier eller tags på nyheder og hvor tilmeldingens datoer
