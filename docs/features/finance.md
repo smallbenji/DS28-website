@@ -35,7 +35,9 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
   række. De redigeres i "Deltagerpriser" under lejrindstillingerne og via
   `api/v1/participant-prices`, som kræver `AdminAccess`, og vises på
   hjemmesiden med en prisberegner, se [website.md](website.md).
-- `Material.Price` er `double` i modellen og gemmes som `numeric(10, 2)`.
+- `Material.Price` er katalogvarens budgetpris pr. enhed som `decimal` og
+  gemmes som `numeric(10, 2)`. Indkøb og materialeønskers priser er også
+  `decimal`, se Materialer i [database.md](../database.md).
 
 ## Beslutninger
 
@@ -63,7 +65,7 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
     faktureringen er ude af scope foreløbig. Afløser punktet om at undersøge
     fakturering.
   - Materialesystemet skal senere fodre forventet forbrug ind i økonomien
-    (DS-82) og kræver, at `Material.Price` skiftes til `decimal`.
+    (DS-82). `Material.Price` er skiftet til `decimal` i DS-131.
   - Ude af scope: bogføring, bilag, moms, bankafstemning, betalinger, udlæg,
     refusion og fakturering.
 - 2026-12-08, DS-167: Deltagerpriserne gemmes nu, før resten af
