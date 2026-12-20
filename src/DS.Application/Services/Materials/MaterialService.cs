@@ -34,28 +34,4 @@ public class MaterialService(IDataDbContext dataDb)
             .ToListAsync()
             ).Select(x => new MaterialDto(x)).ToList());
     }
-
-    public async Task CreateMaterialOrder(CreateMaterialOrderDto dto)
-    {
-        await dataDb.MaterialOrders.AddAsync(dto.ToModel());
-        await dataDb.SaveChangesAsync();
-    }
-
-    public async Task<List<MaterialOrder>> GetMaterialOrders()
-    {
-        return await dataDb.MaterialOrders
-            .AsNoTracking()
-            .Where(x => x.DeletedAt == null)
-            .ToListAsync();
-    }
-
-    public async Task RemoveMaterialOrder(int id)
-    {
-        var materialOrder = await dataDb.MaterialOrders.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == id);
-        if (materialOrder == null) return;
-
-        materialOrder.DeletedAt = DateTime.UtcNow;
-
-        await dataDb.SaveChangesAsync();
-    }
 }

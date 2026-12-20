@@ -50,7 +50,9 @@ namespace DS.Application.Data
         DbSet<WorkItemDependency> WorkItemDependencies { get; }
         DbSet<WorkItemAssignee> WorkItemAssignees { get; }
         DbSet<Material> Materials { get; }
-        DbSet<MaterialOrder> MaterialOrders { get; }
+        DbSet<MaterialPurchase> MaterialPurchases { get; }
+        DbSet<MaterialRequest> MaterialRequests { get; }
+        DbSet<MaterialRequestCampDay> MaterialRequestCampDays { get; }
         DbSet<SitePage> SitePages { get; }
         DbSet<SiteStaffArea> SiteStaffAreas { get; }
         DbSet<SiteStaffMember> SiteStaffMembers { get; }

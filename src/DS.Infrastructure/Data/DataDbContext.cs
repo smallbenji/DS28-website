@@ -55,7 +55,9 @@ public class DataDbContext : IdentityDbContext<User, Role, string>, IDataDbConte
     public DbSet<GoogleConnection> GoogleConnections { get; set; }
 
     public DbSet<Material> Materials { get; set; }
-    public DbSet<MaterialOrder> MaterialOrders { get; set; }
+    public DbSet<MaterialPurchase> MaterialPurchases { get; set; }
+    public DbSet<MaterialRequest> MaterialRequests { get; set; }
+    public DbSet<MaterialRequestCampDay> MaterialRequestCampDays { get; set; }
 
     public DbSet<StoredFile> StoredFiles { get; set; }
 

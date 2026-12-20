@@ -41,7 +41,8 @@ opretter schema `ds28`.
   sletning til en opdatering, der sætter `deleted_at`, og lægger et globalt
   query-filter `deleted_at IS NULL` på entiteten. Slettede rækker kan hentes med
   `IgnoreQueryFilters()`. Det gælder `scout_group`, `scout`, `activity_team`,
-  `activity`, `activity_file`, `material`, `material_order`, `stored_file`,
+  `activity`, `activity_file`, `material`, `material_purchase`,
+  `material_request`, `stored_file`,
   `user_invitation`, `org_position`, `board`, `board_column`, `board_card`,
   `work_item` og `site_page`. Da rækken bliver liggende, udløser en soft delete
   ikke databasens `ON DELETE`-regler.
@@ -339,7 +340,7 @@ erDiagram
 ```
 
 Aktivitetens filer og Google-mappe er beskrevet under
-[Filer og Google](#filer-og-google), materialebestillinger under
+[Filer og Google](#filer-og-google), materialeønsker under
 [Materialer](#materialer).
 
 ### `activity_team`
@@ -527,6 +528,22 @@ databasen, men har ingen tilsvarende entitet i `DataDbContext`.
 erDiagram
     material {
         int id PK
+        text fully_purchased_by_user_id FK
+        text buyer_user_id FK
+    }
+    material_purchase {
+        int id PK
+        int material_id FK
+        text purchased_by_user_id FK
+    }
+    material_request {
+        int id PK
+        int activity_id FK
+        int material_id FK
+    }
+    material_request_camp_day {
+        int material_request_id PK, FK
+        int camp_day_id PK, FK
     }
     material_order {
         int id PK
@@ -534,31 +551,166 @@ erDiagram
         int material_id FK
     }
 
+    material ||--o{ material_purchase : "RESTRICT"
+    material |o--o{ material_request : "RESTRICT"
+    activity ||--o{ material_request : "RESTRICT"
+    material_request ||--o{ material_request_camp_day : "CASCADE"
+    camp_day ||--o{ material_request_camp_day : "RESTRICT"
+    asp_net_users |o--o{ material : "fully_purchased_by, buyer, SET NULL"
+    asp_net_users |o--o{ material_purchase : "purchased_by, SET NULL"
+    asp_net_users |o--o{ material_request : "created_by, reviewed_by, question_asked_by, answered_by, status_changed_by, SET NULL"
     material |o--o{ material_order : "RESTRICT"
     activity |o--o{ material_order : "RESTRICT"
 ```
 
+Beløb er kroner (DKK) med to decimaler. Aktivitetens pris for en godkendt
+linje er antal gange budgetprisen (`material.price`) og antal gange varens
+reelle pris ved kilden Køb, og 0 ved Lager og Lån. Den reelle pris pr. enhed
+beregnes som summen af `material_purchase.total_price_dkk` divideret med
+summen af `quantity` for varens ikke-slettede indkøb og gemmes ikke. Den er
+foreløbig, indtil `fully_purchased_at` er sat. Overskud belaster ikke
+aktiviteterne.
+
 ### `material`
 
-Et materiale, der kan bestilles til aktiviteter.
+En katalogvare, som materialeansvarlige vedligeholder, og som aktiviteter kan
+ønske.
 
 | Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
 | --- | --- | --- | --- | --- |
 | `id` | `INTEGER` identity | nej | | PK |
 | `name` | `TEXT` | ja | | |
+| `description` | `TEXT` | ja | | |
 | `price` | `NUMERIC(10, 2)` | nej | `0`, CHECK `>= 0` | |
 | `url` | `TEXT` | ja | | |
+| `unit` | `TEXT` | nej | `'stk.'`, CHECK ikke tom | |
+| `kind` | `INTEGER` | nej | `1`, CHECK `IN (1, 2)` | |
+| `supplier` | `TEXT` | ja | | |
+| `fully_purchased_at` | `TIMESTAMPTZ` | ja | | |
+| `fully_purchased_by_user_id` | `TEXT` | ja | | FK `asp_net_users.id`, SET NULL |
+| `buyer_user_id` | `TEXT` | ja | | FK `asp_net_users.id`, SET NULL |
 | `created_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
 | `updated_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
 | `deleted_at` | `TIMESTAMPTZ` | ja | | |
 
-**Nøgler og indeks:** `material_pkey` (`id`).
+**Nøgler og indeks:** `material_pkey` (`id`);
+`idx_material_fully_purchased_by_user_id` (`fully_purchased_by_user_id`);
+`idx_material_buyer_user_id` (`buyer_user_id`). CHECK
+`ck_material_fully_purchased_by`: `fully_purchased_by_user_id` kræver
+`fully_purchased_at`.
+
+**Regler i koden:** `name` er varens titel og `price` budgetprisen pr. enhed
+(`decimal`). `unit` er den mindste meningsfulde enhed, fx "rulle" eller
+"stk.". `kind` er `MaterialKind`: 1 Forbrug, 2 Udstyr. `fully_purchased_at`
+markerer varen som færdigkøbt, og `buyer_user_id` er den, der har sagt "Jeg
+køber den". Varen har ingen reel pris; den beregnes af indkøbene.
 
 **Soft delete:** ja.
 
+### `material_purchase`
+
+Et indkøb af en katalogvare. Flere indkøb af samme vare er hver sin række.
+
+| Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
+| --- | --- | --- | --- | --- |
+| `id` | `INTEGER` identity | nej | | PK |
+| `material_id` | `INTEGER` | nej | | FK `material.id`, RESTRICT |
+| `quantity` | `INTEGER` | nej | CHECK `> 0` | |
+| `total_price_dkk` | `NUMERIC(12, 2)` | nej | CHECK `>= 0` | |
+| `purchased_by_user_id` | `TEXT` | ja | | FK `asp_net_users.id`, SET NULL |
+| `purchased_on` | `DATE` | nej | | |
+| `supplier` | `TEXT` | ja | | |
+| `note` | `TEXT` | ja | | |
+| `created_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+| `updated_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+| `deleted_at` | `TIMESTAMPTZ` | ja | | |
+
+**Nøgler og indeks:** `material_purchase_pkey` (`id`);
+`idx_material_purchase_material_id` (`material_id`);
+`idx_material_purchase_purchased_by_user_id` (`purchased_by_user_id`).
+
+**Regler i koden:** `quantity` er antal enheder af varens `unit`, og
+`total_price_dkk` er den samlede pris for indkøbet.
+`purchased_by_user_id` er kun tom, hvis brugeren er slettet.
+
+**Soft delete:** ja.
+
+### `material_request`
+
+En aktivitets ønske om et materiale, fra kataloget eller med egen titel og
+URL.
+
+| Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
+| --- | --- | --- | --- | --- |
+| `id` | `INTEGER` identity | nej | | PK |
+| `activity_id` | `INTEGER` | nej | | FK `activity.id`, RESTRICT |
+| `title` | `TEXT` | nej | CHECK ikke tom | |
+| `url` | `TEXT` | ja | | |
+| `quantity` | `INTEGER` | nej | CHECK `> 0` | |
+| `note` | `TEXT` | ja | | |
+| `suggested_price_dkk` | `NUMERIC(10, 2)` | ja | CHECK `>= 0` | |
+| `status` | `INTEGER` | nej | `1`, CHECK `IN (1, 2, 3, 4)` | |
+| `rejection_reason` | `TEXT` | ja | | |
+| `question` | `TEXT` | ja | | |
+| `answer` | `TEXT` | ja | | |
+| `material_id` | `INTEGER` | ja | | FK `material.id`, RESTRICT |
+| `source` | `INTEGER` | ja | CHECK `IN (1, 2, 3)` | |
+| `line_status` | `INTEGER` | ja | CHECK `IN (1, 2, 3)` | |
+| `created_by_user_id` | `TEXT` | ja | | FK `asp_net_users.id`, SET NULL |
+| `reviewed_at` | `TIMESTAMPTZ` | ja | | |
+| `reviewed_by_user_id` | `TEXT` | ja | | FK `asp_net_users.id`, SET NULL |
+| `question_asked_at` | `TIMESTAMPTZ` | ja | | |
+| `question_asked_by_user_id` | `TEXT` | ja | | FK `asp_net_users.id`, SET NULL |
+| `answered_at` | `TIMESTAMPTZ` | ja | | |
+| `answered_by_user_id` | `TEXT` | ja | | FK `asp_net_users.id`, SET NULL |
+| `status_changed_at` | `TIMESTAMPTZ` | ja | | |
+| `status_changed_by_user_id` | `TEXT` | ja | | FK `asp_net_users.id`, SET NULL |
+| `created_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+| `updated_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+| `deleted_at` | `TIMESTAMPTZ` | ja | | |
+
+**Nøgler og indeks:** `material_request_pkey` (`id`);
+`idx_material_request_activity_id` (`activity_id`);
+`idx_material_request_material_id` (`material_id`);
+`idx_material_request_status` (`status`); et indeks pr. brugerkolonne
+(`idx_material_request_<kolonne>`).
+
+**CHECK-constraints:** `ck_material_request_rejected` (afvist kræver
+`rejection_reason`), `ck_material_request_question` (Spørgsmål kræver
+`question`), `ck_material_request_approved` (godkendt kræver `material_id`,
+`source` og `line_status`) og `ck_material_request_line_status_approved`
+(`line_status` kun ved godkendt).
+
+**Regler i koden:** `status` er `MaterialRequestStatus`: 1 Afventer,
+2 Spørgsmål, 3 Godkendt, 4 Afvist. `source` er `MaterialSource`: 1 Køb,
+2 Lager, 3 Lån. `line_status` er `MaterialLineStatus`: 1 Godkendt, 2 Skaffet
+(vist som Indkøbt, Hentet eller Lånt efter kilden), 3 Pakket. Hvem og hvornår
+for oprettelse, vurdering, spørgsmål, svar og sidste skift af status eller
+linjestatus gemmes på rækken, så varesidens tidslinje kan bygges uden en
+logtabel. Kun det seneste spørgsmål og svar gemmes.
+
+**Soft delete:** ja.
+
+### `material_request_camp_day`
+
+De lejrdage, et materialeønske skal bruges.
+
+| Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
+| --- | --- | --- | --- | --- |
+| `material_request_id` | `INTEGER` | nej | | PK, FK `material_request.id`, CASCADE |
+| `camp_day_id` | `INTEGER` | nej | | PK, FK `camp_day.id`, RESTRICT |
+
+**Nøgler og indeks:** `material_request_camp_day_pkey`
+(`material_request_id`, `camp_day_id`);
+`ix_material_request_camp_day_camp_day_id` (`camp_day_id`).
+
+**Soft delete:** nej.
+
 ### `material_order`
 
-En bestilling af et materiale til en aktivitet.
+En bestilling af et materiale til en aktivitet. Afløst af `material_request`
+og ikke længere en del af EF-modellen. Tabellen fjernes i en senere udgivelse
+(expand/contract).
 
 | Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
 | --- | --- | --- | --- | --- |
@@ -574,10 +726,6 @@ En bestilling af et materiale til en aktivitet.
 **Nøgler og indeks:** `material_order_pkey` (`id`);
 `idx_material_order_activity_id` (`activity_id`);
 `idx_material_order_material_id` (`material_id`).
-
-**Regler i koden:** `use_date` mappes til entitetens `OrderedToDate`.
-
-**Soft delete:** ja.
 
 ## Filer og Google
 
