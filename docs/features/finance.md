@@ -3,8 +3,9 @@
 ## Status
 
 Økonomitræets database, API og læsevisning er implementeret (DS-74, DS-76).
-Deltagerpriserne redigeres under Økonomi (DS-79). Redigering af træet,
-automatisk beregnede poster og faktureringsoversigten er ikke bygget endnu
+Deltagerpriserne redigeres under Økonomi (DS-79), og faktureringsoversigten
+pr. gruppe er bygget (DS-81). Redigering af træet og automatisk beregnede
+poster, herunder deltagerbetaling som indtægt (DS-80), er ikke bygget endnu
 (DS-17).
 Deltagelsesdage (DS-72) er beskrevet i
 [groups-registration.md](groups-registration.md). Aktiviteternes budget ligger
@@ -19,8 +20,8 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 - Systemadministrator, lejrchef og kasserer har `FinanceView` og
   `FinanceManage`. Kasserer har
   også `ActivityView` og `ExportsView`, men ikke `ActivityAdmin`. Der er
-  endnu ingen redigering af økonomitræet eller faktureringsoversigt.
-- Økonomi i HQ's navigation åbner `/finance` for brugere med `FinanceView`.
+  endnu ingen redigering af økonomitræet.
+- Økonomi i HQ's navigation er en gruppe for brugere med `FinanceView`.
   Overblikket viser budget, realiserede beløb, kategorisummer og resultat.
   Summer omfatter udfyldte beløb; nul vises som nul og tomme beløb forbliver
   tomme. Resultatet vises, når der er beløb på begge sider for den kolonne.
@@ -38,6 +39,31 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
   `FinanceView` ser dem uden at kunne rette. `GET api/v1/participant-prices`
   kræver `FinanceView` og `PUT` kræver også `FinanceManage`. Priserne vises
   på hjemmesiden med en prisberegner, se [website.md](website.md).
+- Økonomi i navigationen har to undersider: Overblik (`/finance`) og
+  Fakturering (`/finance/billing`). Faktureringsoversigten viser én linje pr.
+  gruppe med antal deltagere på hel uge, halv uge og enkelte dage (antal
+  spejdere og antal dage), beløbet for hver pristype og gruppens total, samt
+  summer for hele lejren. Kassereren fakturerer grupperne i sit eget system.
+- `GET /api/v1/finance/billing` kræver `FinanceView` og returnerer kun antal
+  og beløb pr. gruppe (gruppenummer, navn og distrikt), aldrig spejdernes
+  navne eller andre persondata. Beregningen ligger i
+  `ParticipantBillingService.GetBilling`, som også skal bruges til
+  deltagerbetaling som indtægt (DS-80).
+- Hver spejder med mindst én deltagelsesdag får en pristype ud fra sine dage
+  sammenlignet med lejrdagene, i denne rækkefølge: præcis alle lejrdage er
+  hel uge, præcis dagene i 1. halvdel (1. halvdel og skiftedag) eller præcis
+  dagene i 2. halvdel (2. halvdel og skiftedag) er halv uge, og alt andet er
+  enkelte dage. Enkelte dage koster antal dage gange dagsprisen, og
+  skiftedagen tæller som én dag. Reglen er den samme som periodevalget i den
+  endelige tilmelding (`periodOf` i `campDays.ts`).
+- Spejdere uden dage tæller ikke med i antal eller beløb, men vises pr. gruppe
+  og samlet som "N spejdere mangler dage". Systemet gætter ikke på en periode.
+  Ledere og hjælpere tælles ikke med.
+- Hvis en pris ikke er fastsat, vises antallet, men beløbet for den pristype
+  vises som "Ikke fastsat" og regnes ikke med. Totalen markeres som
+  ufuldstændig. En pristype uden deltagere giver 0 kr.
+- Kun grupper med mindst én spejder vises. Soft-slettede grupper og spejdere
+  tæller ikke med. Excel-udtræk og selve faktureringen er ude af scope.
 - `Material.Price` er katalogvarens budgetpris pr. enhed som `decimal` og
   gemmes som `numeric(10, 2)`. Indkøb og materialeønskers priser er også
   `decimal`, se Materialer i [database.md](../database.md).
@@ -81,6 +107,15 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
   forbliver i hele kroner som besluttet i DS-167, ikke `decimal` som i det
   oprindelige kort. Reglen fra deltagelsesdage til pristype er ikke en del af
   DS-79 og afklares i DS-80.
+- 2026-12-20, DS-81: Reglen fra deltagelsesdage til pristype følger
+  tilmeldingens perioder: præcis alle lejrdage er hel uge, præcis dagene i 1.
+  eller 2. halvdel (hver inklusive skiftedagen) er halv uge, og alt andet er
+  enkelte dage til antal dage gange dagsprisen, hvor skiftedagen tæller som én
+  dag (besluttet af Benjamin Falch). Ledere og hjælpere tælles ikke med, før
+  DS-97 er afklaret. En pris, der ikke er fastsat, giver "Ikke fastsat" og en
+  ufuldstændig total i stedet for et gættet beløb. Afløser det åbne spørgsmål
+  om reglen, som var placeret i DS-80. Faktureringsoversigten og DS-80 bruger
+  den samme beregning.
 - 2026-11-23, DS-72: Spejdere uden deltagelsesdage tæller ikke med i
   deltagerbetaling og faktureringsoversigt, men vises som "N spejdere mangler
   dage" pr. gruppe (DS-80, DS-81).
@@ -93,8 +128,6 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 
 ## Åbne spørgsmål
 
-- Reglen fra deltagelsesdage til pris: hvornår tæller en spejder som hel
-  uge, halv uge eller dage, og hvordan regnes skiftedagen (DS-80).
 - Registreres og betaler ledere og hjælpere (DS-97)?
 - Særlige priser for ledere eller aldersgrupper? I dag findes kun de tre
   pristyper.
@@ -107,6 +140,11 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 - `src/DS.Domain/Roles.cs`
 - `src/DS.Application/Services/Activities/ActivityService.cs`
 - `src/DS.Application/Services/Registration/ParticipantPriceService.cs`
+- `src/DS.Application/Services/Finance/ParticipantBillingService.cs`
+- `src/DS.Domain/DTOs/ParticipantBillingDtos.cs`
+- `src/DS.Backend/Controllers/ApiControllers/ParticipantBillingApiController.cs`
 - `src/DS.Backend/Controllers/ApiControllers/ParticipantPriceApiController.cs`
 - `src/DS.Frontend/src/Components/ParticipantPrices.vue`
 - `src/DS.Frontend/src/Views/FinanceOverview.vue`
+- `src/DS.Frontend/src/Views/FinanceBilling.vue`
+- `src/DS.Frontend/src/lib/campDays.ts`

@@ -92,7 +92,21 @@ const moduleItems = computed<NavigationMenuItem[]>(() => {
         items.push({
             label: "Økonomi",
             icon: "i-lucide-calculator",
-            to: "/finance"
+            defaultOpen: true,
+            active: route.path.startsWith("/finance"),
+            children: [
+                {
+                    label: "Overblik",
+                    icon: "i-lucide-calculator",
+                    to: "/finance",
+                    exact: true
+                },
+                {
+                    label: "Fakturering",
+                    icon: "i-lucide-receipt-text",
+                    to: "/finance/billing"
+                }
+            ]
         });
     }
 
