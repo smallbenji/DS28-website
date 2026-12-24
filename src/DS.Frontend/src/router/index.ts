@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
+import { createRouter, createWebHistory, type RouteLocationNormalizedLoaded, type RouteRecordRaw } from "vue-router";
 import { useMeStore } from "@/Stores/MeStore";
 import { hasAnyAppRole, hasAppRole } from "@/lib/permissions";
 import { AppRole, type AppRoleName } from "@/lib/roles";
@@ -7,6 +7,7 @@ declare module "vue-router" {
     interface RouteMeta {
         requiredRole?: AppRoleName;
         requiredAnyRole?: AppRoleName[];
+        viewKey?: (route: RouteLocationNormalizedLoaded) => string;
     }
 }
 
@@ -147,12 +148,12 @@ const routes: RouteRecordRaw[] = [
             {
                 path: "board/:id",
                 component: () => import("@/Views/BoardDetail.vue"),
-                meta: { pageTitle: "Tavle", requiredRole: AppRole.BoardView }
+                meta: { pageTitle: "Tavle", requiredRole: AppRole.BoardView, viewKey: (route) => `board-${String(route.params.id)}` }
             },
             {
                 path: "board/:id/card/:cardId",
                 component: () => import("@/Views/BoardCardPage.vue"),
-                meta: { pageTitle: "Kort", requiredRole: AppRole.BoardView }
+                meta: { pageTitle: "Kort", requiredRole: AppRole.BoardView, viewKey: (route) => `board-${String(route.params.id)}` }
             }
         ]
     },

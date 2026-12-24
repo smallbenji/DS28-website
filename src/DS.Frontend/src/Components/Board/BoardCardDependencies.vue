@@ -29,12 +29,21 @@
                     <span v-if="group.summary">{{ group.summary }}</span>
                 </div>
                 <ul class="flex flex-col gap-1">
-                    <li v-for="item in group.items" :key="item.id" class="flex items-center gap-2 rounded-md bg-elevated px-2 py-1.5 text-sm">
-                        <span class="font-mono text-xs text-muted">DS-{{ item.id }}</span>
-                        <span class="min-w-0 flex-1 truncate" :class="{ 'text-muted': !item.isVisible, 'line-through': item.isDone }">
-                            {{ item.isVisible ? item.title : 'Kort på en tavle, du ikke har adgang til' }}
-                        </span>
-                        <UBadge :label="statusLabel(item)" :icon="item.isDone ? 'i-lucide-check' : undefined" :color="item.isDone ? 'success' : 'warning'" variant="subtle" size="sm" />
+                    <li v-for="item in group.items" :key="item.id" class="flex items-center gap-2">
+                        <component
+                            :is="item.isVisible ? 'button' : 'div'"
+                            :type="item.isVisible ? 'button' : undefined"
+                            class="flex min-w-0 flex-1 items-center gap-2 rounded-md bg-elevated px-2 py-1.5 text-start text-sm"
+                            :class="{ 'hover:bg-accented focus-visible:outline-2 focus-visible:outline-primary': item.isVisible }"
+                            :aria-label="item.isVisible ? `Åbn DS-${item.id}: ${item.title}` : undefined"
+                            @click="item.isVisible && emit('open', item)"
+                        >
+                            <span class="font-mono text-xs text-muted">DS-{{ item.id }}</span>
+                            <span class="min-w-0 flex-1 truncate" :class="{ 'text-muted': !item.isVisible, 'line-through': item.isDone }">
+                                {{ item.isVisible ? item.title : 'Kort på en tavle, du ikke har adgang til' }}
+                            </span>
+                            <UBadge :label="statusLabel(item)" :icon="item.isDone ? 'i-lucide-check' : undefined" :color="item.isDone ? 'success' : 'warning'" variant="subtle" size="sm" class="shrink-0" />
+                        </component>
                         <UButton v-if="canManage" color="neutral" variant="ghost" size="xs" icon="i-lucide-x" :aria-label="`Fjern afhængighed til DS-${item.id}`" :disabled="saving" @click="confirmRemove(item)" />
                     </li>
                 </ul>
@@ -65,6 +74,7 @@ import ConfirmModal from "@/Components/ConfirmModal.vue";
 import type { WorkItemDependencyDto, WorkItemDto, WorkItemPlacementDto, WorkItemSearchResultDto } from "@/types";
 
 const props = defineProps<{ boardId: number; card: WorkItemDto; canManage: boolean }>();
+const emit = defineEmits<{ open: [item: WorkItemDependencyDto] }>();
 
 const store = useBoardStore();
 const boardService = new BoardService();

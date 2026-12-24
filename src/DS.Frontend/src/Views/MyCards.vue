@@ -97,14 +97,14 @@
                 </section>
             </div>
 
-            <BoardCardModal v-model:open="cardOpen" :board-id="cardBoardId" :column-id="cardColumnId" :card="openedCard" :can-manage="openedCard !== null" />
+            <BoardCardModal v-model:open="cardOpen" :board-id="cardBoardId" :column-id="cardColumnId" :card="openedCard" :can-manage="openedCard !== null" @open-card="openSameBoardCard" />
         </template>
     </UDashboardPanel>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import type { MyCardDto } from "@/types";
+import type { MyCardDto, WorkItemDto } from "@/types";
 import BoardService from "@/Services/BoardService";
 import { useBoardStore } from "@/Stores/BoardStore";
 import { useNotify } from "@/lib/notify";
@@ -325,6 +325,11 @@ async function openCard(card: MyCardDto) {
     }
 
     cardOpen.value = true;
+}
+
+function openSameBoardCard(card: WorkItemDto) {
+    cardColumnId.value = Number(card.columnId);
+    openedCardId.value = Number(card.id);
 }
 
 watch(includeCompleted, () => { void loadCards(); });

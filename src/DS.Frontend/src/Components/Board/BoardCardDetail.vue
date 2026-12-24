@@ -80,7 +80,7 @@
                                 {{ relation.label }}
                                 <UBadge v-if="relation.badge" :label="String(relation.badge)" color="neutral" variant="subtle" size="sm" />
                             </h3>
-                            <BoardCardDependencies v-if="relation.value === 'dependencies' && card" :board-id="boardId" :card="card" :can-manage="canManage" />
+                            <BoardCardDependencies v-if="relation.value === 'dependencies' && card" :board-id="boardId" :card="card" :can-manage="canManage" @open="openDependency" />
                             <BoardCardPullRequests v-else-if="relation.value === 'pull-requests' && pullRequestCard" :key="pullRequestCard.id" :board-id="boardId" :card="pullRequestCard" :can-manage="canManage" />
                             <BoardCardEpic v-else-if="relation.value === 'epic' && pullRequestCard" :key="`epic-${pullRequestCard.id}`" :board-id="boardId" :card="pullRequestCard" :can-manage="canManage" @open="openOtherCard" />
                             <ul v-else-if="relation.value === 'links' && card" class="flex flex-col gap-1 text-sm">
@@ -297,6 +297,7 @@ import {
     type BoardColumnDto,
     type BoardTagDto,
     type UserSummaryDto,
+    type WorkItemDependencyDto,
     type WorkItemDto,
     type WorkItemPlacementDto
 } from "@/types";
@@ -491,6 +492,25 @@ function openOtherCard(card: WorkItemDto) {
     }
 
     emit("openCard", card);
+}
+
+function openDependency(item: WorkItemDependencyDto) {
+    const sameBoardCard = Number(store.SelectedBoard?.id) === props.boardId
+        ? store.SelectedBoard?.cards.find((other) => String(other.id) === String(item.id))
+        : undefined;
+    if (sameBoardCard) {
+        openOtherCard(sameBoardCard);
+        return;
+    }
+
+    const placement = item.placements[0];
+    if (!placement || saving.value) return;
+    if (isDirty.value) {
+        notify.error("Gem eller annuller dine ændringer, før du åbner et andet kort.");
+        return;
+    }
+
+    void router.push(`/board/${placement.boardId}/card/${item.id}`);
 }
 
 async function copyLink() {

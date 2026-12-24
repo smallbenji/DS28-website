@@ -152,6 +152,11 @@ arbejdsgangen for kort i udviklingen står i [AGENTS.md](../../AGENTS.md).
   der tjekkes for ringe.
 - Kortsøgningen (`GET /api/v1/boards/cards/search`) finder ikke-slettede kort
   på synlige tavler, højst 10.
+- Et synligt kort under »Venter på« eller »Blokerer« kan åbnes med et klik.
+  Ligger det på samme tavle, åbnes det i samme dialog eller på samme kortside
+  som epic-fanen gør. Ellers åbnes kortsiden på den første tavle, kortet ligger
+  på. Skjulte kort kan ikke åbnes. Tavle- og kortsiden genindlæses, når
+  tavle-id'et i adressen skifter.
 
 ### Mine kort
 
@@ -286,6 +291,8 @@ tavleindstillingerne. Deaktivering skjuler data uden at slette dem og afviser
   afhængigheder, fordi et slettet kort kan være historik. Afløser, at
   placeringen og afhængighederne blev slettet helt. Kolonner soft-slettes også,
   fordi slettede placeringer peger på dem.
+- 2026-12-21, DS-192: Afhængigheder kan åbnes med et klik. Kort på en anden
+  tavle åbnes på kortsiden i stedet for i dialogen.
 
 ## Åbne spørgsmål
 
