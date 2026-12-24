@@ -46,7 +46,9 @@
             </template>
         </UDashboardSidebar>
 
-        <RouterView />
+        <RouterView v-slot="{ Component, route: viewRoute }">
+            <component :is="Component" :key="viewRoute.meta.viewKey?.(viewRoute)" />
+        </RouterView>
 
         <GlobalSearch />
         <ImpersonationModal v-model:open="impersonationOpen" />
