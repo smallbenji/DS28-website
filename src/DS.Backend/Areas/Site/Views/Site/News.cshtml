@@ -1,6 +1,5 @@
 @model DS.Domain.DTOs.SiteNewsPageDto
 @{
-    Layout = "_StreetLayout";
     ViewData["Title"] = Model.Page > 1 ? $"Nyt fra lejren, side {Model.Page}" : "Nyt fra lejren";
     ViewData["Stylesheet"] = "nyheder.css";
     ViewData[SiteScene.Key] = new SiteScene

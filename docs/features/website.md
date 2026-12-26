@@ -7,16 +7,14 @@ til HQ (DS-162). Arbejdet sker i epicen DS-161 med DS-163 til DS-170, DS-175
 til DS-178 og DS-9.
 Opdelingen efter værtsnavn, layoutet, en statisk forside og 404-siden er
 bygget (DS-163). Indholdssider med API, HTML-rensning og cache er bygget
-(DS-164), sider og nyheder redigeres i HQ (DS-165), nyhederne vises på
-hjemmesiden (DS-166), og specialsiderne for tilmelding, aktivitetskatalog,
-priser og transport er bygget (DS-167). Praktisk info, menuen, bunden og
-forsidens genveje følger mockuppen (DS-175). Udvalgene til Mød staben kan
-markeres i organisationsdiagrammet (DS-176), stabslisten styres i HQ
-(DS-177), og Mød staben vises på hjemmesiden (DS-9). HQ FAQ har sine
-egne spørgsmål, der redigeres i HQ (DS-178). Resten af planen er ikke bygget.
-Mockups af siderne ligger uden for repositoryet i designprojektet
-`ds-design/hjemmeside`. Hjemmesiden flyttes til version 2 af designet i DS-196
-til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
+(DS-164), og sider og nyheder redigeres i HQ (DS-165). Hjemmesiden følger
+version 2 af designet (DS-196 til DS-210): forsiden, nyheder, Praktisk info,
+Mød staben, tilmelding, aktivitetskatalog, priser, transport, kontakt,
+sikkerhed, program, HQ FAQ (DS-178) og almindelige sider. Udvalgene til Mød
+staben kan markeres i organisationsdiagrammet (DS-176), og stabslisten styres
+i HQ (DS-177). Metadata, flytning fra WordPress og DNS-skift mangler (DS-168
+til DS-170). Mockups af siderne ligger uden for repositoryet i designprojektet
+`ds-design/hjemmeside`.
 
 ## Nuværende adfærd
 
@@ -53,13 +51,16 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
   (h2), vises boksen "På denne side" med links til dem. Overskrifternes id'er
   og tabellernes kolonnenavne på mobil sættes ved visning
   (`SitePageOutline`) og gemmes ikke i databasen.
-  Layoutet har
-  header med logo, menu og knap til HQ samt en bund. Menuen er Forside,
-  Nyt fra lejren og Praktisk info efterfulgt af udgivne sider med en
-  menuplacering, sorteret efter placering og titel (`SiteMenuViewComponent`).
-  Sider med adressen på Praktisk info eller en specialside står ikke i
-  menuen. Praktisk info er markeret i menuen på Praktisk info og på
-  specialsiderne. Linket til HQ er `DS:PublicBaseUrl`.
+- Alle sider bruger `_StreetLayout` med logo, menu, knap til HQ og bund.
+  Menuen er Forside, Tilmelding, Program, Praktisk info, Nyt fra lejren, Mød
+  staben og Kontakt os efterfulgt af udgivne sider med en menuplacering,
+  sorteret efter placering og titel (`SiteStreetMenuViewComponent`). Sider med
+  adressen på et fast menupunkt eller under Praktisk info gentages ikke. På
+  smalle skærme er menuen en knap, der også virker uden JavaScript. Linket
+  til HQ er `DS:PublicBaseUrl`.
+- Hver side vælger sit hus eller landskab øverst med en `SiteScene`. Husene er
+  SVG-partials i `Views/Shared/Scene`, og ikonerne hentes fra
+  `wwwroot/site/img/ikoner.svg` med `<site-icon>`.
 - Bunden linker til DS28 HQ, Praktisk info, Tilmelding, HQ FAQ og Kontakt os
   og til Privatlivspolitik (`privatlivspolitik`) og Cookiepolitik (`cookiepolitik`), når der findes en
   udgivet CMS-side med den adresse (`SiteFooterLinksViewComponent`).
@@ -81,9 +82,9 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
 - Kortene, menuen og bunden er defineret i `SiteNavigation`. Adresserne på
   sider, der endnu ikke findes, er de adresser, editoren foreslår ud fra
   titlen.
-- Styling ligger i `wwwroot/site/css/site.css` uden build-trin og er taget fra
-  mockuppen. Rye og Roboto Slab (latin, fra Fontsource) ligger i
-  `wwwroot/site/fonts` med licenser, og billederne i `wwwroot/site/img`. Siden
+- Styling ligger i `wwwroot/site/css` uden build-trin og er taget fra
+  mockuppen. `gade.css` er fælles, og hver sidetype har sin egen fil.
+  Rye og Roboto Slab (latin, fra Fontsource) ligger i `wwwroot/site/fonts` med licenser, og billederne i `wwwroot/site/img`. Siden
   henter intet fra andre domæner og sætter ingen cookies. Et hovedbillede
   hentes fra HQ's offentlige fil-URL.
 - Sider og nyheder ligger i `site_page`, se [database.md](../database.md).
@@ -209,7 +210,9 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
   svarer på hjemmesidens værtsnavne. Billeder får tom alt-tekst og kan ikke
   beskæres eller skaleres i editoren.
 - Forhåndsvisningen viser formularens indhold i en iframe med hjemmesidens
-  CSS. Iframen har `sandbox="allow-same-origin"` uden `allow-scripts`, så
+  CSS (`gade.css` og `indhold.css`), uden top og bund. Den ligner en
+  almindelig side, også når siden er en nyhed eller tekst til en specialside.
+  Iframen har `sandbox="allow-same-origin"` uden `allow-scripts`, så
   scripts og formularer i indholdet ikke kører.
 - Razor skriver alle Unicode-tegn direkte (`WebEncoderOptions`), så fx "ø"
   ikke bliver til `&#xF8;`.
@@ -398,11 +401,13 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
 - 2026-12-26, DS-209: Mockuppets eksempelprogram er ikke lagt ind, og dagene har
   ikke deres eget billede. Aktiviteternes tidspunkter hentes ikke
   automatisk ind i programmet.
+- 2026-12-26, DS-210: Det første design (`_SiteLayout` og `site.css`) er fjernet.
+  Afløser udseendet fra DS-163 og DS-175.
 
 ## Plan
 
-DS-163 til DS-167, DS-175 til DS-178 og DS-9 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
-request.
+DS-168 til DS-170 er ikke bygget. Resten er bygget. Hvert punkt er ét kort og
+én pull request.
 
 | Kort | Indhold |
 | --- | --- |
@@ -416,6 +421,10 @@ request.
 | DS-177 | Stabslisten: hvem der vises, med navn, titel, distrikt og rækkefølge |
 | DS-178 | HQ FAQ: spørgsmål i HQ og sammenklappelige svar på `/hq-faq` |
 | DS-9 | Mød staben på hjemmesiden med plakatvæg, filtre pr. udvalg og profilbilleder |
+| DS-196 | Fælles layout, scener, menu og bund efter version 2 |
+| DS-197 | Tilmeldingens datoer i HQ |
+| DS-198 til DS-209 | Siderne efter version 2, se beslutningerne |
+| DS-210 | Det gamle design fjernet |
 | DS-195 | Midlertidig `robots.txt`, der holder crawlere væk, indtil DS-168 |
 | DS-168 | `sitemap.xml`, endelig `robots.txt`, meta- og OG-tags, canonical-URL og WordPress-redirects |
 | DS-169 | Flytning af indhold fra WordPress og DNS-skift |

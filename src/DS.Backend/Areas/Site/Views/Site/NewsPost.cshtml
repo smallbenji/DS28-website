@@ -1,7 +1,6 @@
 @model DS.Backend.Areas.Site.Models.NewsPostViewModel
 @{
     var post = Model.Post;
-    Layout = "_StreetLayout";
     ViewData["Title"] = post.Title;
     ViewData["Stylesheet"] = "nyheder.css";
     ViewData["Script"] = true;
