@@ -1,0 +1,61 @@
+.titel { position: relative; z-index: 1; text-align: center; padding: 8px var(--kant) 0; }
+.titel h1 span { display: block; position: relative; margin-bottom: .35em; font: 800 clamp(20px, 2.6vw, 32px)/1.2 var(--slab); }
+.titel h1 { font-size: clamp(104px, 14vw, 190px); line-height: 1; }
+.titel > p { font-size: clamp(17px, 1.7vw, 21px); font-weight: 600; margin-top: 8px; }
+.gørnu { display: flex; align-items: center; gap: 16px 32px; width: fit-content; max-width: 860px; margin: 20px auto 0; padding: 16px 24px; text-align: left; background: var(--papir); border: 3px solid var(--brun); border-radius: 8px; }
+.gørnu h2 { font: 800 16px/1.3 var(--slab); color: var(--rød); }
+.gørhvad { font: 400 clamp(22px, 2.3vw, 29px)/1.2 var(--western); margin: 2px 0 4px; }
+.gørnu .knap { flex: none; }
+.gørnu .ik { align-self: center; }
+.gade { position: relative; margin-top: 1.6vw; }
+.gade > svg { width: 100%; height: auto; overflow: visible; }
+.gade svg a { cursor: pointer; }
+.gade [fill="#9CC9E6"] { transition: fill .2s; }
+.gade svg a:hover [fill="#9CC9E6"], .gade:has(li:nth-child(1) a:is(:hover, :focus-visible)) svg a:nth-of-type(1) [fill="#9CC9E6"], .gade:has(li:nth-child(2) a:is(:hover, :focus-visible)) svg a:nth-of-type(2) [fill="#9CC9E6"], .gade:has(li:nth-child(3) a:is(:hover, :focus-visible)) svg a:nth-of-type(3) [fill="#9CC9E6"], .gade:has(li:nth-child(4) a:is(:hover, :focus-visible)) svg a:nth-of-type(4) [fill="#9CC9E6"], .gade:has(li:nth-child(5) a:is(:hover, :focus-visible)) svg a:nth-of-type(5) [fill="#9CC9E6"], .gade:has(li:nth-child(6) a:is(:hover, :focus-visible)) svg a:nth-of-type(6) [fill="#9CC9E6"] { fill: var(--gul); }
+.gade ul { position: absolute; inset: 0; }
+.gade li { position: absolute; top: 81.5%; width: 11.6%; transform: translateX(-50%); }
+.gade li a { display: grid; place-items: center; min-height: 48px; padding: 4px 6px; text-align: center; font-weight: 800; font-size: clamp(14px, 1.2vw, 18px); line-height: 1.2; background: var(--papir); border: 3px solid var(--brun); border-radius: 6px; text-decoration: none; }
+.gade li a:hover, .gade:has(svg a:nth-of-type(1):hover) li:nth-child(1) a, .gade:has(svg a:nth-of-type(2):hover) li:nth-child(2) a, .gade:has(svg a:nth-of-type(3):hover) li:nth-child(3) a, .gade:has(svg a:nth-of-type(4):hover) li:nth-child(4) a, .gade:has(svg a:nth-of-type(5):hover) li:nth-child(5) a, .gade:has(svg a:nth-of-type(6):hover) li:nth-child(6) a { background: var(--gul); }
+.kvarter { display: none; }
+.vej { background: var(--vej); padding: clamp(28px, 4vw, 56px) var(--kant) clamp(48px, 6vw, 84px); }
+.howdy { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px 64px; align-items: center; }
+.howdy p { max-width: 62ch; margin-top: 14px; font-size: 18px; }
+.nedtælling { text-align: center; }
+.nedtælling b { display: block; font: 400 clamp(84px, 11vw, 150px)/1 var(--western); color: #A32720; }
+.nedtælling span { font-weight: 800; font-size: 20px; }
+.avisbord { background: var(--solnedgang); padding: clamp(40px, 6vw, 84px) var(--kant); }
+.avis { background: var(--papir); padding: clamp(18px, 3vw, 44px); box-shadow: 0 0 0 1px rgba(90,50,16,.35), 10px 12px 0 rgba(90,50,16,.35); max-width: 1160px; }
+.avis header { text-align: center; border-bottom: 6px double var(--brun); padding-bottom: 12px; }
+.avis h2 { font-size: clamp(38px, 8vw, 104px); line-height: 1; padding-bottom: .08em; }
+.avis header p { display: flex; justify-content: space-between; gap: 4px 20px; flex-wrap: wrap; border-top: 2px solid var(--brun); margin-top: 12px; padding-top: 8px; font-size: 15px; }
+.avis .spalter { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 32px; padding-top: 24px; }
+.avis .billede { height: clamp(190px, 27vw, 330px); background: url("../img/landskab.svg") 50% 88% / cover; border: 2px solid var(--brun); }
+.avis h3 { font-size: 25px; }
+.avis .hoved h3 { font-size: clamp(30px, 4vw, 46px); margin: 18px 0 10px; }
+.avis .hoved p { max-width: 65ch; }
+.avis .side { border-left: 2px solid var(--brun); padding-left: 32px; display: grid; grid-template-rows: auto 1fr; gap: 24px; }
+.avis .side p { margin: 8px 0; }
+.annonce { display: grid; align-content: center; justify-items: center; border: 3px solid var(--brun); outline: 1px solid var(--brun); outline-offset: -9px; padding: 24px 20px; text-align: center; background: var(--pergament); }
+.annonce h3 { font-size: 40px; color: var(--rød); }
+.avis a { font-weight: 800; text-underline-offset: 4px; display: inline-block; padding-block: 8px; }
+.avis a:hover { color: var(--rød); }
+.avis .flere { border-top: 2px solid var(--brun); margin-top: 24px; padding-top: 10px; text-align: center; }
+.nat { background: var(--nat); color: var(--pergament); position: relative; }
+.nat > svg { width: 100%; height: clamp(620px, 62vw, 980px); }
+.nat .kontakt { position: absolute; inset: 0 0 auto; padding: clamp(44px, 6vw, 88px) var(--kant) 0; text-align: center; }
+.nat .kontakt p { max-width: 52ch; margin: 14px auto 22px; font-size: 18px; }
+.nat .mail { display: block; margin-top: 18px; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 899px) {
+  .gørnu { flex-direction: column; align-items: stretch; padding: 16px; }
+  .gørnu .knap { justify-content: center; }
+  .gørnu .ik { align-self: flex-start; margin: 0 0 -8px -4px; }
+  .gade { display: none; }
+  .kvarter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 28px; }
+  .kvarter a { display: block; height: 100%; text-decoration: none; background: linear-gradient(transparent 62%, var(--vej) 62%); }
+  .kvarter svg { width: 100%; height: auto; }
+  .kvarter span { display: grid; place-items: center; min-height: 48px; margin: 10px 10px 22px; padding: 4px 6px; background: var(--papir); border: 3px solid var(--brun); border-radius: 6px; font-weight: 800; text-align: center; line-height: 1.2; }
+  .howdy { grid-template-columns: minmax(0, 1fr); }
+  .avis .spalter { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .avis .side { border-left: 0; border-top: 2px solid var(--brun); padding: 24px 0 0; }
+}
+.spornote { margin-top: 22px; font-size: 16px; }

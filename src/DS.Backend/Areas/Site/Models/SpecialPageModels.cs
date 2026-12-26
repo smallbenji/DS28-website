@@ -6,8 +6,7 @@ namespace DS.Backend.Areas.Site.Models
     public class FrontPageViewModel
     {
         public List<SiteNewsItemDto> LatestNews { get; set; } = [];
-        public RegistrationSettingsDto Registration { get; set; }
-        public List<SiteLinkCard> Shortcuts { get; set; } = [];
+        public SiteTimeline Timeline { get; set; }
     }
 
     public class PracticalInfoPageViewModel

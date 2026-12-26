@@ -140,8 +140,9 @@ main a:not(.knap) { text-underline-offset: 4px; }
 .scene.aften .indre { min-height: clamp(330px, 43vw, 610px); align-items: start; }
 .scene.landskab { background: url("../img/landskab-rolig.svg") 50% calc(100% + 4vw) / max(100%, 420px) auto no-repeat #B5DDF6; }
 .scene.aften .indre { min-height: clamp(330px, 43vw, 610px); align-items: start; }
-.spor { margin-top: 44px; display: grid; grid-template-columns: 1.15fr repeat(5, minmax(0, 1fr)); align-items: end; position: relative; padding-bottom: 46px; }
+.spor { margin-top: 44px; display: grid; grid-template-columns: repeat(var(--stop), minmax(0, 1fr)); align-items: end; position: relative; padding-bottom: 46px; }
 .spor::after { content: ""; position: absolute; bottom: 0; left: calc(50% - 50vw); width: 100vw; height: 26px; background: linear-gradient(#5A3210 0 0) 0 5px / 100% 5px no-repeat, linear-gradient(#5A3210 0 0) 0 17px / 100% 5px no-repeat, repeating-linear-gradient(90deg, #8A5528 0 10px, transparent 10px 24px); }
+.spor.med-tog { grid-template-columns: 1.15fr repeat(var(--stop), minmax(0, 1fr)); }
 .spor .tog { width: 100%; margin-bottom: -28px; position: relative; z-index: 1; }
 .stop { position: relative; padding: 0 6px 40px; }
 .stop::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 12px; height: 40px; margin-left: -6px; background: var(--mellembrun); border: solid var(--brun); border-width: 0 3px; }
@@ -154,9 +155,12 @@ main a:not(.knap) { text-underline-offset: 4px; }
 .stop.åben a { background: #44702F; color: #fff; }
 .stop.lejr > div { background: var(--brun); color: var(--pergament); }
 @media (max-width: 899px) {
-  .spor { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 0 0 0 50px; }
+  .spor, .spor.med-tog { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 0 0 0 50px; }
   .spor::after { left: -4px; top: 0; bottom: 0; width: 36px; height: auto; background: linear-gradient(#5A3210 0 3px, #B8322A 3px 9px, #5A3210 9px) 0 100% / 100% 12px no-repeat, linear-gradient(#5A3210 0 3px, #B8322A 3px 9px, #5A3210 9px) 0 0 / 100% 12px no-repeat, linear-gradient(#5A3210 0 0) 8px 0 / 5px 100% no-repeat, linear-gradient(#5A3210 0 0) 23px 0 / 5px 100% no-repeat, repeating-linear-gradient(#8A5528 0 10px, transparent 10px 22px) 3px 0 / 30px 100% no-repeat; }
+  .spor .tog { width: 190px; margin: 0; }
   .stop { padding: 0; }
+  .stop b { font-size: 21px; }
+  .stop span { font-size: 16px; }
   .stop::before { content: none; }
   .stop::after { left: -7px; top: 50%; bottom: auto; width: 18px; height: 18px; box-sizing: border-box; margin: -9px 0 0; transform: rotate(45deg); background: var(--papir); border-width: 0 0 3px 3px; }
   .stop:has(a:hover)::after { background: #fff; }
@@ -184,3 +188,43 @@ main a:not(.knap) { text-underline-offset: 4px; }
 .brødtekst th, .brødtekst td { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-top: 2px solid var(--pergament); }
 .brødtekst thead th { border-top: 0; }
 .brødtekst > .ingress { font-weight: 600; font-size: 20px; }
+.flamme { transform-origin: 1120px 1010px; animation: blafre 1.7s ease-in-out infinite; }
+.flamme.midt { animation-duration: 1.3s; animation-delay: -.5s; }
+.flamme.inderst { animation-duration: .9s; animation-delay: -.3s; }
+.bålskær { transform-origin: 1120px 1000px; animation: skær 2.3s ease-in-out infinite; }
+.teltskær { opacity: 0; animation: teltskær 2.3s ease-in-out infinite; }
+.gnist { opacity: 0; animation: gnist 3.1s linear infinite; }
+.gnist:nth-child(2) { --x: -16px; animation-duration: 4.3s; animation-delay: -1.4s; }
+.gnist:nth-child(3) { --x: 9px; animation-duration: 3.7s; animation-delay: -2.6s; }
+.gnist:nth-child(4) { --x: -7px; animation-duration: 5.3s; animation-delay: -3.9s; }
+@keyframes blafre {
+  0%, 100% { transform: skewX(0) scale(1, 1); }
+  18% { transform: skewX(-4deg) scale(.96, 1.1); }
+  37% { transform: skewX(3deg) scale(1.04, .92); }
+  58% { transform: skewX(5deg) scale(.95, 1.14); }
+  79% { transform: skewX(-3deg) scale(1.03, .95); }
+}
+@keyframes skær {
+  0%, 100% { opacity: .85; transform: scale(1); }
+  22% { opacity: 1; transform: scale(1.06); }
+  41% { opacity: .75; transform: scale(.97); }
+  63% { opacity: 1; transform: scale(1.09); }
+  82% { opacity: .8; transform: scale(1); }
+}
+@keyframes teltskær {
+  0%, 100% { opacity: .15; }
+  22% { opacity: .45; }
+  41% { opacity: 0; }
+  63% { opacity: .55; }
+  82% { opacity: .1; }
+}
+@keyframes gnist {
+  0% { opacity: 0; transform: translate(0, 0); }
+  12% { opacity: 1; }
+  50% { transform: translate(calc(var(--x, 14px) * -.4), -48px); }
+  70% { opacity: .8; }
+  100% { opacity: 0; transform: translate(var(--x, 14px), -100px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flamme, .bålskær, .teltskær, .gnist { animation: none; }
+}

@@ -25,6 +25,7 @@ namespace DS.Backend.Areas.Site.Controllers
     {
         private const int NewsPageSize = 9;
         private const int LatestNewsCount = 3;
+        private const int FrontPageNewsCount = 2;
         private const int MaxCalculatorCount = 10_000;
         private const string StaffPictureCacheControl = "public, max-age=3600";
         private const string RobotsText = "User-agent: *\nDisallow: /\nDisallow: /*\n";
@@ -32,14 +33,10 @@ namespace DS.Backend.Areas.Site.Controllers
         [HttpGet("/")]
         public async Task<IActionResult> Index()
         {
-            var publishedPaths = await sitePageService.GetPublishedPageSlugs(SiteNavigation.CmsPaths(SiteNavigation.FrontPageShortcuts));
             var model = new FrontPageViewModel
             {
-                LatestNews = await sitePageService.GetLatestNews(LatestNewsCount),
-                Registration = await registrationSettingsService.GetSettings() ?? new RegistrationSettingsDto(),
-                Shortcuts = SiteNavigation.FrontPageShortcuts
-                    .Where(card => SiteNavigation.IsAvailable(card, publishedPaths))
-                    .ToList()
+                LatestNews = await sitePageService.GetLatestNews(FrontPageNewsCount),
+                Timeline = await GetTimeline()
             };
 
             return View(model);
@@ -202,6 +199,15 @@ namespace DS.Backend.Areas.Site.Controllers
             if (page == null) return PageNotFound();
 
             return View(page);
+        }
+
+        private async Task<SiteTimeline> GetTimeline()
+        {
+            var settings = await registrationSettingsService.GetSettings();
+            var dates = await registrationSettingsService.GetDates();
+            var campDays = await campDayService.GetDays();
+
+            return SiteTimeline.Create(settings, dates, campDays, SiteFormat.Today());
         }
 
         private ViewResult PageNotFound()
