@@ -1,0 +1,126 @@
+@model DS.Backend.Areas.Site.Models.ProgramPageViewModel
+@using DS.Backend.Areas.Site.Models
+@{
+    Layout = "_StreetLayout";
+    ViewData["Title"] = "Program";
+    ViewData["Stylesheet"] = "program.css";
+    ViewData["Script"] = true;
+    ViewData[SiteScene.Key] = new SiteScene
+    {
+        Title = "Program",
+        Lead = Model.Intro?.Summary ?? "Dagene i Tydal, fra toget ruller ind, til vi siger farvel.",
+        House = SiteHouses.NoticeBoard
+    };
+}
+<section class="felt">
+    <div class="bredde">
+        @if (Model.Days.Count == 0)
+        {
+            <div class="tavle">
+                <h2>Programmet er på vej</h2>
+                <p>Vi hænger det op her, så snart det er klar.</p>
+            </div>
+        }
+        else
+        {
+            <nav class="dage" id="dage" aria-label="Vælg dag" style="--antal: @Model.Days.Count">
+                @foreach (var day in Model.Days)
+                {
+                    <a href="/@SiteNavigation.ProgramPath?dag=@day.Date.ToString("yyyy-MM-dd")#dage" aria-current="@(day == Model.Selected ? "true" : null)">
+                        <span>@SiteFormat.WeekdayShort(day.Date)</span><b>@day.Date.Day</b><small>@day.Title</small>
+                    </a>
+                }
+            </nav>
+            @for (var index = 0; index < Model.Days.Count; index++)
+            {
+                var day = Model.Days[index];
+                <section class="dagen" hidden="@(day != Model.Selected)">
+                    <header>
+                        <div>
+                            <p>@SiteFormat.Day(day.Date)</p>
+                            <h2>@day.Title</h2>
+                            @if (day.Description.Length > 0)
+                            {
+                                <p>@day.Description</p>
+                            }
+                        </div>
+                    </header>
+                    @foreach (var part in ProgramPageViewModel.PartsOf(day))
+                    {
+                        <div class="tid @part.Css">
+                            <h3><partial name="_DayPart" model="part.Css" />@part.Title</h3>
+                            <ol>
+                                @foreach (var item in part.Items)
+                                {
+                                    <li>
+                                        <time>@SiteFormat.ProgramTime(item.StartTime)</time>
+                                        <span class="motiv">
+                                            @if (item.Icon != null)
+                                            {
+                                                <site-icon name="@item.Icon" size="36" />
+                                            }
+                                        </span>
+                                        <div>
+                                            <b>@item.Title</b>
+                                            @if (item.IsLeadersOnly)
+                                            {
+                                                <em>Ledere</em>
+                                            }
+                                            @if (item.Description.Length > 0)
+                                            {
+                                                <p>@item.Description</p>
+                                            }
+                                        </div>
+                                    </li>
+                                }
+                            </ol>
+                        </div>
+                    }
+                    @if (Model.Days.Count > 1)
+                    {
+                        <div class="skift">
+                            <span>
+                                @if (index > 0)
+                                {
+                                    <a href="/@SiteNavigation.ProgramPath?dag=@Model.Days[index - 1].Date.ToString("yyyy-MM-dd")#dage">Dagen før</a>
+                                }
+                            </span>
+                            @if (index < Model.Days.Count - 1)
+                            {
+                                <a href="/@SiteNavigation.ProgramPath?dag=@Model.Days[index + 1].Date.ToString("yyyy-MM-dd")#dage">Næste dag</a>
+                            }
+                        </div>
+                    }
+                </section>
+            }
+            <p class="udskriv">
+                <button class="knap" type="button" data-print hidden><site-icon name="udskriv" size="24" />Udskriv alle dage</button>
+            </p>
+        }
+        <partial name="_PageText" model="Model.Intro" />
+        <div class="tre afsnit godt">
+            <div class="tavle">
+                <h2>Jeres aktiviteter</h2>
+                <p>Programmet viser, hvornår der er aktiviteter. Hvilke jeres patruljer skal til, kan du se på HQ.</p>
+                <p><a href="/aktivitetskatalog">Se aktivitetskataloget</a></p>
+            </div>
+            <div class="tavle">
+                <h2>Halv uge</h2>
+                <p>Skiftedag for spejdere på halv uge: @(Model.Camp.ChangeDays.Count == 0 ? SiteFormat.NotSet : string.Join(", ", Model.Camp.ChangeDays.Select(day => SiteFormat.LongDate(day)))).</p>
+                <p><a href="/transport-og-bus">Se transport og bus</a></p>
+            </div>
+            <div class="tavle">
+                <h2>Ændringer</h2>
+                <p>Vejret kan flytte rundt på programmet. Hold øje med nyhederne.</p>
+                <p><a href="/nyt">Se nyt fra lejren</a></p>
+            </div>
+        </div>
+        <div class="hjælp">
+            <div>
+                <h2>Har du en idé til programmet?</h2>
+                <p>Skriv til staben, så tager vi den med.</p>
+            </div>
+            <div class="valg"><a class="knap" href="/@SiteNavigation.ContactPath">Skriv til os</a></div>
+        </div>
+    </div>
+</section>

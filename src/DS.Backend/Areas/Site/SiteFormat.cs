@@ -26,6 +26,11 @@ namespace DS.Backend.Areas.Site
             return char.ToUpper(text[0], Danish) + text[1..];
         }
 
+        public static string WeekdayShort(DateOnly date)
+        {
+            return Danish.TextInfo.ToTitleCase(date.ToString("dddd", Danish)[..3]);
+        }
+
         public static string ShortDay(DateOnly date)
         {
             return date.ToString("d. MMMM", Danish);
@@ -64,6 +69,11 @@ namespace DS.Backend.Areas.Site
             var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), DanishTime);
 
             return local.ToString("dddd d. MMMM 'kl.' HH.mm", Danish);
+        }
+
+        public static string ProgramTime(string time)
+        {
+            return TimeOnly.Parse(time, CultureInfo.InvariantCulture).ToString("H'.'mm", CultureInfo.InvariantCulture);
         }
 
         public static string DistrictName(District? district)

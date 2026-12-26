@@ -1345,11 +1345,20 @@ erDiagram
     site_faq_item {
         int id PK
     }
+    site_program_day {
+        int camp_day_id PK, FK
+    }
+    site_program_item {
+        int id PK
+        int camp_day_id FK
+    }
 
     stored_file |o--o{ site_page : "hovedbillede, SET NULL"
     org_position ||--o| site_staff_area : "CASCADE"
     stored_file |o--o{ site_staff_area : "logo, SET NULL"
     asp_net_users ||--o| site_staff_member : "CASCADE"
+    camp_day ||--o| site_program_day : "RESTRICT"
+    site_program_day ||--o{ site_program_item : "CASCADE"
 ```
 
 ### `site_page`
@@ -1474,6 +1483,51 @@ Et spørgsmål med svar på hjemmesidens HQ FAQ.
 `site_page.body_html`, før den gemmes. Et spørgsmål kan kun udgives med et svar.
 Nye spørgsmål lægges sidst. Hjemmesiden viser udgivne spørgsmål sorteret efter
 `sort_order` og derefter `id`.
+
+**Soft delete:** nej.
+
+### `site_program_day`
+
+En lejrdags program på hjemmesiden. Højst én række pr. lejrdag.
+
+| Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
+| --- | --- | --- | --- | --- |
+| `camp_day_id` | `INTEGER` | nej | | PK; FK `camp_day.id`, RESTRICT |
+| `title` | `VARCHAR(100)` | nej | `''` | |
+| `description` | `VARCHAR(300)` | nej | `''` | |
+| `is_published` | `BOOLEAN` | nej | `FALSE` | |
+| `created_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+| `updated_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+
+**Nøgler og indeks:** `site_program_day_pkey` (`camp_day_id`).
+
+**Regler i koden:** En dag kan kun udgives med en overskrift og mindst ét punkt.
+En lejrdag med programpunkter kan ikke slettes. Er der ingen punkter, slettes
+rækken sammen med lejrdagen.
+
+**Soft delete:** nej.
+
+### `site_program_item`
+
+Et punkt i en dags program.
+
+| Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
+| --- | --- | --- | --- | --- |
+| `id` | `INTEGER` identity | nej | | PK |
+| `camp_day_id` | `INTEGER` | nej | | FK `site_program_day.camp_day_id`, CASCADE |
+| `start_time` | `TIME` | nej | | dansk tid |
+| `title` | `VARCHAR(120)` | nej | | |
+| `description` | `VARCHAR(500)` | nej | `''` | |
+| `icon` | `VARCHAR(40)` | ja | | |
+| `is_leaders_only` | `BOOLEAN` | nej | `FALSE` | |
+
+**Nøgler og indeks:** `site_program_item_pkey` (`id`);
+`ix_site_program_item_camp_day_id` (`camp_day_id`).
+
+**Regler i koden:** Punkterne erstattes samlet, når dagen gemmes, så id'erne er
+ikke faste. Højst 60 pr. dag. `icon` er navnet på et af de tilladte ikoner i
+`ikoner.svg`. Et tidspunkt før 05.00 hører til natten efter dagen og sorteres
+sidst.
 
 **Soft delete:** nej.
 
