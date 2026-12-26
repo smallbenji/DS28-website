@@ -138,7 +138,6 @@ main a:not(.knap) { text-underline-offset: 4px; }
 .knap { gap: 10px; }
 .top summary .ik { margin-left: 10px; }
 .medik { display: flex; align-items: center; gap: 12px; }
-.scene.aften .indre { min-height: clamp(330px, 43vw, 610px); align-items: start; }
 .scene.landskab { background: url("../img/landskab-rolig.svg") 50% calc(100% + 4vw) / max(100%, 420px) auto no-repeat #B5DDF6; }
 .scene.aften .indre { min-height: clamp(330px, 43vw, 610px); align-items: start; }
 .spor { margin-top: 44px; display: grid; grid-template-columns: repeat(var(--stop), minmax(0, 1fr)); align-items: end; position: relative; padding-bottom: 46px; }

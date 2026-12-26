@@ -11,6 +11,8 @@ namespace DS.Backend.Areas.Site
         public const string PracticalInfoPath = "praktisk-info";
         public const string PracticalInfoTitle = "Praktisk info";
         public const string StaffPath = "mod-staben";
+        public const string PrivacyPath = "privatlivspolitik";
+        public const string ContactPath = "kontakt-os";
 
         public static readonly string[] PracticalInfoChildPaths = ["tilmelding", "aktivitetskatalog", "priser-og-betaling", "transport-og-bus"];
 
@@ -20,12 +22,13 @@ namespace DS.Backend.Areas.Site
             new("Tilmelding", "tilmelding"),
             new(PracticalInfoTitle, PracticalInfoPath),
             new("Nyt fra lejren", "nyt"),
-            new("Mød staben", StaffPath)
+            new("Mød staben", StaffPath),
+            new("Kontakt os", ContactPath)
         ];
 
         public static readonly SiteLinkCard Staff = new("Mød staben", "Hvem står for hvad i hovedstaben.", StaffPath, "staben");
         public static readonly SiteLinkCard Faq = new("HQ FAQ", "Brugere, glemt kode og hvad vi bruger jeres data til.", "hq-faq", "spørgsmål", true);
-        public static readonly SiteLinkCard Contact = new("Kontakt os", "Skriv til lejrens mail med spørgsmål.", "kontakt-os", "kontakt", true);
+        public static readonly SiteLinkCard Contact = new("Kontakt os", "Skriv til lejrens mail med spørgsmål.", ContactPath, "kontakt");
 
         public static readonly List<SiteLinkGroup> PracticalInfoGroups =
         [
@@ -58,7 +61,7 @@ namespace DS.Backend.Areas.Site
             new("Tilmelding", "", "tilmelding", ""),
             Faq,
             Contact,
-            new("Privatlivspolitik", "", "privatlivspolitik", "", true),
+            new("Privatlivspolitik", "", PrivacyPath, "", true),
             new("Cookiepolitik", "", "cookiepolitik", "", true)
         ];
 

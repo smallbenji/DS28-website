@@ -12,6 +12,10 @@
     {
         <partial name="Scene/_Mesa" />
     }
+    @if (Model.Kind == SiteSceneKind.Night)
+    {
+        <svg class="himmel" viewBox="0 0 1920 1247" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><partial name="Scene/_Nat" /></svg>
+    }
     <partial name="_SiteTop" />
     <div class="indre">
         <div class="tekst">
