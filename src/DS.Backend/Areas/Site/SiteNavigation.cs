@@ -1,6 +1,6 @@
 namespace DS.Backend.Areas.Site
 {
-    public record SiteLinkCard(string Title, string Description, string Path, string Icon, string LinkText, bool IsCmsPage = false);
+    public record SiteLinkCard(string Title, string Description, string Path, string Icon, bool IsCmsPage = false);
 
     public record SiteLinkGroup(string Title, List<SiteLinkCard> Cards);
 
@@ -23,43 +23,43 @@ namespace DS.Backend.Areas.Site
             new("Mød staben", StaffPath)
         ];
 
-        public static readonly SiteLinkCard Staff = new("Mød staben", "Hvem står for hvad i hovedstaben.", StaffPath, "mod-staben.svg", "Mød staben");
-        public static readonly SiteLinkCard Faq = new("HQ FAQ", "Brugere, glemt kode og hvad vi bruger jeres data til.", "hq-faq", "hq-faq.svg", "Læs FAQ", true);
-        public static readonly SiteLinkCard Contact = new("Kontakt os", "Skriv til lejrens mail med spørgsmål.", "kontakt-os", "kontakt-os.svg", "Skriv til os", true);
+        public static readonly SiteLinkCard Staff = new("Mød staben", "Hvem står for hvad i hovedstaben.", StaffPath, "staben");
+        public static readonly SiteLinkCard Faq = new("HQ FAQ", "Brugere, glemt kode og hvad vi bruger jeres data til.", "hq-faq", "spørgsmål", true);
+        public static readonly SiteLinkCard Contact = new("Kontakt os", "Skriv til lejrens mail med spørgsmål.", "kontakt-os", "kontakt", true);
 
         public static readonly List<SiteLinkGroup> PracticalInfoGroups =
         [
             new("Før lejren",
             [
-                new("Tilmelding", "Sådan melder I gruppen, spejderne og aktiviteterne til på HQ.", "tilmelding", "tilmelding.svg", "Læs mere"),
-                new("Aktivitetskatalog", "Alle aktiviteter på lejren. Find patruljens favoritter.", "aktivitetskatalog", "aktivitetskatalog.svg", "Læs mere"),
-                Faq with { LinkText = "Læs mere" },
-                new("Priser og betaling", "Hvad det koster, og hvordan gruppen betaler.", "priser-og-betaling", "priser.svg", "Se priserne")
+                new("Tilmelding", "Meld gruppen, spejderne og aktiviteterne til på HQ.", "tilmelding", "tilmelding"),
+                new("Aktivitetskatalog", "Find patruljens favoritter.", "aktivitetskatalog", "aktiviteter"),
+                Faq,
+                new("Priser og betaling", "Hvad det koster, og hvordan gruppen betaler.", "priser-og-betaling", "priser")
             ]),
             new("Under lejren",
             [
-                new("Transport og bus", "Sådan kommer I til og fra Tydal Spejdercenter.", "transport-og-bus", "transport.svg", "Find vej"),
-                new("Program", "Dag for dag fra ankomst til afrejse.", "program", "program.svg", "Læs mere", true),
-                new("Lejrområdet", "Kort over lejren og hvor jeres gruppe bor.", "lejromradet", "lejromradet.svg", "Læs mere", true),
-                new("Sikkerhed og førstehjælp", "Hvad I gør, hvis uheldet er ude.", "sikkerhed-og-forstehjaelp", "sikkerhed.svg", "Læs mere", true)
+                new("Transport og bus", "Sådan kommer I til og fra Tydal.", "transport-og-bus", "transport"),
+                new("Program", "Dag for dag fra ankomst til afrejse.", "program", "program", true),
+                new("Lejrområdet", "Kort over lejren, og hvor I bor.", "lejromradet", "kort", true),
+                new("Sikkerhed og førstehjælp", "Hvad I gør, hvis uheldet er ude.", "sikkerhed-og-forstehjaelp", "sikkerhed", true)
             ]),
             new("Kontakt og nyt",
             [
-                new("Nyt fra lejren", "De seneste opslag fra staben.", "nyt", "nyt.svg", "Læs mere"),
-                Staff with { LinkText = "Læs mere" },
-                Contact with { LinkText = "Læs mere" },
-                new("DS28 HQ", "Log ind og tilmeld jer.", null, "hq.svg", "Gå til HQ")
+                new("Nyt fra lejren", "De seneste opslag fra staben.", "nyt", "nyheder"),
+                Staff,
+                Contact,
+                new("DS28 HQ", "Log ind, og tilmeld jer.", null, "log-ind")
             ])
         ];
 
         public static readonly List<SiteLinkCard> FooterLinks =
         [
-            new(PracticalInfoTitle, "", PracticalInfoPath, "", ""),
-            new("Tilmelding", "", "tilmelding", "", ""),
+            new(PracticalInfoTitle, "", PracticalInfoPath, ""),
+            new("Tilmelding", "", "tilmelding", ""),
             Faq,
             Contact,
-            new("Privatlivspolitik", "", "privatlivspolitik", "", "", true),
-            new("Cookiepolitik", "", "cookiepolitik", "", "", true)
+            new("Privatlivspolitik", "", "privatlivspolitik", "", true),
+            new("Cookiepolitik", "", "cookiepolitik", "", true)
         ];
 
         public static IEnumerable<string> CmsPaths(IEnumerable<SiteLinkCard> cards)

@@ -12,7 +12,7 @@ namespace DS.Backend.Areas.Site.Models
     public class PracticalInfoPageViewModel
     {
         public PublishedSitePageDto Intro { get; set; }
-        public CampDatesViewModel Dates { get; set; }
+        public SiteTimeline Timeline { get; set; }
         public HashSet<string> PublishedPaths { get; set; } = [];
     }
 

@@ -87,6 +87,11 @@ namespace DS.Backend.Areas.Site
             return new SiteStop(phase.Title, SiteFormat.Period(phase.Opens, phase.Closes), phase.Path, state, status);
         }
 
+        public SiteStop PaymentStop()
+        {
+            return new SiteStop("Betaling", PaymentDueOn == null ? SiteFormat.NotSet : "Senest " + SiteFormat.LongDate(PaymentDueOn), "priser-og-betaling");
+        }
+
         public List<SiteStop> CampStops()
         {
             var stops = new List<SiteStop> { new("Ankomst", SiteFormat.LongDate(Camp.Arrival), State: "lejr") };
