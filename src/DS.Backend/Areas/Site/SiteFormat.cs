@@ -21,7 +21,9 @@ namespace DS.Backend.Areas.Site
 
         public static string Day(DateOnly date)
         {
-            return date.ToString("dddd d. MMMM yyyy", Danish);
+            var text = date.ToString("dddd d. MMMM yyyy", Danish);
+
+            return char.ToUpper(text[0], Danish) + text[1..];
         }
 
         public static string ShortDay(DateOnly date)
