@@ -142,6 +142,7 @@ public class ActivityTeamService(IDataDbContext dataDb)
             .Include(t => t.Activities.Where(a => a.DeletedAt == null)).ThenInclude(a => a.Catalog)
             .Include(t => t.Activities.Where(a => a.DeletedAt == null)).ThenInclude(a => a.Budget)
             .Include(t => t.Activities.Where(a => a.DeletedAt == null)).ThenInclude(a => a.ReviewedBy)
+            .AsSplitQuery()
             .ToListAsync();
     }
 }

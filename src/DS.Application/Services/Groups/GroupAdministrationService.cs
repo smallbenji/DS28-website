@@ -13,6 +13,7 @@ namespace DS.Application.Services.Groups
             var groups = await dataDb.Groups
                 .Include(g => g.Patrols).ThenInclude(p => p.Memberships)
                 .Include(g => g.Scouts).ThenInclude(s => s.Memberships)
+                .AsSplitQuery()
                 .Select(x => new GroupDto(x))
                 .AsNoTracking()
                 .ToListAsync();
