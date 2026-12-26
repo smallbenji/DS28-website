@@ -55,7 +55,7 @@ namespace DS.Backend.Areas.Site.Controllers
             var model = new PracticalInfoPageViewModel
             {
                 Intro = await sitePageService.GetPublishedPage(SiteNavigation.PracticalInfoPath, SitePageType.Page),
-                Dates = CampDatesViewModel.From(await campDayService.GetDays()),
+                Timeline = await GetTimeline(),
                 PublishedPaths = await sitePageService.GetPublishedPageSlugs(SiteNavigation.CmsPaths(cards))
             };
 

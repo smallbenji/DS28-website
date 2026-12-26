@@ -100,16 +100,13 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
   kan skrive indholdet. Uden CMS-side vises en kort standardtekst. En
   CMS-side med en specialsides adresse vises kun gennem specialsiden.
   Specialsiderne har stien "Forside · Praktisk info · ...".
-  - `/praktisk-info`: samler alt for grupperne. Øverst er CMS-teksten, så en
-    tidslinje med forhåndstilmelding, endelig tilmelding, ønskerunde,
-    aktivitetstilmelding og betaling, der alle står som "Ikke fastsat", og
-    ankomst, skiftedage og afrejse fra lejrdagene. Derefter kort i grupperne
-    "Før lejren" (Tilmelding, Aktivitetskatalog, HQ FAQ, Priser og betaling),
-    "Under lejren" (Transport og bus, Program, Lejrområdet, Sikkerhed og
-    førstehjælp) og "Kontakt og nyt" (Nyt fra lejren, Mød staben, Kontakt os,
-    DS28 HQ). Kort til en CMS-side, der ikke er udgivet, vises med stiplet
-    kant og "Kommer snart". Adresserne er `hq-faq`, `program`,
-    `lejromradet`, `sikkerhed-og-forstehjaelp` og `kontakt-os`.
+  - `/praktisk-info`: samler alt for grupperne. Øverst er et togspor med de
+    fire faser, betaling og ankomst, skiftedage og afrejse. Datoerne kommer
+    fra lejrindstillingerne og lejrdagene, og en manglende dato står som
+    "Ikke fastsat". Den åbne fase er grøn, og ellers er den næste gul.
+    Derefter CMS-teksten og tre tavler: "Før lejren", "Under lejren" og
+    "Kontakt og nyt". Et kort til en CMS-side, der ikke er udgivet, vises med
+    "Kommer snart".
   - `/tilmelding`: trinene forhåndstilmelding, endelig tilmelding,
     ønskerunde og aktivitetstilmelding med "Åben nu" eller "Ikke åben" fra
     tilmeldingsflagene og en knap til HQ på åbne trin, derefter betaling og
