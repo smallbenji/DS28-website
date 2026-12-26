@@ -1,0 +1,36 @@
+main { --grund: #A0703F; }
+.felt { background: repeating-linear-gradient(transparent 0 92px, rgba(62,32,18,.55) 92px 96px); }
+.filtre { justify-content: center; margin-bottom: 32px; }
+.stab-væg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px 24px; }
+.plakat { position: relative; background: var(--papir); color: var(--brun); border: 3px solid var(--brun); padding: 26px 14px 16px; text-align: center; display: flex; flex-direction: column; }
+.plakat::before { content: ""; position: absolute; top: 8px; left: calc(50% - 6px); width: 12px; height: 12px; border-radius: 50%; background: #8A8F96; border: 2px solid #4A4E54; }
+.plakat:nth-child(3n+1) { rotate: -1.2deg; }
+.plakat:nth-child(3n+2) { rotate: .9deg; }
+.plakat:nth-child(4n) { rotate: -.5deg; }
+.foto { position: relative; aspect-ratio: 4 / 5; border: 3px solid var(--brun); background: var(--himmel); display: grid; place-items: center; margin-bottom: 26px; }
+.plakat:nth-child(even) .foto { background: #E6C9AC; }
+.initialer { font: 400 clamp(54px, 6vw, 84px)/1 var(--western); }
+.badge { position: absolute; right: -8px; bottom: -22px; width: 76px; height: 76px; }
+.plakat h2 { font-size: 23px; }
+.plakat .titel { padding: 6px 0 0; font-weight: 600; }
+.distrikt { font-size: 15px; }
+.plakat.wanted { background: var(--gul); }
+.wanted-top { font: 400 38px/1 var(--western); color: var(--rød); margin-bottom: 10px; }
+.wanted .knap { margin: 14px auto 0; }
+.wanted .foto { aspect-ratio: 1; background: var(--papir) !important; }
+@media (max-width: 1050px) {
+  .stab-væg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 699px) {
+  .stab-væg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+  .plakat { padding: 24px 10px 12px; }
+  .plakat h2 { font-size: 17px; }
+  .plakat .titel { font-size: 15px; line-height: 1.35; }
+  .badge { width: 58px; height: 58px; }
+  .wanted-top { font-size: 27px; }
+  .wanted .knap { padding: 8px 12px; }
+}
+.portræt { width: 100%; height: 100%; object-fit: cover; }
+.foto .portræt { position: absolute; inset: 0; }
+.felt .bredde > .tavle { max-width: 1000px; margin: 0 auto 40px; }
+.tom { text-align: center; font-size: 19px; color: var(--papir); font-weight: 600; }

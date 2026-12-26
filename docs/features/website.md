@@ -325,6 +325,8 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
   rigtigt. Afløser forsidens genveje fra DS-175.
 - 2026-12-26, DS-201: Mockuppets kategorifiltre på nyhederne er ikke bygget,
   fordi nyheder ikke har kategorier. Det står stadig som åbent spørgsmål.
+- 2026-12-26, DS-202: Stabsbilledet fra mockuppet har ikke sit eget felt. Det
+  kan stå i CMS-teksten til Mød staben, som vises over plakaterne.
 
 ## Plan
 
