@@ -140,13 +140,11 @@ namespace DS.Backend.Areas.Site.Controllers
         public async Task<IActionResult> Staff([FromQuery] string omraade)
         {
             var areas = await siteStaffService.GetPublicStaff();
-            var publishedPaths = await sitePageService.GetPublishedPageSlugs([SiteNavigation.Contact.Path]);
             var model = new StaffPageViewModel
             {
                 Intro = await sitePageService.GetPublishedPage(SiteNavigation.StaffPath, SitePageType.Page),
                 Areas = areas,
-                SelectedArea = areas.Any(area => area.Key == omraade) ? omraade : null,
-                ContactPublished = publishedPaths.Contains(SiteNavigation.Contact.Path)
+                SelectedArea = areas.Any(area => area.Key == omraade) ? omraade : null
             };
 
             return View(model);
@@ -164,6 +162,19 @@ namespace DS.Backend.Areas.Site.Controllers
             Response.Headers.CacheControl = StaffPictureCacheControl;
 
             return File(file.Content, file.ContentType);
+        }
+
+        [HttpGet("/" + SiteNavigation.ContactPath)]
+        public async Task<IActionResult> Contact()
+        {
+            var publishedPaths = await sitePageService.GetPublishedPageSlugs([SiteNavigation.PrivacyPath]);
+            var model = new ContactPageViewModel
+            {
+                Intro = await sitePageService.GetPublishedPage(SiteNavigation.ContactPath, SitePageType.Page),
+                PrivacyPublished = publishedPaths.Contains(SiteNavigation.PrivacyPath)
+            };
+
+            return View(model);
         }
 
         [HttpGet("/nyt")]

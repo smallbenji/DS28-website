@@ -55,8 +55,8 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
   Sider med adressen på Praktisk info eller en specialside står ikke i
   menuen. Praktisk info er markeret i menuen på Praktisk info og på
   specialsiderne. Linket til HQ er `DS:PublicBaseUrl`.
-- Bunden linker til DS28 HQ, Praktisk info og Tilmelding og til HQ FAQ
-  (`hq-faq`), Kontakt os (`kontakt-os`), Privatlivspolitik
+- Bunden linker til DS28 HQ, Praktisk info, Tilmelding og Kontakt os og til HQ
+  FAQ (`hq-faq`), Privatlivspolitik
   (`privatlivspolitik`) og Cookiepolitik (`cookiepolitik`), når der findes en
   udgivet CMS-side med den adresse (`SiteFooterLinksViewComponent`).
 - Udvalgene til Mød staben er stillinger i organisationsdiagrammet, der er
@@ -140,15 +140,11 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
     personer og uden ledige pladser vises ikke. Filterknapperne er links med
     `?omraade=` og en adresse dannet af udvalgets navn som i editoren. En
     ukendt værdi viser alle. "Er dette dig?" og boksen "Vi søger frivillige"
-    linker til `kontakt-os#frivillig` og vises kun, når Kontakt os er
-    udgivet. Siden har stien "Forside · Mød staben" og står i menuen, hvis
-    CMS-siden `mod-staben` har en menuplacering.
-  - Profilbillederne leveres af `/mod-staben/billede/{publicId}` på
-    hjemmesidens værtsnavn. Endpointet svarer kun for det nuværende
-    profilbillede hos en person, der vises på Mød staben, og ellers med 404.
-    Filen forbliver privat i HQ. Svaret caches ikke af OutputCache, men har
-    `Cache-Control: public, max-age=3600`, så en browser kan vise et fjernet
-    billede i op til en time.
+    linker til `kontakt-os#frivillig`. Siden har stien "Forside" og står i
+    menuen.
+  - `/kontakt-os`: natscenen med lejrbålet, lejrens mail som et postkort og
+    kort om HQ, frivillige (`#frivillig`) og sletning af data. Linket til
+    privatlivspolitikken vises, når den er udgivet.
 - Forsiden har hovedgaden som menu, hvor hvert hus fører til sin side. På
   mobil står husene to og to. "Det skal I gøre nu" viser den åbne fase med
   nærmeste frist, ellers den næste, der åbner, ud fra flagene og
@@ -344,6 +340,9 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
   skrives i sidens CMS-tekst, når de er besluttet.
 - 2026-12-26, DS-205: Mockuppets køreplan, tre måder at komme frem på og regler
   for grej er ikke kodet, fordi transporten ikke er planlagt.
+- 2026-12-26, DS-206: Kontakt os er en kodet specialside og et fast punkt i
+  menuen. Links til den vises derfor altid. Afløser, at den var en CMS-side.
+  CMS-siden `kontakt-os` bruges stadig til tekst på siden.
 
 ## Plan
 

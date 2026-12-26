@@ -1,0 +1,18 @@
+.scene.aften .indre { min-height: max(clamp(330px, 43vw, 610px), 25.4vw + 207px); align-items: start; }
+main { --grund: var(--solnedgang); }
+.brev { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); padding: 0; margin-top: clamp(-190px, -12vw, -90px); position: relative; }
+.brev > div { padding: clamp(24px, 3.5vw, 48px); }
+.brev p { margin: 14px 0 0; max-width: 46ch; }
+.brev .adr { font-weight: 800; font-size: clamp(17px, 2vw, 24px); overflow-wrap: anywhere; }
+.brev .knap { margin-top: 20px; }
+.brev .bag { border-left: 3px solid var(--brun); position: relative; }
+.brev .frim { float: right; width: 120px; border: 3px dashed var(--brun); background: var(--himmel); padding: 6px; margin: 0 0 12px 16px; }
+.brev address { font-style: normal; font-weight: 600; clear: both; }
+.brev address span { display: block; border-bottom: 2px solid var(--brun); padding: 9px 0 3px; }
+.tre .tavle .ik { display: block; margin-bottom: 12px; }
+.tre .tavle p { margin: 8px 0 10px; }
+.tre .tavle a { font-weight: 800; display: inline-block; padding: 8px 0; }
+@media (max-width: 899px) {
+  .brev { grid-template-columns: minmax(0, 1fr); }
+  .brev .bag { border: 0; border-top: 3px solid var(--brun); }
+}

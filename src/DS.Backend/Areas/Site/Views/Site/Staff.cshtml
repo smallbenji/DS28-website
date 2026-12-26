@@ -10,7 +10,7 @@
         House = SiteHouses.TownHall
     };
     var staffUrl = "/" + SiteNavigation.StaffPath;
-    var volunteerUrl = "/" + SiteNavigation.Contact.Path + "#frivillig";
+    var volunteerUrl = "/" + SiteNavigation.ContactPath + "#frivillig";
     string FilterUrl(string key) => key == null ? staffUrl : $"{staffUrl}?omraade={Uri.EscapeDataString(key)}";
     var shownAreas = Model.Areas.Where(area => Model.SelectedArea == null || area.Key == Model.SelectedArea).ToList();
 }
@@ -81,25 +81,19 @@
                             </div>
                             <h2>@area.Name</h2>
                             <p class="titel">@SiteFormat.OpenSpots(openSpots)</p>
-                            @if (Model.ContactPublished)
-                            {
-                                <a class="knap" href="@volunteerUrl">Er dette dig?</a>
-                            }
+                            <a class="knap" href="@volunteerUrl">Er dette dig?</a>
                         </article>
                     }
                 }
             </div>
         }
 
-        @if (Model.ContactPublished)
-        {
-            <div class="hjælp">
-                <div>
-                    <h2>Vi søger frivillige</h2>
-                    <p>Har du lyst til at være med? Skriv til os, så fortæller vi om opgaverne.</p>
-                </div>
-                <div class="valg"><a class="knap" href="@volunteerUrl">Skriv til os</a></div>
+        <div class="hjælp">
+            <div>
+                <h2>Vi søger frivillige</h2>
+                <p>Har du lyst til at være med? Skriv til os, så fortæller vi om opgaverne.</p>
             </div>
-        }
+            <div class="valg"><a class="knap" href="@volunteerUrl">Skriv til os</a></div>
+        </div>
     </div>
 </section>

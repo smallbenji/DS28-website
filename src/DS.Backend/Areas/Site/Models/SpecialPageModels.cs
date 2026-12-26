@@ -91,6 +91,11 @@ namespace DS.Backend.Areas.Site.Models
         public PublishedSitePageDto Intro { get; set; }
         public List<PublicStaffAreaDto> Areas { get; set; } = [];
         public string SelectedArea { get; set; }
-        public bool ContactPublished { get; set; }
+    }
+
+    public class ContactPageViewModel
+    {
+        public PublishedSitePageDto Intro { get; set; }
+        public bool PrivacyPublished { get; set; }
     }
 }
