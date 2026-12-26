@@ -84,7 +84,9 @@ aktivitetsønskerunde og aktivitetstilmelding for grupper.
   en advarsel med spejdere uden dage, et filter og en knap, der giver alle uden
   dage samme periode. Den sidste dag under Enkelte dage kan ikke fjernes.
 - Sletning af en hel gruppe soft-sletter kun gruppen; spejdernes dage bliver
-  liggende og tæller med i sletteblokeringen af en lejrdag.
+  liggende og tæller med i sletteblokeringen af en lejrdag. Gruppens
+  forhåndstilmelding og spejdere tæller ikke med i totalerne for
+  tilmeldingsfremdrift (`GET /api/v1/admin/signup-progress`).
 - Datoer regnes i Europe/Copenhagen. Data kan svare på, hvem der er tilmeldt en
   dato, og hvem der mangler dage.
 
@@ -116,6 +118,8 @@ aktivitetsønskerunde og aktivitetstilmelding for grupper.
   `scout_signup` med fri dato fjernes i en senere udgivelse
   (expand/contract). Valgene om sidste dag og gruppesletning er bekræftet af
   Benjamin 2026-11-23.
+- 2026-12-26, DS-193: Totalerne for tilmeldingsfremdrift tæller kun aktive
+  grupper.
 - DS-92: Flag for aktivitetsønskerunde og endelig aktivitetstilmelding. De
   gater intet, før flowene er bygget.
 
@@ -140,6 +144,7 @@ aktivitetsønskerunde og aktivitetstilmelding for grupper.
 - `src/DS.Application/Services/Groups/GroupMembersService.cs`
 - `src/DS.Application/Services/Groups/GroupAdministrationService.cs`
 - `src/DS.Application/Services/Groups/GroupLookup.cs`
+- `src/DS.Application/Services/Groups/GroupInfoService.cs`
 - `src/DS.Application/Services/Invitations`
 - `src/DS.Application/Services/Registration/RegistrationSettingsService.cs`
 - `src/DS.Application/Services/Registration/CampDayService.cs`

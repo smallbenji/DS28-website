@@ -127,6 +127,10 @@ Skemaet er beskrevet i [database.md](database.md). Reglerne for ændringer er:
   bliver til `deleted_at`, og et globalt query-filter skjuler slettede rækker),
   og `AuditSaveChangesInterceptor` sætter `created_at` og `updated_at`.
   `IgnoreQueryFilters()` bruges kun, hvor slettede rækker skal ses.
+- Tilknyttede tabeller uden eget `deleted_at` har intet query-filter. Et opslag
+  direkte på dem skal selv udelade slettede forældre, fx
+  `signup.Group.DeletedAt == null`. EF's advarsel 10622 om dette er slået fra
+  i `AddDsDataLayer`.
 - Migrationer skal være bagudkompatible i én udgivelse (expand/contract), så
   forrige version kan deployes igen. Se Deployment i [AGENTS.md](../AGENTS.md).
 - Overgangen fra v0.1.6-skemaet i `public` til `ds28` blev gennemført i
@@ -201,6 +205,9 @@ Skemaet er beskrevet i [database.md](database.md). Reglerne for ændringer er:
   [frontend.md](features/frontend.md).
 - 2026-11-23, DS-116: Ingen `tests/`-mappe. Automatiske tests tilføjes kun
   efter aftale.
+- 2026-12-26, DS-193: EF-advarsel 10622 slås fra i stedet for at lægge filtre
+  på de tilknyttede tabeller. Filtre kunne skjule rækker, som koden skal
+  rydde op i.
 
 ## Åbne spørgsmål
 

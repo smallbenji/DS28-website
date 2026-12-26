@@ -8,11 +8,12 @@ public class GroupInfoService(IDataDbContext dataDb)
     public async Task<int> GetTotalPresignup()
     {
         return await dataDb.GroupPreSignups
+            .Where(signup => signup.Group.DeletedAt == null)
             .Select(m => (int?)(m.Beaver + m.Wolf + m.Junior + m.Trop + m.Senior + m.Rover + m.Leader))
             .SumAsync() ?? 0;
     }
 
-    public async Task<int> GetTotalSignups() => await dataDb.Scouts.CountAsync();
+    public async Task<int> GetTotalSignups() => await dataDb.Scouts.CountAsync(scout => scout.Group.DeletedAt == null);
 
     public async Task<int> GetTotalGroups() => await dataDb.Groups.CountAsync();
 

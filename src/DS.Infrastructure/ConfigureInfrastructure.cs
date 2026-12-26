@@ -17,6 +17,7 @@ using Hangfire;
 using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DS.Infrastructure;
@@ -82,6 +83,7 @@ public static class ConfigureInfrastructure {
             .UseNpgsql(connectionString)
             .UseSnakeCaseNamingConvention()
             .UseOpenIddict()
+            .ConfigureWarnings(warnings => warnings.Ignore(CoreEventId.PossibleIncorrectRequiredNavigationWithQueryFilterInteractionWarning))
             .AddInterceptors(provider.GetRequiredService<AuditSaveChangesInterceptor>()));
 
         services.AddScoped<IDataDbContext>(provider => provider.GetRequiredService<DataDbContext>());
