@@ -177,6 +177,15 @@ namespace DS.Backend.Areas.Site.Controllers
             return View(model);
         }
 
+        [HttpGet("/" + SiteNavigation.SafetyPath)]
+        public async Task<IActionResult> Safety()
+        {
+            var page = await sitePageService.GetPublishedPage(SiteNavigation.SafetyPath, SitePageType.Page);
+            if (page == null) return PageNotFound();
+
+            return View(page);
+        }
+
         [HttpGet("/" + SiteNavigation.ContactPath)]
         public async Task<IActionResult> Contact()
         {
