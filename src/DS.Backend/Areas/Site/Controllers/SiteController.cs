@@ -68,8 +68,7 @@ namespace DS.Backend.Areas.Site.Controllers
             var model = new RegistrationPageViewModel
             {
                 Intro = await sitePageService.GetPublishedPage("tilmelding", SitePageType.Page),
-                Registration = await registrationSettingsService.GetSettings() ?? new RegistrationSettingsDto(),
-                Dates = CampDatesViewModel.From(await campDayService.GetDays())
+                Timeline = await GetTimeline()
             };
 
             return View(model);
