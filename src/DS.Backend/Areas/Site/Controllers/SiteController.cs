@@ -102,24 +102,23 @@ namespace DS.Backend.Areas.Site.Controllers
         }
 
         [HttpGet("/priser-og-betaling")]
-        public async Task<IActionResult> Prices([FromQuery] int? hel, [FromQuery] int? halv, [FromQuery] int? dage)
+        public async Task<IActionResult> Prices([FromQuery] int? hel, [FromQuery] int? halv)
         {
             var prices = await participantPriceService.GetPrices();
             var model = new PricesPageViewModel
             {
                 Intro = await sitePageService.GetPublishedPage("priser-og-betaling", SitePageType.Page),
                 Prices = prices,
+                Timeline = await GetTimeline(),
                 FullWeekCount = Math.Clamp(hel ?? 0, 0, MaxCalculatorCount),
                 HalfWeekCount = Math.Clamp(halv ?? 0, 0, MaxCalculatorCount),
-                DayCount = Math.Clamp(dage ?? 0, 0, MaxCalculatorCount),
-                Calculated = hel != null || halv != null || dage != null
+                Calculated = hel != null || halv != null
             };
 
             if (model.Calculated && model.AllPricesSet)
             {
                 model.Total = (long)model.FullWeekCount * prices.FullWeek.Value
-                    + (long)model.HalfWeekCount * prices.HalfWeek.Value
-                    + (long)model.DayCount * prices.Day.Value;
+                    + (long)model.HalfWeekCount * prices.HalfWeek.Value;
             }
 
             return View(model);

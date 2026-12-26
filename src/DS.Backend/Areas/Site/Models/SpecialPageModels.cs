@@ -21,6 +21,8 @@ namespace DS.Backend.Areas.Site.Models
         public DateOnly? Arrival { get; set; }
         public DateOnly? Departure { get; set; }
         public List<DateOnly> ChangeDays { get; set; } = [];
+        public string FirstHalf { get; set; } = SiteFormat.NotSet;
+        public string SecondHalf { get; set; } = SiteFormat.NotSet;
 
         public static CampDatesViewModel From(List<CampDayDto> days)
         {
@@ -34,8 +36,18 @@ namespace DS.Backend.Areas.Site.Models
                     .Where(day => day.Half == CampHalf.Both)
                     .Select(day => day.Date)
                     .OrderBy(date => date)
-                    .ToList()
+                    .ToList(),
+                FirstHalf = PeriodOf(days, CampHalf.First),
+                SecondHalf = PeriodOf(days, CampHalf.Second)
             };
+        }
+
+        private static string PeriodOf(List<CampDayDto> days, CampHalf half)
+        {
+            var dates = days.Where(day => day.Half == half || day.Half == CampHalf.Both).Select(day => day.Date).ToList();
+            if (!days.Any(day => day.Half == half)) return SiteFormat.NotSet;
+
+            return SiteFormat.Period(dates.Min(), dates.Max());
         }
     }
 
@@ -60,12 +72,12 @@ namespace DS.Backend.Areas.Site.Models
     {
         public PublishedSitePageDto Intro { get; set; }
         public ParticipantPricesDto Prices { get; set; }
+        public SiteTimeline Timeline { get; set; }
         public int FullWeekCount { get; set; }
         public int HalfWeekCount { get; set; }
-        public int DayCount { get; set; }
         public bool Calculated { get; set; }
         public long? Total { get; set; }
-        public bool AllPricesSet => Prices.FullWeek != null && Prices.HalfWeek != null && Prices.Day != null;
+        public bool AllPricesSet => Prices.FullWeek != null && Prices.HalfWeek != null;
     }
 
     public class TransportPageViewModel

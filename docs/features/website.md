@@ -119,10 +119,12 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
     (`?q=`) sker på serveren. Status for ønskerunden eller, når den er åben,
     aktivitetstilmeldingen står øverst. Et kort åbner en dialog med
     beskrivelse og tidspunkter via `popover`, så det virker uden JavaScript.
-  - `/priser-og-betaling`: deltagerpriserne for halv uge, hel uge og enkelte
-    dage fra `participant_price`, eller "Ikke fastsat". Prisberegneren er en
-    GET-formular (`?hel=`, `?halv=`, `?dage=`, højst 10.000 af hver) og åbner
-    først, når alle tre priser er sat.
+  - `/priser-og-betaling`: deltagerpriserne for hel og halv uge fra
+    `participant_price`, eller "Ikke fastsat", lejrens periode og de to
+    halvdele fra lejrdagene, tre trin til betaling og betalingsfristen.
+    Prisberegneren er en GET-formular (`?hel=`, `?halv=`, højst 10.000 af
+    hver) og åbner først, når begge priser er sat. Prisen for enkelte dage
+    vises ikke.
   - `/transport-og-bus`: lejrens adresse med link til Google Maps og
     ankomst, skiftedage og afrejse fra lejrdagene.
   - `/mod-staben`: stabslisten som en plakatvæg grupperet efter udvalg i
@@ -332,6 +334,12 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
 - 2026-12-26, DS-203: Aktiviteternes varighed fra mockuppet vises ikke, fordi
   det ikke er besluttet, om den skal være offentlig, se
   [activities.md](activities.md).
+- 2026-12-26, DS-204: Siden viser hverken en dagspris eller en forklaring på,
+  at den mangler. Dagsprisen findes stadig i HQ. Afløser DS-167's tre priser
+  og feltet for deltagerdage i beregneren.
+- 2026-12-26, DS-204: Oplysninger, der ikke er besluttet, fx hvad der er med i
+  prisen, priser for ledere og regler for afbud, står ikke i koden. De
+  skrives i sidens CMS-tekst, når de er besluttet.
 
 ## Plan
 

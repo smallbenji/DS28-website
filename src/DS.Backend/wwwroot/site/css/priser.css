@@ -1,0 +1,30 @@
+main { --grund: #E6C9AC; }
+.billetter { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; align-items: stretch; }
+.billet { position: relative; background: var(--papir); border: 3px solid var(--brun); border-radius: 8px; text-align: center; padding: 26px 20px 22px; display: grid; grid-template-rows: auto 1fr auto auto; }
+.billet h2 { font-size: clamp(27px, 3vw, 36px); }
+.beløb { font: 400 clamp(38px, 4.4vw, 56px)/1.1 var(--western); align-self: center; margin: 14px 0 6px; }
+.billet ul { position: relative; border-top: 4px dotted var(--brun); margin: 22px -20px 0; padding: 18px 20px 0; min-height: 84px; }
+.billet ul::before, .billet ul::after { content: ""; position: absolute; top: -16px; width: 26px; height: 26px; border-radius: 50%; background: var(--grund); border: 3px solid var(--brun); clip-path: inset(0 0 0 50%); left: -16px; }
+.billet ul::after { left: auto; right: -16px; clip-path: inset(0 50% 0 0); }
+.billet.hel { background: var(--rød); color: #fff; }
+.billet.hel ul { border-color: var(--papir); }
+.billet.hel .beløb { font-size: clamp(46px, 6vw, 80px); }
+.regn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px 64px; align-items: start; }
+.regn h2 { margin-bottom: 12px; }
+.regn .punkter { font-size: 19px; margin-top: 8px; }
+.bon { background: #fff; color: var(--brun); padding: 28px clamp(18px, 2.6vw, 34px) 40px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), 95% 100%, 90% calc(100% - 12px), 85% 100%, 80% calc(100% - 12px), 75% 100%, 70% calc(100% - 12px), 65% 100%, 60% calc(100% - 12px), 55% 100%, 50% calc(100% - 12px), 45% 100%, 40% calc(100% - 12px), 35% 100%, 30% calc(100% - 12px), 25% 100%, 20% calc(100% - 12px), 15% 100%, 10% calc(100% - 12px), 5% 100%, 0 calc(100% - 12px)); }
+.bon h2 { font-size: 32px; }
+.bon label { display: grid; grid-template-columns: minmax(0, 1fr) 84px 104px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 2px dashed var(--vej); font-weight: 800; }
+.bon small { display: block; font-weight: 400; font-size: 15px; line-height: 1.2; }
+.bon input { font: 800 19px var(--slab); color: var(--brun); width: 100%; min-height: 46px; text-align: right; padding: 4px 8px; border: 3px solid var(--brun); border-radius: 6px; background: var(--papir); }
+.bon output { text-align: right; font-variant-numeric: tabular-nums; }
+.ialt { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 0 10px; font-size: 20px; font-weight: 800; }
+.ialt b { font: 400 clamp(34px, 4vw, 48px)/1.1 var(--western); color: var(--rød); }
+.trin h3 { font-size: 24px; margin-bottom: 8px; }
+@media (max-width: 899px) {
+  .billetter, .regn { grid-template-columns: minmax(0, 1fr); }
+  .bon label { grid-template-columns: minmax(0, 1fr) 72px 92px; gap: 8px; }
+}
+.regn.alene { grid-template-columns: minmax(0, 640px); justify-content: center; }
+.bon form .knap { margin-top: 18px; }
+.bon > p { margin-top: 16px; }
