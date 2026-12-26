@@ -1191,7 +1191,7 @@ aktivitetshold eller organisationsstilling.
 
 ### `registration_settings`
 
-Lejrens tilmeldingsflag. Tabellen har altid præcis én række.
+Lejrens tilmeldingsflag og de datoer, hjemmesiden viser. Tabellen har altid præcis én række.
 
 | Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
 | --- | --- | --- | --- | --- |
@@ -1200,12 +1200,22 @@ Lejrens tilmeldingsflag. Tabellen har altid præcis én række.
 | `is_signup_open` | `BOOLEAN` | nej | `FALSE` | |
 | `is_activity_wish_round_open` | `BOOLEAN` | nej | `FALSE` | |
 | `is_activity_signup_open` | `BOOLEAN` | nej | `FALSE` | |
+| `pre_signup_opens_on` | `DATE` | ja | | |
+| `pre_signup_closes_on` | `DATE` | ja | CHECK `pre_signup_closes_on >= pre_signup_opens_on` | |
+| `signup_opens_on` | `DATE` | ja | | |
+| `signup_closes_on` | `DATE` | ja | CHECK `signup_closes_on >= signup_opens_on` | |
+| `activity_wish_round_opens_on` | `DATE` | ja | | |
+| `activity_wish_round_closes_on` | `DATE` | ja | CHECK `activity_wish_round_closes_on >= activity_wish_round_opens_on` | |
+| `activity_signup_opens_on` | `DATE` | ja | | |
+| `activity_signup_closes_on` | `DATE` | ja | CHECK `activity_signup_closes_on >= activity_signup_opens_on` | |
+| `payment_due_on` | `DATE` | ja | | |
 
 **Nøgler og indeks:** `registration_settings_pkey` (`id`).
 
 **Regler i koden:** scripts opretter rækken med `id = 1`. Flagene ændres
 manuelt i lejrindstillingerne. De to aktivitetsflag styrer endnu ingen adgang,
-fordi ønske- og tilmeldingsflowet ikke er bygget.
+fordi ønske- og tilmeldingsflowet ikke er bygget. Datoerne er kun oplysninger
+til hjemmesiden og styrer ingen adgang. `NULL` betyder ikke fastsat.
 
 **Soft delete:** nej.
 

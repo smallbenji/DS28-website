@@ -43,6 +43,8 @@
                     </ul>
                 </UCard>
 
+                <RegistrationDates v-if="canManageSignup" />
+
                 <CampDays v-if="canManageSignup" />
 
                 <GoogleDriveConnection v-if="hasAppRole(AppRole.AdminAccess)" />
@@ -59,6 +61,7 @@ import RegistrationSettingsService, { type RegistrationSettings } from "@/Servic
 import { useNotify } from "@/lib/notify";
 import { usePermissions } from "@/lib/permissions";
 import { AppRole } from "@/lib/roles";
+import RegistrationDates from "@/Components/RegistrationDates.vue";
 import CampDays from "@/Components/CampDays.vue";
 import GoogleDriveConnection from "@/Components/GoogleDriveConnection.vue";
 import HistoricRegistrationSync from "@/Components/HistoricRegistrationSync.vue";

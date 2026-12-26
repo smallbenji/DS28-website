@@ -10,6 +10,10 @@ public class RegistrationSettingsConfiguration : IEntityTypeConfiguration<Regist
         builder.ToTable("registration_settings", table =>
         {
             table.HasCheckConstraint("ck_registration_settings_id", "id = 1");
+            table.HasCheckConstraint("ck_registration_settings_pre_signup_dates", "pre_signup_closes_on >= pre_signup_opens_on");
+            table.HasCheckConstraint("ck_registration_settings_signup_dates", "signup_closes_on >= signup_opens_on");
+            table.HasCheckConstraint("ck_registration_settings_activity_wish_round_dates", "activity_wish_round_closes_on >= activity_wish_round_opens_on");
+            table.HasCheckConstraint("ck_registration_settings_activity_signup_dates", "activity_signup_closes_on >= activity_signup_opens_on");
         });
 
         builder.HasKey(x => x.Id);

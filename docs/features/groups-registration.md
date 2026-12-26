@@ -101,8 +101,21 @@ aktivitetsønskerunde og aktivitetstilmelding for grupper.
   starter med alle flag lukket. Kun forhåndstilmeldingsflaget gater noget i
   dag.
 
+### Tilmeldingens datoer
+
+- Åbner- og lukkedatoer for de fire faser og betalingsfristen ligger i
+  `registration_settings` og rettes i kortet "Tilmeldingens datoer" på
+  `/admin/camp-settings` via `GET` og `PUT
+  /api/v1/registration-settings/dates` (kræver `PreSignupManage`). `PUT`
+  erstatter alle datoer, og en tom dato betyder ikke fastsat. En fase kan ikke
+  lukke, før den åbner.
+- Datoerne vises på hjemmesiden og gater intet. Flagene bestemmer alene, om en
+  fase er åben.
+
 ## Beslutninger
 
+- 2026-12-26, DS-197: Tilmeldingens datoer er data i HQ, adskilt fra flagene.
+  De står ikke i koden og åbner eller lukker ikke noget automatisk.
 - 2026-12-16, DS-191: Det offentlige flow spærres af en reel
   forhåndstilmelding og ikke af, at gruppen har en bruger. Visning af
   forhåndstilmeldingen opretter ikke en tom række. Afløser beslutningen fra
