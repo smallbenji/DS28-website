@@ -317,6 +317,8 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
 - 2026-12-26, DS-196: Menuen er fast og ligger i `SiteNavigation.MenuItems`.
   CMS-sider med en menuplacering kommer efter de faste punkter. Afløser
   DS-165's menu, der kun blev bygget af sidernes menuplacering.
+- 2026-12-26, DS-197: Tilmeldingens datoer hentes fra lejrindstillingerne i HQ.
+  Afløser DS-175's beslutning om, at datoerne kun kan stå i CMS-teksten.
 
 ## Plan
 
@@ -348,8 +350,6 @@ genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
 - Om apex eller www er det kanoniske værtsnavn.
 - Hvem der ud over `WordPressEditor` og `WordPressAdmin` skal kunne redigere,
   fx PR.
-- Hvor tilmeldingens datoer skal ligge (data i HQ eller tekst), så de kan vises
-  i tidslinjen på Praktisk info og på `/tilmelding`.
 - Transport: om der kommer fælles bus, køreplan og stoppesteder, og om de
   skal ligge som data i HQ eller som tekst på CMS-siden.
 - Om nyhederne skal have kategorier, fastgjorte opslag eller tags som i
