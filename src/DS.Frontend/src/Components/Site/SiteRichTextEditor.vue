@@ -6,7 +6,7 @@
         content-type="html"
         :starter-kit="{ heading: { levels: [2, 3, 4] }, link: { openOnClick: false } }"
         :mention="false"
-        placeholder="Skriv sidens tekst …"
+        :placeholder="placeholder"
         class="w-full rounded-md border border-default"
         :ui="{ content: 'px-4 py-3', base: 'min-h-80 prose-sm' }"
     >
@@ -61,6 +61,8 @@ import SitePageService from "@/Services/SitePageService";
 import FileService from "@/Services/FileService";
 import { getErrorMessage } from "@/lib/api";
 import { useNotify } from "@/lib/notify";
+
+withDefaults(defineProps<{ placeholder?: string }>(), { placeholder: "Skriv sidens tekst …" });
 
 const model = defineModel<string>({ required: true });
 

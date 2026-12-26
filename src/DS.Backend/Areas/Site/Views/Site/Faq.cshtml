@@ -1,0 +1,45 @@
+@model DS.Backend.Areas.Site.Models.FaqPageViewModel
+@{
+    Layout = "_StreetLayout";
+    ViewData["Title"] = "HQ FAQ";
+    ViewData["Stylesheet"] = "faq.css";
+    ViewData[SiteScene.Key] = new SiteScene
+    {
+        Title = "HQ FAQ",
+        Lead = Model.Intro?.Summary ?? "DS28 HQ er der, hvor I tilmelder jer. Her er svar på det, vi oftest bliver spurgt om.",
+        Kind = SiteSceneKind.Landscape,
+        Crumbs = [SiteScene.FrontPage, SiteScene.PracticalInfo]
+    };
+}
+<section class="felt">
+    <div class="bredde faq">
+        <div class="spørgsmål">
+            <partial name="_PageText" model="Model.Intro" />
+            @if (Model.Items.Count > 0)
+            {
+                <div class="svar">
+                    @foreach (var item in Model.Items)
+                    {
+                        <details id="faq-@item.Id">
+                            <summary>@item.Question</summary>
+                            <div class="brødtekst">@Html.Raw(item.AnswerHtml)</div>
+                        </details>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="tavle">Spørgsmålene lægges ind snart.</p>
+            }
+        </div>
+        <aside class="tavle">
+            <site-icon name="spørgsmål" size="96" />
+            <h2>Fandt du ikke svaret?</h2>
+            <p>Skriv til os, eller log ind på HQ.</p>
+            <div class="valg">
+                <a class="knap" href="/@SiteNavigation.ContactPath">Kontakt os</a>
+                <a class="knap lys" href="@Links.Hq">DS28 HQ<site-icon name="ekstern" size="20" /></a>
+            </div>
+        </aside>
+    </div>
+</section>

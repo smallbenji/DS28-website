@@ -1342,6 +1342,9 @@ erDiagram
     site_staff_member {
         text user_id PK, FK
     }
+    site_faq_item {
+        int id PK
+    }
 
     stored_file |o--o{ site_page : "hovedbillede, SET NULL"
     org_position ||--o| site_staff_area : "CASCADE"
@@ -1447,6 +1450,30 @@ bruger.
 **Regler i koden:** Brugeren skal beklæde mindst én stilling, der hverken er
 systemstillingen eller en personlig assistent. `title` og `district` er
 `NULL`, når stillingens titel og spejdergruppens distrikt bruges.
+
+**Soft delete:** nej.
+
+### `site_faq_item`
+
+Et spørgsmål med svar på hjemmesidens HQ FAQ.
+
+| Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
+| --- | --- | --- | --- | --- |
+| `id` | `INTEGER` identity | nej | | PK |
+| `question` | `VARCHAR(300)` | nej | | |
+| `answer_html` | `TEXT` | nej | `''` | |
+| `sort_order` | `INTEGER` | nej | `0` | |
+| `is_published` | `BOOLEAN` | nej | `FALSE` | |
+| `created_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+| `updated_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+
+**Nøgler og indeks:** `site_faq_item_pkey` (`id`);
+`ix_site_faq_item_sort_order` (`sort_order`).
+
+**Regler i koden:** `answer_html` renses mod samme tilladelsesliste som
+`site_page.body_html`, før den gemmes. Et spørgsmål kan kun udgives med et svar.
+Nye spørgsmål lægges sidst. Hjemmesiden viser udgivne spørgsmål sorteret efter
+`sort_order` og derefter `id`.
 
 **Soft delete:** nej.
 

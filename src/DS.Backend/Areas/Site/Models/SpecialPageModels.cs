@@ -80,6 +80,12 @@ namespace DS.Backend.Areas.Site.Models
         public bool AllPricesSet => Prices.FullWeek != null && Prices.HalfWeek != null;
     }
 
+    public class FaqPageViewModel
+    {
+        public PublishedSitePageDto Intro { get; set; }
+        public List<PublishedSiteFaqItemDto> Items { get; set; } = [];
+    }
+
     public class TransportPageViewModel
     {
         public PublishedSitePageDto Intro { get; set; }
