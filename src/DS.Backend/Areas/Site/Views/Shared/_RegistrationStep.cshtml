@@ -1,0 +1,29 @@
+@model SitePhase
+<div class="tavle@(Model.IsOpen ? " åben" : "")">
+    <div>
+        <span class="hq-mærke">@(Model.IsOpen ? "Åben nu" : "Ikke åben")</span>
+        <h2>@Model.Title</h2>
+        <p class="hvem">@Model.Audience</p>
+        <dl>
+            <dt>Åbner</dt><dd>@SiteFormat.LongDate(Model.Opens)</dd>
+            <dt>Lukker</dt><dd>@SiteFormat.LongDate(Model.Closes)</dd>
+        </dl>
+    </div>
+    <div>
+        <ol>
+            @foreach (var task in Model.Tasks)
+            {
+                <li>@task</li>
+            }
+        </ol>
+        <p class="note">@Model.Note</p>
+        @if (Model.Path != "tilmelding")
+        {
+            <p class="note"><a href="/@Model.Path">Se aktivitetskataloget</a></p>
+        }
+        @if (Model.IsOpen)
+        {
+            <a class="knap" href="@Links.Hq">Gå til HQ<site-icon name="ekstern" size="20" /></a>
+        }
+    </div>
+</div>

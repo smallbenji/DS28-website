@@ -1,0 +1,53 @@
+@{
+    var scene = ViewData[SiteScene.Key] as SiteScene;
+    var stylesheet = ViewData["Stylesheet"] as string;
+}
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@(ViewData["Title"] is string title ? $"{title} - " : "")Distriktssommerlejr 2028</title>
+    <link rel="icon" type="image/png" href="~/site/img/ds28-logo.png" asp-append-version="true">
+    <link rel="stylesheet" href="~/site/css/gade.css" asp-append-version="true">
+    @if (stylesheet != null)
+    {
+        <link rel="stylesheet" href="~/site/css/@stylesheet" asp-append-version="true">
+    }
+    @if (ViewData["Script"] is true)
+    {
+        <script type="module" src="~/site/js/site.js" asp-append-version="true"></script>
+    }
+</head>
+<body>
+    @if (scene != null)
+    {
+        <partial name="_Scene" model="scene" />
+    }
+    else
+    {
+        @await RenderSectionAsync("Top")
+    }
+
+    <main>
+        @RenderBody()
+    </main>
+
+    @if (IsSectionDefined("Bottom"))
+    {
+        @await RenderSectionAsync("Bottom")
+    }
+    else
+    {
+        <partial name="_EveningStreet" />
+    }
+
+    <footer class="bund">
+        <div class="bredde">
+            <img src="~/site/img/fionia-danehof.svg" asp-append-version="true" alt="Fionia og Danehof">
+            <p>Distriktssommerlejr 2028<br>Tydal Spejdercenter<br>@SiteLinks.CampAddress</p>
+            @await Component.InvokeAsync("SiteFooterLinks")
+        </div>
+    </footer>
+</body>
+</html>

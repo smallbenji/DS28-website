@@ -4,17 +4,16 @@
 
 Under opbygning. Hjemmesiden på distriktssommerlejr.dk flyttes fra WordPress
 til HQ (DS-162). Arbejdet sker i epicen DS-161 med DS-163 til DS-170, DS-175
-til DS-177 og DS-9.
+til DS-178 og DS-9.
 Opdelingen efter værtsnavn, layoutet, en statisk forside og 404-siden er
 bygget (DS-163). Indholdssider med API, HTML-rensning og cache er bygget
-(DS-164), sider og nyheder redigeres i HQ (DS-165), nyhederne vises på
-hjemmesiden (DS-166), og specialsiderne for tilmelding, aktivitetskatalog,
-priser og transport er bygget (DS-167). Praktisk info, menuen, bunden og
-forsidens genveje følger mockuppen (DS-175). Udvalgene til Mød staben kan
-markeres i organisationsdiagrammet (DS-176), stabslisten styres i HQ
-(DS-177), og Mød staben vises på hjemmesiden (DS-9). Resten af planen er
-ikke bygget.
-Mockups af siderne ligger uden for repositoryet i designprojektet
+(DS-164), og sider og nyheder redigeres i HQ (DS-165). Hjemmesiden følger
+version 2 af designet (DS-196 til DS-210): forsiden, nyheder, Praktisk info,
+Mød staben, tilmelding, aktivitetskatalog, priser, transport, kontakt,
+sikkerhed, program, HQ FAQ (DS-178) og almindelige sider. Udvalgene til Mød
+staben kan markeres i organisationsdiagrammet (DS-176), og stabslisten styres
+i HQ (DS-177). Metadata, flytning fra WordPress og DNS-skift mangler (DS-168
+til DS-170). Mockups af siderne ligger uden for repositoryet i designprojektet
 `ds-design/hjemmeside`.
 
 ## Nuværende adfærd
@@ -47,16 +46,23 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   på `/` og en catch-all, der viser en udgivet side af typen `Page` med samme
   slug og ellers 404-siden med status 404. Kodede sider har forrang, fordi
   catch-all har lavest prioritet. Nyheder vises ikke af catch-all.
-  Layoutet har
-  header med logo, menu og knap til HQ samt en bund. Menuen er Forside,
-  Nyt fra lejren og Praktisk info efterfulgt af udgivne sider med en
-  menuplacering, sorteret efter placering og titel (`SiteMenuViewComponent`).
-  Sider med adressen på Praktisk info eller en specialside står ikke i
-  menuen. Praktisk info er markeret i menuen på Praktisk info og på
-  specialsiderne. Linket til HQ er `DS:PublicBaseUrl`.
-- Bunden linker til DS28 HQ, Praktisk info og Tilmelding og til HQ FAQ
-  (`hq-faq`), Kontakt os (`kontakt-os`), Privatlivspolitik
-  (`privatlivspolitik`) og Cookiepolitik (`cookiepolitik`), når der findes en
+- En almindelig side har landskabet øverst med titel og resumé, "Senest
+  opdateret", forsidebilledet og brødteksten. Har den mindst to overskrifter
+  (h2), vises boksen "På denne side" med links til dem. Overskrifternes id'er
+  og tabellernes kolonnenavne på mobil sættes ved visning
+  (`SitePageOutline`) og gemmes ikke i databasen.
+- Alle sider bruger `_StreetLayout` med logo, menu, knap til HQ og bund.
+  Menuen er Forside, Tilmelding, Program, Praktisk info, Nyt fra lejren, Mød
+  staben og Kontakt os efterfulgt af udgivne sider med en menuplacering,
+  sorteret efter placering og titel (`SiteStreetMenuViewComponent`). Sider med
+  adressen på et fast menupunkt eller under Praktisk info gentages ikke. På
+  smalle skærme er menuen en knap, der også virker uden JavaScript. Linket
+  til HQ er `DS:PublicBaseUrl`.
+- Hver side vælger sit hus eller landskab øverst med en `SiteScene`. Husene er
+  SVG-partials i `Views/Shared/Scene`, og ikonerne hentes fra
+  `wwwroot/site/img/ikoner.svg` med `<site-icon>`.
+- Bunden linker til DS28 HQ, Praktisk info, Tilmelding, HQ FAQ og Kontakt os
+  og til Privatlivspolitik (`privatlivspolitik`) og Cookiepolitik (`cookiepolitik`), når der findes en
   udgivet CMS-side med den adresse (`SiteFooterLinksViewComponent`).
 - Udvalgene til Mød staben er stillinger i organisationsdiagrammet, der er
   markeret i `site_staff_area` med offentligt navn, rækkefølge, logo og
@@ -76,9 +82,9 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
 - Kortene, menuen og bunden er defineret i `SiteNavigation`. Adresserne på
   sider, der endnu ikke findes, er de adresser, editoren foreslår ud fra
   titlen.
-- Styling ligger i `wwwroot/site/css/site.css` uden build-trin og er taget fra
-  mockuppen. Rye og Roboto Slab (latin, fra Fontsource) ligger i
-  `wwwroot/site/fonts` med licenser, og billederne i `wwwroot/site/img`. Siden
+- Styling ligger i `wwwroot/site/css` uden build-trin og er taget fra
+  mockuppen. `gade.css` er fælles, og hver sidetype har sin egen fil.
+  Rye og Roboto Slab (latin, fra Fontsource) ligger i `wwwroot/site/fonts` med licenser, og billederne i `wwwroot/site/img`. Siden
   henter intet fra andre domæner og sætter ingen cookies. Et hovedbillede
   hentes fra HQ's offentlige fil-URL.
 - Sider og nyheder ligger i `site_page`, se [database.md](../database.md).
@@ -86,12 +92,14 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   eller `WordPressAdmin` og har liste, hent, opret, ret, udgiv, afpublicér og
   slet (soft delete). Ændringer gemmes som kladde eller ændrer den udgivne
   side direkte. Der er ingen separat kladdeversion af en udgivet side.
-- Nyt fra lejren: `/nyt` viser udgivne nyheder som opslag på en
-  opslagstavle, nyeste først, 9 pr. side med `?side=` og sidetal.
-  `/nyt/{slug}` viser en nyhed som et ark med dato, titel, resumé som
-  ingress, hovedbillede og brødtekst, efterfulgt af links til den ældre og
-  nyere nyhed og tre andre seneste opslag. Forsiden viser de tre seneste
-  nyheder og skjuler afsnittet, når der ingen er. Datoer vises på dansk i
+- Nyt fra lejren: `/nyt` viser udgivne nyheder som avisen "Tydal Tidende",
+  nyeste først og stort på side 1, 9 pr. side med `?side=` og sidetal.
+  `/nyt/{slug}` viser en nyhed med dato, titel, resumé som ingress,
+  hovedbillede og brødtekst, tre andre seneste nyheder ved siden af og links
+  til den ældre og nyere nyhed. En nyhed uden hovedbillede får en tegning af
+  lejren i oversigten. "Kopiér link" kræver JavaScript (`site.js`) og er
+  skjult uden. Forsiden viser de to nyeste
+  nyheder og skjuler avisen, når der ingen er. Datoer vises på dansk i
   dansk tid. En nyhed vises kun, når den er udgivet og udgivelsestidspunktet
   er nået.
 - Specialsider er kodede sider, der læser fra HQ. Hver viser en udgivet
@@ -99,31 +107,33 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   kan skrive indholdet. Uden CMS-side vises en kort standardtekst. En
   CMS-side med en specialsides adresse vises kun gennem specialsiden.
   Specialsiderne har stien "Forside · Praktisk info · ...".
-  - `/praktisk-info`: samler alt for grupperne. Øverst er CMS-teksten, så en
-    tidslinje med forhåndstilmelding, endelig tilmelding, ønskerunde,
-    aktivitetstilmelding og betaling, der alle står som "Ikke fastsat", og
-    ankomst, skiftedage og afrejse fra lejrdagene. Derefter kort i grupperne
-    "Før lejren" (Tilmelding, Aktivitetskatalog, HQ FAQ, Priser og betaling),
-    "Under lejren" (Transport og bus, Program, Lejrområdet, Sikkerhed og
-    førstehjælp) og "Kontakt og nyt" (Nyt fra lejren, Mød staben, Kontakt os,
-    DS28 HQ). Kort til en CMS-side, der ikke er udgivet, vises med stiplet
-    kant og "Kommer snart". Adresserne er `hq-faq`, `program`,
-    `lejromradet`, `sikkerhed-og-forstehjaelp` og `kontakt-os`.
-  - `/tilmelding`: trinene forhåndstilmelding, endelig tilmelding,
-    ønskerunde og aktivitetstilmelding med "Åben nu" eller "Ikke åben" fra
-    tilmeldingsflagene og en knap til HQ på åbne trin, derefter betaling og
-    ankomst og afrejse fra lejrdagene. Der vises ingen frister, fordi datoerne
-    ikke er besluttet.
+  - `/praktisk-info`: samler alt for grupperne. Øverst er et togspor med de
+    fire faser, betaling og ankomst, skiftedage og afrejse. Datoerne kommer
+    fra lejrindstillingerne og lejrdagene, og en manglende dato står som
+    "Ikke fastsat". Den åbne fase er grøn, og ellers er den næste gul.
+    Derefter CMS-teksten og tre tavler: "Før lejren", "Under lejren" og
+    "Kontakt og nyt". Et kort til en CMS-side, der ikke er udgivet, vises med
+    "Kommer snart".
+  - `/tilmelding`: trinene langs et togspor: de fire faser med "Åben nu"
+    eller "Ikke åben", åbnings- og lukkedato fra lejrindstillingerne, hvad
+    man gør, og en knap til HQ på åbne trin. Derefter betaling med frist og
+    ankomst og afrejse. Teksterne til faserne ligger i `SiteTimeline`.
   - `/aktivitetskatalog`: aktiviteter, der er godkendt og markeret til
     kataloget, med katalognavn, resumé, beskrivelse, billede, kategorier og
     starttidspunkter. Filtrering på kategori (`?kategori=`) og søgning
-    (`?q=`) sker på serveren. Status for ønskerunden står øverst.
-  - `/priser-og-betaling`: deltagerpriserne for halv uge, hel uge og enkelte
-    dage fra `participant_price`, eller "Ikke fastsat". Prisberegneren er en
-    GET-formular (`?hel=`, `?halv=`, `?dage=`, højst 10.000 af hver) og åbner
-    først, når alle tre priser er sat.
+    (`?q=`) sker på serveren. Status for ønskerunden eller, når den er åben,
+    aktivitetstilmeldingen står øverst. Et kort åbner en dialog med
+    beskrivelse og tidspunkter via `popover`, så det virker uden JavaScript.
+  - `/priser-og-betaling`: deltagerpriserne for hel og halv uge fra
+    `participant_price`, eller "Ikke fastsat", lejrens periode og de to
+    halvdele fra lejrdagene, tre trin til betaling og betalingsfristen.
+    Prisberegneren er en GET-formular (`?hel=`, `?halv=`, højst 10.000 af
+    hver) og åbner først, når begge priser er sat. Prisen for enkelte dage
+    vises ikke.
   - `/transport-og-bus`: lejrens adresse med link til Google Maps og
-    ankomst, skiftedage og afrejse fra lejrdagene.
+    ankomst, skiftedage og afrejse fra lejrdagene. Busplan, parkering og
+    togforbindelse skrives i CMS-teksten. Uden den står der, at oplysningerne
+    følger.
   - `/mod-staben`: stabslisten som en plakatvæg grupperet efter udvalg i
     udvalgenes rækkefølge. En plakat viser profilbilledet skåret til 4:5
     eller initialerne, udvalgets logo i hjørnet, hele navnet, titlen og
@@ -135,20 +145,34 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
     personer og uden ledige pladser vises ikke. Filterknapperne er links med
     `?omraade=` og en adresse dannet af udvalgets navn som i editoren. En
     ukendt værdi viser alle. "Er dette dig?" og boksen "Vi søger frivillige"
-    linker til `kontakt-os#frivillig` og vises kun, når Kontakt os er
-    udgivet. Siden har stien "Forside · Mød staben" og står i menuen, hvis
-    CMS-siden `mod-staben` har en menuplacering.
-  - Profilbillederne leveres af `/mod-staben/billede/{publicId}` på
-    hjemmesidens værtsnavn. Endpointet svarer kun for det nuværende
-    profilbillede hos en person, der vises på Mød staben, og ellers med 404.
-    Filen forbliver privat i HQ. Svaret caches ikke af OutputCache, men har
-    `Cache-Control: public, max-age=3600`, så en browser kan vise et fjernet
-    billede i op til en time.
-- Forsiden viser en status for tilmeldingen ud fra de fire flag med link til
-  `/tilmelding`. Herokortets anden knap går til Praktisk info. Nederst er
-  "Find vej på lejren" med genveje til Mød staben, HQ FAQ og Kontakt os.
-  Mød staben vises altid. HQ FAQ og Kontakt os vises kun, når CMS-siden er
-  udgivet.
+    linker til `kontakt-os#frivillig`. Siden har stien "Forside" og står i
+    menuen.
+  - `/hq-faq`: de udgivne spørgsmål fra `site_faq_item` som
+    sammenklappelige `<details>` i den valgte rækkefølge, hvert med et anker
+    `#faq-<id>`. Uden spørgsmål står der, at de lægges ind snart. Ved siden af
+    er en boks med knapper til Kontakt os og HQ.
+  - `/program`: de udgivne dage som faner, og den valgte dag delt i Morgen
+    (05-10), Dag (10-18), Aften (18-22) og Nat. Punkter kun for ledere har
+    mærkatet "Ledere". `?dag=2028-07-18` vælger en dag. Ellers vises dagen i
+    dag eller den første. "Udskriv alle dage" giver én side pr. dag og vises
+    kun med JavaScript. Uden udgivne dage står der, at programmet er på vej.
+  - `/sikkerhed-og-forstehjaelp`: 112 med adresse og sætninger på tysk,
+    politi, lægevagt og giftlinje, fire korte vejledninger og råd om
+    forberedelse, bål og telte. Siden giver 404, og kortet på Praktisk info
+    står som "Kommer snart", indtil CMS-siden med samme adresse er udgivet.
+    CMS-teksten vises lige under numrene og skal have lejrens vagtnummer,
+    mødested, førstehjælpens sted og åbningstid og nærmeste skadestue.
+  - `/kontakt-os`: natscenen med lejrbålet, lejrens mail som et postkort og
+    kort om HQ, frivillige (`#frivillig`) og sletning af data. Linket til
+    privatlivspolitikken vises, når den er udgivet.
+- Forsiden har hovedgaden som menu, hvor hvert hus fører til sin side. På
+  mobil står husene to og to. "Det skal I gøre nu" viser den åbne fase med
+  nærmeste frist, ellers den næste, der åbner, ud fra flagene og
+  tilmeldingens datoer. Derefter kommer nedtælling til ankomsten, et togspor
+  med datoerne, "Tydal Tidende" med de to nyeste nyheder og natscenen med
+  kontakt. `SiteTimeline` samler flag, datoer og lejrdage, og nedtællingen
+  skjules, når der ingen lejrdage er. Alt beregnes på serveren uden
+  JavaScript.
 - Ændringer af tilmeldingsflag, lejrdage, deltagerpriser, aktiviteters
   godkendelse og katalogvisning rydder hjemmesidens cache, så de vises med
   det samme. Det gør ændringer af udvalg, stabslisten, stillinger og
@@ -164,6 +188,20 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   fra titlen, indtil den rettes. Typen kan ikke ændres efter oprettelse.
   Knapperne er Gem, Udgiv (gemmer først), Afpublicér og Slet. Editoren
   advarer, før man forlader den med ændringer, der ikke er gemt.
+- Fanen "HQ FAQ" på `/site` viser spørgsmålene i den rækkefølge, de står
+  på hjemmesiden, med status og seneste ændring. Pilene flytter et spørgsmål
+  op eller ned. "Nyt spørgsmål" og et klik på et spørgsmål åbner en dialog med
+  spørgsmål, svar (samme editor som sider) og "Udgivet". Dialogen kan også
+  slette spørgsmålet. `SiteFaqApiController` på `api/v1/site/faq` har liste,
+  opret, ret, sæt rækkefølge (`PUT order` med alle id'er) og slet og kræver
+  `WordPressEditor` eller `WordPressAdmin`. Hver ændring rydder hjemmesidens
+  cache.
+- Fanen "Program" på `/site` viser lejrdagene med overskrift, antal punkter og
+  status. Et klik åbner en dialog med dagens overskrift, beskrivelse, punkter
+  (tidspunkt, titel, beskrivelse, ikon, kun for ledere) og "Udgivet".
+  `SiteProgramApiController` på `api/v1/site/program` henter alle dage og
+  gemmer én dag samlet (`PUT {campDayId}`) og kræver `WordPressEditor` eller
+  `WordPressAdmin`.
 - Brødteksten skrives i `SiteRichTextEditor.vue` (Nuxt UI's `UEditor`) med
   overskrifter på niveau 2 til 4, fed, kursiv, understregning, links,
   lister, citat og billeder. Links skal starte med `https://`, `http://`,
@@ -172,7 +210,9 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   svarer på hjemmesidens værtsnavne. Billeder får tom alt-tekst og kan ikke
   beskæres eller skaleres i editoren.
 - Forhåndsvisningen viser formularens indhold i en iframe med hjemmesidens
-  CSS. Iframen har `sandbox="allow-same-origin"` uden `allow-scripts`, så
+  CSS (`gade.css` og `indhold.css`), uden top og bund. Den ligner en
+  almindelig side, også når siden er en nyhed eller tekst til en specialside.
+  Iframen har `sandbox="allow-same-origin"` uden `allow-scripts`, så
   scripts og formularer i indholdet ikke kører.
 - Razor skriver alle Unicode-tegn direkte (`WebEncoderOptions`), så fx "ø"
   ikke bliver til `&#xF8;`.
@@ -281,6 +321,14 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   kommer ikke på listen for nu.
 - 2026-12-08, DS-177: Samtykke til navn og billede er givet mundtligt, så der
   bygges ikke et samtykkeflow nu.
+- 2026-12-11, DS-178: HQ FAQ får sin egen datamodel (`site_faq_item`) med
+  spørgsmål, svar, rækkefølge og udgivet, og `/hq-faq` bliver en kodet
+  specialside under Praktisk info (brugerens valg frem for en
+  "Spørgsmål og svar"-blok i editoren). Teksten over spørgsmålene kommer fra
+  CMS-siden `hq-faq`. Afløser, at HQ FAQ var en almindelig CMS-side, og at
+  kortet, genvejen og linket i bunden først vistes, når den var udgivet.
+- 2026-12-11, DS-178: Spørgsmålene slettes helt, ikke med soft delete. De
+  indeholder ikke persondata, og der er intet at gendanne til.
 - 2026-12-08, DS-163: Lokalt dækker udviklercertifikatet kun `localhost`, så
   hjemmesiden ses over HTTP på `http://ds28.localhost:<port>`.
 - 2026-12-11, DS-9: Mød staben er en kodet specialside og ikke en CMS-side.
@@ -308,11 +356,58 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   Cloudflare sætter sin egen blok med `User-agent: *` og `Allow: /` ind i
   `robots.txt` på domænet, og ved lige lange regler vinder `Allow`. Den længere
   regel vinder over Cloudflares.
+- 2026-12-26, DS-196: Hjemmesiden følger version 2 af mockuppen. Hver side har
+  en scene øverst med et hus fra hovedgaden, og alle sider slutter med
+  "Videre ned ad gaden". Husene er Razor-partials i `Shared/Scene`, så teksten
+  på skiltene kan bruge Rye. Ikonerne er kopieret fra `ds-design/ikoner` til
+  `wwwroot/site/img/ikoner.svg` og vises med tag helperen `site-icon`.
+- 2026-12-26, DS-196: Menuen er fast og ligger i `SiteNavigation.MenuItems`.
+  CMS-sider med en menuplacering kommer efter de faste punkter. Afløser
+  DS-165's menu, der kun blev bygget af sidernes menuplacering.
+- 2026-12-26, DS-197: Tilmeldingens datoer hentes fra lejrindstillingerne i HQ.
+  Afløser DS-175's beslutning om, at datoerne kun kan stå i CMS-teksten.
+- 2026-12-26, DS-198: Forsiden beregnes på serveren, også nedtællingen og "Det
+  skal I gøre nu". Cachen på 5 minutter er kort nok til, at dagen skifter
+  rigtigt. Afløser forsidens genveje fra DS-175.
+- 2026-12-26, DS-201: Mockuppets kategorifiltre på nyhederne er ikke bygget,
+  fordi nyheder ikke har kategorier. Det står stadig som åbent spørgsmål.
+- 2026-12-26, DS-202: Stabsbilledet fra mockuppet har ikke sit eget felt. Det
+  kan stå i CMS-teksten til Mød staben, som vises over plakaterne.
+- 2026-12-26, DS-203: Aktiviteternes varighed fra mockuppet vises ikke, fordi
+  det ikke er besluttet, om den skal være offentlig, se
+  [activities.md](activities.md).
+- 2026-12-26, DS-204: Siden viser hverken en dagspris eller en forklaring på,
+  at den mangler. Dagsprisen findes stadig i HQ. Afløser DS-167's tre priser
+  og feltet for deltagerdage i beregneren.
+- 2026-12-26, DS-204: Oplysninger, der ikke er besluttet, fx hvad der er med i
+  prisen, priser for ledere og regler for afbud, står ikke i koden. De
+  skrives i sidens CMS-tekst, når de er besluttet.
+- 2026-12-26, DS-205: Mockuppets køreplan, tre måder at komme frem på og regler
+  for grej er ikke kodet, fordi transporten ikke er planlagt.
+- 2026-12-26, DS-206: Kontakt os er en kodet specialside og et fast punkt i
+  menuen. Links til den vises derfor altid. Afløser, at den var en CMS-side.
+  CMS-siden `kontakt-os` bruges stadig til tekst på siden.
+- 2026-12-26, DS-207: Indholdsfortegnelsen bygges af sidens overskrifter med
+  AngleSharp, som følger med HtmlSanitizer. Redaktørerne skal ikke vedligeholde
+  den. Mockuppets gule "Kort fortalt" er ikke bygget, fordi editoren ikke har
+  en boks til det. Resuméet øverst bruges i stedet.
+- 2026-12-26, DS-208: Sikkerhedssiden vises først, når dens CMS-side er
+  udgivet. Udgivelsen er stabens godkendelse af rådene, og lejrens egne numre
+  og steder skrives i teksten. Førstehjælp vises aldrig med rødt kors.
+- 2026-12-26, DS-209: Programmet er data i HQ, knyttet til lejrdagene, og ikke
+  en CMS-side. Retter lejrchefen en dato, følger programmet med. Fanen Program
+  er et fast punkt i menuen. Under lejren peger "Det skal I gøre nu" på
+  programmet, når der er udgivet dage.
+- 2026-12-26, DS-209: Mockuppets eksempelprogram er ikke lagt ind, og dagene har
+  ikke deres eget billede. Aktiviteternes tidspunkter hentes ikke
+  automatisk ind i programmet.
+- 2026-12-26, DS-210: Det første design (`_SiteLayout` og `site.css`) er fjernet.
+  Afløser udseendet fra DS-163 og DS-175.
 
 ## Plan
 
-DS-163 til DS-167, DS-175 til DS-177 og DS-9 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
-request.
+DS-168 til DS-170 er ikke bygget. Resten er bygget. Hvert punkt er ét kort og
+én pull request.
 
 | Kort | Indhold |
 | --- | --- |
@@ -324,7 +419,12 @@ request.
 | DS-175 | Praktisk info, menu og sti som i mockuppen, links i bunden og forsidens genveje |
 | DS-176 | Udvalg i organisationsdiagrammet og rettigheden `SiteStaffManage` |
 | DS-177 | Stabslisten: hvem der vises, med navn, titel, distrikt og rækkefølge |
+| DS-178 | HQ FAQ: spørgsmål i HQ og sammenklappelige svar på `/hq-faq` |
 | DS-9 | Mød staben på hjemmesiden med plakatvæg, filtre pr. udvalg og profilbilleder |
+| DS-196 | Fælles layout, scener, menu og bund efter version 2 |
+| DS-197 | Tilmeldingens datoer i HQ |
+| DS-198 til DS-209 | Siderne efter version 2, se beslutningerne |
+| DS-210 | Det gamle design fjernet |
 | DS-195 | Midlertidig `robots.txt`, der holder crawlere væk, indtil DS-168 |
 | DS-168 | `sitemap.xml`, endelig `robots.txt`, meta- og OG-tags, canonical-URL og WordPress-redirects |
 | DS-169 | Flytning af indhold fra WordPress og DNS-skift |
@@ -339,8 +439,8 @@ genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
 - Om apex eller www er det kanoniske værtsnavn.
 - Hvem der ud over `WordPressEditor` og `WordPressAdmin` skal kunne redigere,
   fx PR.
-- Hvor tilmeldingens datoer skal ligge (data i HQ eller tekst), så de kan vises
-  i tidslinjen på Praktisk info og på `/tilmelding`.
+- Sikkerhed: staben skal godkende rådene på siden og fastlægge vagtnummer,
+  mødested, førstehjælp og kontaktperson.
 - Transport: om der kommer fælles bus, køreplan og stoppesteder, og om de
   skal ligge som data i HQ eller som tekst på CMS-siden.
 - Om nyhederne skal have kategorier, fastgjorte opslag eller tags som i
@@ -354,6 +454,11 @@ genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
 
 ## Kodehenvisninger
 
+- `src/DS.Backend/Areas/Site/SiteScene.cs`
+- `src/DS.Backend/Areas/Site/Views/Shared/_StreetLayout.cshtml`
+- `src/DS.Backend/Areas/Site/Views/Shared/Scene`
+- `src/DS.Backend/Areas/Site/TagHelpers/SiteIconTagHelper.cs`
+- `src/DS.Backend/wwwroot/site/css/gade.css`
 - `src/DS.Backend/Program.cs`
 - `src/DS.Backend/Routing/HostSettings.cs`
 - `src/DS.Backend/Routing/HostRoutingConvention.cs`
@@ -366,6 +471,16 @@ genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
 - `src/DS.Backend/Controllers/ApiControllers/SiteStaffAreaApiController.cs`
 - `src/DS.Domain/Migrations/045_site_staff_area.sql`
 - `src/DS.Backend/Areas/Site/SiteNavigation.cs`
+- `src/DS.Backend/Areas/Site/Views/Site/Faq.cshtml`
+- `src/DS.Application/Services/Site/SiteFaqService.cs`
+- `src/DS.Backend/Controllers/ApiControllers/SiteFaqApiController.cs`
+- `src/DS.Domain/Migrations/053_site_faq_item.sql`
+- `src/DS.Backend/Areas/Site/Views/Site/Program.cshtml`
+- `src/DS.Application/Services/Site/SiteProgramService.cs`
+- `src/DS.Backend/Controllers/ApiControllers/SiteProgramApiController.cs`
+- `src/DS.Domain/Migrations/054_site_program.sql`
+- `src/DS.Frontend/src/Components/Site/SiteProgramDays.vue`
+- `src/DS.Frontend/src/Components/Site/SiteFaqItems.vue`
 - `src/DS.Backend/Areas/Site/Views/Site/PracticalInfo.cshtml`
 - `src/DS.Backend/Areas/Site/Components/SiteFooterLinksViewComponent.cs`
 - `src/DS.Backend/wwwroot/site/img/info`

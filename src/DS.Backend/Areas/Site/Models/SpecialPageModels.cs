@@ -6,14 +6,13 @@ namespace DS.Backend.Areas.Site.Models
     public class FrontPageViewModel
     {
         public List<SiteNewsItemDto> LatestNews { get; set; } = [];
-        public RegistrationSettingsDto Registration { get; set; }
-        public List<SiteLinkCard> Shortcuts { get; set; } = [];
+        public SiteTimeline Timeline { get; set; }
     }
 
     public class PracticalInfoPageViewModel
     {
         public PublishedSitePageDto Intro { get; set; }
-        public CampDatesViewModel Dates { get; set; }
+        public SiteTimeline Timeline { get; set; }
         public HashSet<string> PublishedPaths { get; set; } = [];
     }
 
@@ -22,6 +21,8 @@ namespace DS.Backend.Areas.Site.Models
         public DateOnly? Arrival { get; set; }
         public DateOnly? Departure { get; set; }
         public List<DateOnly> ChangeDays { get; set; } = [];
+        public string FirstHalf { get; set; } = SiteFormat.NotSet;
+        public string SecondHalf { get; set; } = SiteFormat.NotSet;
 
         public static CampDatesViewModel From(List<CampDayDto> days)
         {
@@ -35,16 +36,25 @@ namespace DS.Backend.Areas.Site.Models
                     .Where(day => day.Half == CampHalf.Both)
                     .Select(day => day.Date)
                     .OrderBy(date => date)
-                    .ToList()
+                    .ToList(),
+                FirstHalf = PeriodOf(days, CampHalf.First),
+                SecondHalf = PeriodOf(days, CampHalf.Second)
             };
+        }
+
+        private static string PeriodOf(List<CampDayDto> days, CampHalf half)
+        {
+            var dates = days.Where(day => day.Half == half || day.Half == CampHalf.Both).Select(day => day.Date).ToList();
+            if (!days.Any(day => day.Half == half)) return SiteFormat.NotSet;
+
+            return SiteFormat.Period(dates.Min(), dates.Max());
         }
     }
 
     public class RegistrationPageViewModel
     {
         public PublishedSitePageDto Intro { get; set; }
-        public RegistrationSettingsDto Registration { get; set; }
-        public CampDatesViewModel Dates { get; set; }
+        public SiteTimeline Timeline { get; set; }
     }
 
     public class CatalogPageViewModel
@@ -62,12 +72,18 @@ namespace DS.Backend.Areas.Site.Models
     {
         public PublishedSitePageDto Intro { get; set; }
         public ParticipantPricesDto Prices { get; set; }
+        public SiteTimeline Timeline { get; set; }
         public int FullWeekCount { get; set; }
         public int HalfWeekCount { get; set; }
-        public int DayCount { get; set; }
         public bool Calculated { get; set; }
         public long? Total { get; set; }
-        public bool AllPricesSet => Prices.FullWeek != null && Prices.HalfWeek != null && Prices.Day != null;
+        public bool AllPricesSet => Prices.FullWeek != null && Prices.HalfWeek != null;
+    }
+
+    public class FaqPageViewModel
+    {
+        public PublishedSitePageDto Intro { get; set; }
+        public List<PublishedSiteFaqItemDto> Items { get; set; } = [];
     }
 
     public class TransportPageViewModel
@@ -81,6 +97,11 @@ namespace DS.Backend.Areas.Site.Models
         public PublishedSitePageDto Intro { get; set; }
         public List<PublicStaffAreaDto> Areas { get; set; } = [];
         public string SelectedArea { get; set; }
-        public bool ContactPublished { get; set; }
+    }
+
+    public class ContactPageViewModel
+    {
+        public PublishedSitePageDto Intro { get; set; }
+        public bool PrivacyPublished { get; set; }
     }
 }

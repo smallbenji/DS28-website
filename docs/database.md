@@ -1191,7 +1191,7 @@ aktivitetshold eller organisationsstilling.
 
 ### `registration_settings`
 
-Lejrens tilmeldingsflag. Tabellen har altid præcis én række.
+Lejrens tilmeldingsflag og de datoer, hjemmesiden viser. Tabellen har altid præcis én række.
 
 | Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
 | --- | --- | --- | --- | --- |
@@ -1200,12 +1200,22 @@ Lejrens tilmeldingsflag. Tabellen har altid præcis én række.
 | `is_signup_open` | `BOOLEAN` | nej | `FALSE` | |
 | `is_activity_wish_round_open` | `BOOLEAN` | nej | `FALSE` | |
 | `is_activity_signup_open` | `BOOLEAN` | nej | `FALSE` | |
+| `pre_signup_opens_on` | `DATE` | ja | | |
+| `pre_signup_closes_on` | `DATE` | ja | CHECK `pre_signup_closes_on >= pre_signup_opens_on` | |
+| `signup_opens_on` | `DATE` | ja | | |
+| `signup_closes_on` | `DATE` | ja | CHECK `signup_closes_on >= signup_opens_on` | |
+| `activity_wish_round_opens_on` | `DATE` | ja | | |
+| `activity_wish_round_closes_on` | `DATE` | ja | CHECK `activity_wish_round_closes_on >= activity_wish_round_opens_on` | |
+| `activity_signup_opens_on` | `DATE` | ja | | |
+| `activity_signup_closes_on` | `DATE` | ja | CHECK `activity_signup_closes_on >= activity_signup_opens_on` | |
+| `payment_due_on` | `DATE` | ja | | |
 
 **Nøgler og indeks:** `registration_settings_pkey` (`id`).
 
 **Regler i koden:** scripts opretter rækken med `id = 1`. Flagene ændres
 manuelt i lejrindstillingerne. De to aktivitetsflag styrer endnu ingen adgang,
-fordi ønske- og tilmeldingsflowet ikke er bygget.
+fordi ønske- og tilmeldingsflowet ikke er bygget. Datoerne er kun oplysninger
+til hjemmesiden og styrer ingen adgang. `NULL` betyder ikke fastsat.
 
 **Soft delete:** nej.
 
@@ -1332,11 +1342,23 @@ erDiagram
     site_staff_member {
         text user_id PK, FK
     }
+    site_faq_item {
+        int id PK
+    }
+    site_program_day {
+        int camp_day_id PK, FK
+    }
+    site_program_item {
+        int id PK
+        int camp_day_id FK
+    }
 
     stored_file |o--o{ site_page : "hovedbillede, SET NULL"
     org_position ||--o| site_staff_area : "CASCADE"
     stored_file |o--o{ site_staff_area : "logo, SET NULL"
     asp_net_users ||--o| site_staff_member : "CASCADE"
+    camp_day ||--o| site_program_day : "RESTRICT"
+    site_program_day ||--o{ site_program_item : "CASCADE"
 ```
 
 ### `site_page`
@@ -1437,6 +1459,75 @@ bruger.
 **Regler i koden:** Brugeren skal beklæde mindst én stilling, der hverken er
 systemstillingen eller en personlig assistent. `title` og `district` er
 `NULL`, når stillingens titel og spejdergruppens distrikt bruges.
+
+**Soft delete:** nej.
+
+### `site_faq_item`
+
+Et spørgsmål med svar på hjemmesidens HQ FAQ.
+
+| Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
+| --- | --- | --- | --- | --- |
+| `id` | `INTEGER` identity | nej | | PK |
+| `question` | `VARCHAR(300)` | nej | | |
+| `answer_html` | `TEXT` | nej | `''` | |
+| `sort_order` | `INTEGER` | nej | `0` | |
+| `is_published` | `BOOLEAN` | nej | `FALSE` | |
+| `created_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+| `updated_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+
+**Nøgler og indeks:** `site_faq_item_pkey` (`id`);
+`ix_site_faq_item_sort_order` (`sort_order`).
+
+**Regler i koden:** `answer_html` renses mod samme tilladelsesliste som
+`site_page.body_html`, før den gemmes. Et spørgsmål kan kun udgives med et svar.
+Nye spørgsmål lægges sidst. Hjemmesiden viser udgivne spørgsmål sorteret efter
+`sort_order` og derefter `id`.
+
+**Soft delete:** nej.
+
+### `site_program_day`
+
+En lejrdags program på hjemmesiden. Højst én række pr. lejrdag.
+
+| Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
+| --- | --- | --- | --- | --- |
+| `camp_day_id` | `INTEGER` | nej | | PK; FK `camp_day.id`, RESTRICT |
+| `title` | `VARCHAR(100)` | nej | `''` | |
+| `description` | `VARCHAR(300)` | nej | `''` | |
+| `is_published` | `BOOLEAN` | nej | `FALSE` | |
+| `created_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+| `updated_at` | `TIMESTAMPTZ` | nej | `NOW()` | |
+
+**Nøgler og indeks:** `site_program_day_pkey` (`camp_day_id`).
+
+**Regler i koden:** En dag kan kun udgives med en overskrift og mindst ét punkt.
+En lejrdag med programpunkter kan ikke slettes. Er der ingen punkter, slettes
+rækken sammen med lejrdagen.
+
+**Soft delete:** nej.
+
+### `site_program_item`
+
+Et punkt i en dags program.
+
+| Kolonne | Type | Null | Default/CHECK | Nøgle/FK |
+| --- | --- | --- | --- | --- |
+| `id` | `INTEGER` identity | nej | | PK |
+| `camp_day_id` | `INTEGER` | nej | | FK `site_program_day.camp_day_id`, CASCADE |
+| `start_time` | `TIME` | nej | | dansk tid |
+| `title` | `VARCHAR(120)` | nej | | |
+| `description` | `VARCHAR(500)` | nej | `''` | |
+| `icon` | `VARCHAR(40)` | ja | | |
+| `is_leaders_only` | `BOOLEAN` | nej | `FALSE` | |
+
+**Nøgler og indeks:** `site_program_item_pkey` (`id`);
+`ix_site_program_item_camp_day_id` (`camp_day_id`).
+
+**Regler i koden:** Punkterne erstattes samlet, når dagen gemmes, så id'erne er
+ikke faste. Højst 60 pr. dag. `icon` er navnet på et af de tilladte ikoner i
+`ikoner.svg`. Et tidspunkt før 05.00 hører til natten efter dagen og sorteres
+sidst.
 
 **Soft delete:** nej.
 

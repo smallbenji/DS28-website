@@ -91,6 +91,7 @@ namespace DS.Application.Services.Site
                     BodyHtml = page.BodyHtml,
                     HeroImagePublicId = page.HeroImageFile != null && page.HeroImageFile.IsPublic ? page.HeroImageFile.PublicId : null,
                     PublishedAt = page.PublishedAt,
+                    UpdatedAt = page.UpdatedAt,
                     SeoDescription = page.SeoDescription
                 })
                 .SingleOrDefaultAsync();
@@ -326,7 +327,8 @@ namespace DS.Application.Services.Site
                 Slug = page.Slug,
                 Title = page.Title,
                 Summary = page.Summary,
-                PublishedAt = page.PublishedAt
+                PublishedAt = page.PublishedAt,
+                HeroImagePublicId = page.HeroImageFile != null && page.HeroImageFile.IsPublic ? page.HeroImageFile.PublicId : null
             };
         }
 

@@ -1,0 +1,56 @@
+@model SiteScene
+@{
+    var kindClass = Model.Kind switch
+    {
+        SiteSceneKind.Landscape => "landskab",
+        SiteSceneKind.Night => "aften",
+        _ => "by"
+    };
+}
+<div class="scene @kindClass">
+    @if (Model.Kind == SiteSceneKind.Street)
+    {
+        <partial name="Scene/_Mesa" />
+    }
+    @if (Model.Kind == SiteSceneKind.Night)
+    {
+        <svg class="himmel" viewBox="0 0 1920 1247" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><partial name="Scene/_Nat" /></svg>
+    }
+    <partial name="_SiteTop" />
+    <div class="indre">
+        <div class="tekst">
+            <p class="sti">
+                @for (var index = 0; index < Model.Crumbs.Count; index++)
+                {
+                    if (index > 0)
+                    {
+                        @(" · ")
+                    }
+                    <a href="@Model.Crumbs[index].Href">@Model.Crumbs[index].Title</a>
+                }
+            </p>
+            @if (Model.TitleIsHeading)
+            {
+                <h1>@Model.Title</h1>
+            }
+            else
+            {
+                <p class="scenetitel">@Model.Title</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.Lead))
+            {
+                <p class="manchet">@Model.Lead</p>
+            }
+        </div>
+        @if (Model.House != null)
+        {
+            <svg class="hus@(Model.House.Wide ? " bred" : "")" viewBox="@Model.House.ViewBox" aria-hidden="true">
+                <partial name="Scene/@Model.House.Partial" />
+            </svg>
+        }
+    </div>
+</div>
+@if (Model.Kind == SiteSceneKind.Street)
+{
+    <div class="fortov"></div>
+}

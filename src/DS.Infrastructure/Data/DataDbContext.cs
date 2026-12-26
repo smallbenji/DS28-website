@@ -65,6 +65,8 @@ public class DataDbContext : IdentityDbContext<User, Role, string>, IDataDbConte
     public DbSet<SiteStaffArea> SiteStaffAreas { get; set; }
     public DbSet<SiteStaffMember> SiteStaffMembers { get; set; }
     public DbSet<SiteRedirect> SiteRedirects { get; set; }
+    public DbSet<SiteFaqItem> SiteFaqItems { get; set; }
+    public DbSet<SiteProgramDay> SiteProgramDays { get; set; }
 
     public DbSet<OrgPosition> OrgPositions { get; set; }
     public DbSet<OrgPositionGroup> OrgPositionGroups { get; set; }

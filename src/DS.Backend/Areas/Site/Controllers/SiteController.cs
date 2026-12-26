@@ -21,10 +21,13 @@ namespace DS.Backend.Areas.Site.Controllers
         PublicCatalogService publicCatalogService,
         ParticipantPriceService participantPriceService,
         SiteStaffService siteStaffService,
+        SiteFaqService siteFaqService,
+        SiteProgramService siteProgramService,
         FileService fileService) : Controller
     {
         private const int NewsPageSize = 9;
         private const int LatestNewsCount = 3;
+        private const int FrontPageNewsCount = 2;
         private const int MaxCalculatorCount = 10_000;
         private const string StaffPictureCacheControl = "public, max-age=3600";
         private const string RobotsText = "User-agent: *\nDisallow: /\nDisallow: /*\n";
@@ -32,14 +35,10 @@ namespace DS.Backend.Areas.Site.Controllers
         [HttpGet("/")]
         public async Task<IActionResult> Index()
         {
-            var publishedPaths = await sitePageService.GetPublishedPageSlugs(SiteNavigation.CmsPaths(SiteNavigation.FrontPageShortcuts));
             var model = new FrontPageViewModel
             {
-                LatestNews = await sitePageService.GetLatestNews(LatestNewsCount),
-                Registration = await registrationSettingsService.GetSettings() ?? new RegistrationSettingsDto(),
-                Shortcuts = SiteNavigation.FrontPageShortcuts
-                    .Where(card => SiteNavigation.IsAvailable(card, publishedPaths))
-                    .ToList()
+                LatestNews = await sitePageService.GetLatestNews(FrontPageNewsCount),
+                Timeline = await GetTimeline()
             };
 
             return View(model);
@@ -58,7 +57,7 @@ namespace DS.Backend.Areas.Site.Controllers
             var model = new PracticalInfoPageViewModel
             {
                 Intro = await sitePageService.GetPublishedPage(SiteNavigation.PracticalInfoPath, SitePageType.Page),
-                Dates = CampDatesViewModel.From(await campDayService.GetDays()),
+                Timeline = await GetTimeline(),
                 PublishedPaths = await sitePageService.GetPublishedPageSlugs(SiteNavigation.CmsPaths(cards))
             };
 
@@ -71,8 +70,7 @@ namespace DS.Backend.Areas.Site.Controllers
             var model = new RegistrationPageViewModel
             {
                 Intro = await sitePageService.GetPublishedPage("tilmelding", SitePageType.Page),
-                Registration = await registrationSettingsService.GetSettings() ?? new RegistrationSettingsDto(),
-                Dates = CampDatesViewModel.From(await campDayService.GetDays())
+                Timeline = await GetTimeline()
             };
 
             return View(model);
@@ -106,24 +104,23 @@ namespace DS.Backend.Areas.Site.Controllers
         }
 
         [HttpGet("/priser-og-betaling")]
-        public async Task<IActionResult> Prices([FromQuery] int? hel, [FromQuery] int? halv, [FromQuery] int? dage)
+        public async Task<IActionResult> Prices([FromQuery] int? hel, [FromQuery] int? halv)
         {
             var prices = await participantPriceService.GetPrices();
             var model = new PricesPageViewModel
             {
                 Intro = await sitePageService.GetPublishedPage("priser-og-betaling", SitePageType.Page),
                 Prices = prices,
+                Timeline = await GetTimeline(),
                 FullWeekCount = Math.Clamp(hel ?? 0, 0, MaxCalculatorCount),
                 HalfWeekCount = Math.Clamp(halv ?? 0, 0, MaxCalculatorCount),
-                DayCount = Math.Clamp(dage ?? 0, 0, MaxCalculatorCount),
-                Calculated = hel != null || halv != null || dage != null
+                Calculated = hel != null || halv != null
             };
 
             if (model.Calculated && model.AllPricesSet)
             {
                 model.Total = (long)model.FullWeekCount * prices.FullWeek.Value
-                    + (long)model.HalfWeekCount * prices.HalfWeek.Value
-                    + (long)model.DayCount * prices.Day.Value;
+                    + (long)model.HalfWeekCount * prices.HalfWeek.Value;
             }
 
             return View(model);
@@ -145,13 +142,11 @@ namespace DS.Backend.Areas.Site.Controllers
         public async Task<IActionResult> Staff([FromQuery] string omraade)
         {
             var areas = await siteStaffService.GetPublicStaff();
-            var publishedPaths = await sitePageService.GetPublishedPageSlugs([SiteNavigation.Contact.Path]);
             var model = new StaffPageViewModel
             {
                 Intro = await sitePageService.GetPublishedPage(SiteNavigation.StaffPath, SitePageType.Page),
                 Areas = areas,
-                SelectedArea = areas.Any(area => area.Key == omraade) ? omraade : null,
-                ContactPublished = publishedPaths.Contains(SiteNavigation.Contact.Path)
+                SelectedArea = areas.Any(area => area.Key == omraade) ? omraade : null
             };
 
             return View(model);
@@ -169,6 +164,56 @@ namespace DS.Backend.Areas.Site.Controllers
             Response.Headers.CacheControl = StaffPictureCacheControl;
 
             return File(file.Content, file.ContentType);
+        }
+
+        [HttpGet("/" + SiteNavigation.FaqPath)]
+        public async Task<IActionResult> Faq()
+        {
+            var model = new FaqPageViewModel
+            {
+                Intro = await sitePageService.GetPublishedPage(SiteNavigation.FaqPath, SitePageType.Page),
+                Items = await siteFaqService.GetPublishedItems()
+            };
+
+            return View(model);
+        }
+
+        [HttpGet("/" + SiteNavigation.ProgramPath)]
+        public async Task<IActionResult> Program([FromQuery] string dag)
+        {
+            var days = await siteProgramService.GetPublishedDays();
+            DateOnly? requested = DateOnly.TryParseExact(dag, "yyyy-MM-dd", out var date) ? date : null;
+            var model = new ProgramPageViewModel
+            {
+                Intro = await sitePageService.GetPublishedPage(SiteNavigation.ProgramPath, SitePageType.Page),
+                Days = days,
+                Selected = ProgramPageViewModel.Select(days, requested, SiteFormat.Today()),
+                Camp = CampDatesViewModel.From(await campDayService.GetDays())
+            };
+
+            return View(model);
+        }
+
+        [HttpGet("/" + SiteNavigation.SafetyPath)]
+        public async Task<IActionResult> Safety()
+        {
+            var page = await sitePageService.GetPublishedPage(SiteNavigation.SafetyPath, SitePageType.Page);
+            if (page == null) return PageNotFound();
+
+            return View(page);
+        }
+
+        [HttpGet("/" + SiteNavigation.ContactPath)]
+        public async Task<IActionResult> Contact()
+        {
+            var publishedPaths = await sitePageService.GetPublishedPageSlugs([SiteNavigation.PrivacyPath]);
+            var model = new ContactPageViewModel
+            {
+                Intro = await sitePageService.GetPublishedPage(SiteNavigation.ContactPath, SitePageType.Page),
+                PrivacyPublished = publishedPaths.Contains(SiteNavigation.PrivacyPath)
+            };
+
+            return View(model);
         }
 
         [HttpGet("/nyt")]
@@ -202,6 +247,17 @@ namespace DS.Backend.Areas.Site.Controllers
             if (page == null) return PageNotFound();
 
             return View(page);
+        }
+
+        private async Task<SiteTimeline> GetTimeline()
+        {
+            var settings = await registrationSettingsService.GetSettings();
+            var dates = await registrationSettingsService.GetDates();
+            var campDays = await campDayService.GetDays();
+
+            var hasProgram = await siteProgramService.HasPublishedDays();
+
+            return SiteTimeline.Create(settings, dates, campDays, SiteFormat.Today(), hasProgram);
         }
 
         private ViewResult PageNotFound()

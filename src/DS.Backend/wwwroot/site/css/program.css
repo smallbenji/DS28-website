@@ -1,0 +1,60 @@
+.dage { display: grid; grid-template-columns: repeat(var(--antal), minmax(0, 1fr)); gap: 8px; }
+.dage a { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 12px 6px 14px; font: 600 16px/1.25 var(--slab); color: var(--brun); background: var(--papir); border: 3px solid var(--brun); border-radius: 8px 8px 0 0; border-bottom: 0; text-decoration: none; }
+.dage b { font: 400 38px/1 Rye, var(--slab); }
+.dage small { font-size: 15px; font-weight: 400; }
+.dage a:hover { background: #fff; }
+.dage a[aria-current] { background: var(--rød); color: #fff; }
+.dagen { border: 3px solid var(--brun); border-radius: 0 0 8px 8px; overflow: hidden; background: var(--papir); scroll-margin-top: 135px; outline: none; }
+.dagen header { display: flex; align-items: center; gap: clamp(16px, 3vw, 40px); padding: 22px clamp(18px, 4vw, 52px); background: var(--rød); color: #fff; }
+.dagen header h2 { font-size: clamp(32px, 4.6vw, 56px); margin: 4px 0 8px; }
+.dagen header p:first-child { font-weight: 800; }
+.tid { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 clamp(16px, 3vw, 40px); padding: 22px clamp(18px, 4vw, 52px); color: var(--brun); }
+.tid h3 { font-size: 24px; }
+.tid h3 svg { display: block; width: 140px; height: auto; margin-bottom: 6px; }
+.tid.morgen { background: #FBE7C8; }
+.tid.dag { background: #BFE0F5; }
+.tid.aften { background: #EFB083; }
+.tid.nat { background: #1F2843; color: var(--pergament); }
+.tid li { display: grid; grid-template-columns: 74px 36px minmax(0, 1fr); gap: 16px; padding: 10px 0; }
+.tid .motiv { margin-top: -4px; }
+.tid.nat .motiv { display: none; }
+.tid.nat li { grid-template-columns: 74px minmax(0, 1fr); }
+.tid time { font-weight: 800; font-size: 20px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.tid li b { font-size: 20px; line-height: 1.35; }
+.tid li p { margin: 0; }
+.tid em { font: 800 14px/1.3 var(--slab); display: inline-block; margin-left: 10px; padding: 3px 9px; border: 2px solid currentColor; border-radius: 6px; vertical-align: 2px; }
+.skift { display: flex; justify-content: space-between; gap: 16px; padding: 14px clamp(18px, 4vw, 52px); border-top: 3px solid var(--brun); }
+.skift a { display: inline-block; font-weight: 800; padding: 8px 0; }
+.udskriv { margin-top: 24px; text-align: center; }
+.udskriv .knap { cursor: pointer; font: 800 18px/1.2 var(--slab); }
+.udskriv span { display: block; margin-top: 12px; }
+.godt .tavle p { margin-top: 10px; }
+.godt .tavle a { font-weight: 800; }
+@media (max-width: 899px) {
+  .dage { gap: 3px; margin-inline: -8px; }
+  .dage a { padding: 8px 0 10px; font-size: 14px; border-width: 2px; border-bottom: 0; }
+  .dage b { font-size: 24px; }
+  .dage small { display: none; }
+  .dagen { margin-inline: -8px; }
+  .tid { grid-template-columns: minmax(0, 1fr); padding-block: 16px; }
+  .tid h3 { display: flex; align-items: center; gap: 12px; font-size: 22px; }
+  .tid h3 svg { width: 84px; margin: 0; }
+  .tid li { grid-template-columns: 54px 32px minmax(0, 1fr); gap: 10px; }
+  .tid.nat li { grid-template-columns: 54px minmax(0, 1fr); }
+  .tid .ik { width: 32px; height: 32px; }
+  .tid time, .tid li b { font-size: 18px; }
+}
+.dage { scroll-margin-top: 20px; }
+.dagen[hidden], .udskriv .knap[hidden] { display: none; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .scene, .fortov, .dage, .skift, .udskriv, .godt, .hjælp, .aftenby, .bund, .brødtekst { display: none !important; }
+  .felt { padding: 0; }
+  html, body, main { background: #fff !important; }
+  .dagen, .dagen[hidden] { display: block !important; break-inside: avoid; border-radius: 8px; margin: 0; }
+  .dagen + .dagen { break-before: page; }
+  .tid { grid-template-columns: 150px minmax(0, 1fr); }
+  .tid h3 { display: block; }
+  .tid h3 svg { width: 120px; margin-bottom: 6px; }
+}

@@ -1,53 +1,57 @@
 @model DS.Backend.Areas.Site.Models.TransportPageViewModel
 @{
     ViewData["Title"] = "Transport og bus";
-    const string address = "Tydal 1, 24852 Eggebek, Tyskland";
-    var mapUrl = "https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString("Tydal Spejdercenter, " + address);
+    ViewData["Stylesheet"] = "transport.css";
+    ViewData[SiteScene.Key] = new SiteScene
+    {
+        Title = "Transport og bus",
+        Lead = Model.Intro?.Summary ?? "Sådan kommer I til Tydal og hjem igen.",
+        House = SiteHouses.Barn,
+        Crumbs = [SiteScene.FrontPage, SiteScene.PracticalInfo]
+    };
+    var mapUrl = "https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString("Tydal Spejdercenter, " + SiteLinks.CampAddress);
+    var days = new List<(string Title, DateOnly? Date)> { ("Ankomst", Model.Dates.Arrival) };
+    days.AddRange(Model.Dates.ChangeDays.Select(day => ("Skiftedag", (DateOnly?)day)));
+    days.Add(("Afrejse", Model.Dates.Departure));
 }
-<section class="sidebanner">
-    <div class="sidebanner-kort">
-        <h1>Transport og bus</h1>
-        <p class="brødkrumme"><a href="/">Forside</a> · <a href="/praktisk-info">Praktisk info</a> · Transport og bus</p>
-    </div>
-</section>
-
-<div class="planke"></div>
-
-<section>
-    <div class="indhold">
-        <div class="adresse-skilt">
-            <small>Lejrens adresse</small>
-            <b>Tydal Spejdercenter</b>
-            <span>@address</span>
-            <a class="knap knap-sekundær" href="@mapUrl" rel="noopener noreferrer" target="_blank">Åbn i kort</a>
-        </div>
-
-        @if (Model.Dates.Arrival != null && Model.Dates.Departure != null)
-        {
-            <div class="dato-par">
+<section class="felt">
+    <div class="bredde">
+        <div class="tavle vejskilt" style="--dage: @days.Count">
+            <div>
+                <h2>Tydal Spejder&shy;center</h2>
+                <p>Tydal 1<br>24852 Eggebek, Tyskland</p>
+                <a class="knap lys" href="@mapUrl" target="_blank" rel="noopener noreferrer">Åbn i kort<site-icon name="ekstern" size="20" /></a>
+            </div>
+            @foreach (var day in days)
+            {
                 <div>
-                    <span class="dag" aria-hidden="true">@Model.Dates.Arrival.Value.Day</span>
-                    <div><b>Ankomst</b><p>@SiteFormat.Day(Model.Dates.Arrival.Value)</p></div>
+                    <p class="dag" aria-hidden="true">@(day.Date?.Day.ToString() ?? "?")</p>
+                    <h2>@day.Title</h2>
+                    <p>@(day.Date == null ? SiteFormat.NotSet : SiteFormat.Day(day.Date.Value))</p>
                 </div>
-                @foreach (var changeDay in Model.Dates.ChangeDays)
-                {
-                    <div class="skift">
-                        <span class="dag" aria-hidden="true">@changeDay.Day</span>
-                        <div><b>Skiftedag</b><p>@SiteFormat.Day(changeDay)</p></div>
-                    </div>
-                }
+            }
+        </div>
+        @if (string.IsNullOrWhiteSpace(Model.Intro?.BodyHtml))
+        {
+            <div class="tavle afsnit følger">
+                <site-icon name="bus" size="88" />
                 <div>
-                    <span class="dag" aria-hidden="true">@Model.Dates.Departure.Value.Day</span>
-                    <div><b>Afrejse</b><p>@SiteFormat.Day(Model.Dates.Departure.Value)</p></div>
+                    <h2>Fælles transport</h2>
+                    <p>Tider, stoppesteder og bestilling kommer her, når transporten er planlagt.</p>
                 </div>
             </div>
         }
         else
         {
-            <p class="underrubrik">Lejrens datoer lægges ind snart.</p>
+            <partial name="_PageText" model="Model.Intro" />
         }
-
-        @{ ViewData["DefaultIntro"] = "Information om fælles transport, tider og stoppesteder følger her, når den er planlagt."; }
-        <partial name="_SpecialIntro" model="Model.Intro" view-data="ViewData" />
+        <div class="hjælp">
+            <site-icon name="spørgsmål" size="72" />
+            <div>
+                <h2>Mangler du svar?</h2>
+                <p>Transport hører under Område, transport &amp; sikkerhed. Skriv til lejrens mail.</p>
+            </div>
+            <div class="valg"><a class="knap" href="/@SiteNavigation.ContactPath">Skriv til os</a></div>
+        </div>
     </div>
 </section>

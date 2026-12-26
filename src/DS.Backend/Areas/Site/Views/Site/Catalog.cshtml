@@ -1,38 +1,52 @@
 @model DS.Backend.Areas.Site.Models.CatalogPageViewModel
 @{
     ViewData["Title"] = "Aktivitetskatalog";
+    ViewData["Stylesheet"] = "aktivitetskatalog.css";
+    ViewData[SiteScene.Key] = new SiteScene
+    {
+        Title = "Aktivitets\u00adkatalog",
+        Lead = Model.Intro?.Summary ?? "Kig kataloget igennem med patruljen, og find de aktiviteter, I helst vil på.",
+        House = SiteHouses.Sheriff,
+        Crumbs = [SiteScene.FrontPage, SiteScene.PracticalInfo]
+    };
     var wishRoundOpen = Model.Registration.IsActivityWishRoundOpen == true;
+    var signupOpen = Model.Registration.IsActivitySignupOpen == true;
     string FilterUrl(string category) => string.IsNullOrEmpty(category) ? "/aktivitetskatalog" : $"/aktivitetskatalog?kategori={Uri.EscapeDataString(category)}";
 }
-<section class="sidebanner">
-    <div class="sidebanner-kort">
-        <h1>Aktivitetskatalog</h1>
-        <p class="brødkrumme"><a href="/">Forside</a> · <a href="/praktisk-info">Praktisk info</a> · Aktivitetskatalog</p>
-    </div>
-</section>
-
-<div class="planke"></div>
-
-<section>
-    <div class="indhold">
-        @{ ViewData["DefaultIntro"] = "Kig kataloget igennem sammen med patruljen, og find de aktiviteter, I helst vil på. Ønskerne meldes ind af lederen på DS28 HQ."; }
-        <partial name="_SpecialIntro" model="Model.Intro" view-data="ViewData" />
-
-        <div class="ønske-status@(wishRoundOpen ? " åben" : "")">
-            <p><span class="hq-mærke">@(wishRoundOpen ? "Ønskerunden er åben" : "Ønskerunden er ikke åben")</span></p>
-            @if (wishRoundOpen)
+<section class="felt">
+    <div class="bredde">
+        <div class="tavle status@(wishRoundOpen || signupOpen ? " åben" : "")">
+            @if (signupOpen)
             {
-                <a class="knap knap-primær" href="@Links.Hq">Meld ønsker ind på HQ</a>
+                <p><span class="hq-mærke">Aktivitetstilmeldingen er åben</span></p>
+                <p class="statustekst">Lederen tilmelder patruljerne til ledige pladser på DS28 HQ.</p>
+                <a class="knap" href="@Links.Hq">Tilmeld på HQ<site-icon name="ekstern" size="20" /></a>
+            }
+            else if (wishRoundOpen)
+            {
+                <p><span class="hq-mærke">Ønskerunden er åben</span></p>
+                <p class="statustekst">Lederen melder patruljens ønsker ind på DS28 HQ.</p>
+                <a class="knap" href="@Links.Hq">Meld ønsker ind på HQ<site-icon name="ekstern" size="20" /></a>
+            }
+            else
+            {
+                <p><span class="hq-mærke">Ønskerunden er ikke åben</span></p>
+                <p class="statustekst">Lederen melder patruljens ønsker ind på DS28 HQ, når runden er åben.</p>
             }
         </div>
-
+        @if (!string.IsNullOrWhiteSpace(Model.Intro?.BodyHtml))
+        {
+            <div class="tavle brødtekst cms">
+                @Html.Raw(Model.Intro.BodyHtml)
+            </div>
+        }
         @if (Model.TotalCount == 0)
         {
-            <p class="underrubrik">Kataloget bliver offentliggjort, når aktiviteterne er klar. Kig forbi igen senere.</p>
+            <p class="ingen">Kataloget bliver offentliggjort, når aktiviteterne er klar. Kig forbi igen senere.</p>
         }
         else
         {
-            <div class="katalog-værktøj">
+            <div class="værktøj">
                 @if (Model.Categories.Count > 0)
                 {
                     <nav class="filtre" aria-label="Kategorier">
@@ -43,65 +57,81 @@
                         }
                     </nav>
                 }
-                <form class="søg-form" method="get" action="/aktivitetskatalog" role="search">
+                <form method="get" action="/aktivitetskatalog" role="search">
                     @if (!string.IsNullOrEmpty(Model.SelectedCategory))
                     {
                         <input type="hidden" name="kategori" value="@Model.SelectedCategory">
                     }
-                    <input class="søg" type="search" name="q" value="@Model.Search" placeholder="Søg i aktiviteterne" aria-label="Søg i aktiviteterne">
-                    <button class="knap knap-sekundær" type="submit">Søg</button>
+                    <input type="search" name="q" value="@Model.Search" placeholder="Søg i aktiviteterne" aria-label="Søg i aktiviteterne">
+                    <button class="knap lys" type="submit">Søg</button>
                 </form>
             </div>
-
-            <p class="antal">@Model.Activities.Count af @Model.TotalCount aktiviteter</p>
-
+            <p class="antal">@(Model.Activities.Count == 1 ? "1 aktivitet" : $"{Model.Activities.Count} aktiviteter")</p>
             @if (Model.Activities.Count == 0)
             {
-                <p class="underrubrik">Ingen aktiviteter passer til søgningen. <a href="/aktivitetskatalog">Vis alle</a>.</p>
+                <p class="ingen">Ingen aktiviteter passer på søgningen. <a href="/aktivitetskatalog">Vis alle</a>.</p>
             }
-
-            <div class="katalog-gitter">
+            <div class="katalog">
                 @foreach (var activity in Model.Activities)
                 {
-                    <article class="aktivitet">
-                        <div class="billede">
+                    var dialogId = $"aktivitet-{activity.Id}";
+                    <button class="aktivitet" type="button" popovertarget="@dialogId">
+                        <span class="billede">
                             @if (activity.ImagePublicId != null)
                             {
-                                <img src="@Links.Hq/api/v1/files/public/@activity.ImagePublicId" alt="">
+                                <img src="@Links.PublicFile(activity.ImagePublicId)" alt="" loading="lazy">
                             }
                             else
                             {
-                                <img class="pladsholder-billede" src="~/site/img/postkort.svg" asp-append-version="true" alt="">
+                                <site-icon name="aktiviteter" size="112" />
+                            }
+                        </span>
+                        <span class="om">
+                            <b>@activity.Name</b>
+                            <span>@activity.Summary</span>
+                            <span class="fakta">@string.Join(", ", activity.Categories)</span>
+                        </span>
+                    </button>
+                    <dialog id="@dialogId" popover aria-labelledby="@dialogId-navn">
+                        <div class="billede">
+                            @if (activity.ImagePublicId != null)
+                            {
+                                <img src="@Links.PublicFile(activity.ImagePublicId)" alt="" loading="lazy">
+                            }
+                            else
+                            {
+                                <site-icon name="aktiviteter" size="128" />
                             }
                         </div>
-                        <div class="tekst">
-                            @if (activity.Categories.Count > 0)
-                            {
-                                <div class="kat">
-                                    @foreach (var category in activity.Categories)
-                                    {
-                                        <span>@category</span>
-                                    }
-                                </div>
-                            }
-                            <h3>@activity.Name</h3>
-                            <p>@activity.Summary</p>
-                            <details>
-                                <summary>Læs mere</summary>
-                                <p class="beskrivelse">@activity.Description</p>
+                        <button class="luk" type="button" popovertarget="@dialogId" popovertargetaction="hide">Luk<site-icon name="luk" size="20" /></button>
+                        <div class="om">
+                            <h2 id="@dialogId-navn">@activity.Name</h2>
+                            <p class="beskrivelse">@(string.IsNullOrWhiteSpace(activity.Description) ? activity.Summary : activity.Description)</p>
+                            <dl>
+                                @if (activity.Categories.Count > 0)
+                                {
+                                    <dt>Type</dt>
+                                    <dd>@string.Join(", ", activity.Categories)</dd>
+                                }
                                 @if (activity.TimeslotStarts.Count > 0)
                                 {
-                                    <h4>Tidspunkter</h4>
-                                    <ul class="tider">
-                                        @foreach (var start in activity.TimeslotStarts)
-                                        {
-                                            <li>@SiteFormat.TimeslotStart(start)</li>
-                                        }
-                                    </ul>
+                                    <dt>Tidspunkter</dt>
+                                    <dd>
+                                        <ul>
+                                            @foreach (var start in activity.TimeslotStarts)
+                                            {
+                                                <li>@SiteFormat.TimeslotStart(start)</li>
+                                            }
+                                        </ul>
+                                    </dd>
                                 }
-                            </details>
+                            </dl>
+                            @if (wishRoundOpen || signupOpen)
+                            {
+                                <a class="knap" href="@Links.Hq">@(signupOpen ? "Tilmeld på HQ" : "Ønsk den på HQ")<site-icon name="ekstern" size="20" /></a>
+                            }
                         </div>
-                    </article>
+                    </dialog>
                 }
             </div>
         }

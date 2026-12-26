@@ -1,5 +1,6 @@
 using DS.Application.Services.Registration;
 using DS.Backend.Areas.Site;
+using DS.Backend.Extensions;
 using DS.Domain;
 using DS.Domain.DTOs;
 using Microsoft.AspNetCore.Authorization;
@@ -41,6 +42,26 @@ namespace DS.Backend.Controllers.ApiControllers
             await outputCache.ClearSiteCacheAsync(HttpContext.RequestAborted);
 
             return Ok(settings);
+        }
+
+        [Authorize(Roles = nameof(AppRoles.PreSignupManage))]
+        [HttpGet("dates")]
+        public async Task<IActionResult> GetDates()
+        {
+            var dates = await settingsService.GetDates();
+            if (dates == null) return NotFound("Tilmeldingsindstillingerne kunne ikke findes.");
+
+            return Ok(dates);
+        }
+
+        [Authorize(Roles = nameof(AppRoles.PreSignupManage))]
+        [HttpPut("dates")]
+        public async Task<IActionResult> UpdateDates([FromBody] RegistrationDatesDto data)
+        {
+            var result = await settingsService.UpdateDates(data);
+            await outputCache.ClearSiteCacheAsync(HttpContext.RequestAborted);
+
+            return this.ToActionResult(result);
         }
     }
 }

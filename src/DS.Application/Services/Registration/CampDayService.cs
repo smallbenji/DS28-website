@@ -84,11 +84,15 @@ namespace DS.Application.Services.Registration
             var registeredScouts = await dataDb.ScoutCampDays.CountAsync(registration => registration.CampDayId == id && registration.Scout.DeletedAt == null);
             if (registeredScouts > 0) return new ServiceResult(ServiceOutcome.Conflict, $"{registeredScouts} {(registeredScouts == 1 ? "spejder er" : "spejdere er")} tilmeldt dagen, så den kan ikke slettes. Datoen kan stadig rettes.");
 
+            var programDay = await dataDb.SiteProgramDays.Include(candidate => candidate.Items).SingleOrDefaultAsync(candidate => candidate.CampDayId == id);
+            if (programDay?.Items.Count > 0) return new ServiceResult(ServiceOutcome.Conflict, "Dagen har et program på hjemmesiden, så den kan ikke slettes. Fjern programpunkterne først. Datoen kan stadig rettes.");
+
             var leftoverRegistrations = await dataDb.ScoutCampDays
                 .IgnoreQueryFilters()
                 .Where(registration => registration.CampDayId == id)
                 .ToListAsync();
             dataDb.ScoutCampDays.RemoveRange(leftoverRegistrations);
+            if (programDay != null) dataDb.SiteProgramDays.Remove(programDay);
             dataDb.CampDays.Remove(day);
             try
             {

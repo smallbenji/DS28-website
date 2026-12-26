@@ -1,0 +1,51 @@
+@model DS.Backend.Areas.Site.Models.ContactPageViewModel
+@{
+    ViewData["Title"] = "Kontakt os";
+    ViewData["Stylesheet"] = "kontakt.css";
+    ViewData[SiteScene.Key] = new SiteScene
+    {
+        Title = "Kontakt os",
+        Lead = Model.Intro?.Summary ?? "Vi sidder ved bålet og læser posten.",
+        Kind = SiteSceneKind.Night
+    };
+}
+<section class="felt">
+    <div class="bredde">
+        <div class="tavle brev">
+            <div>
+                <h2>Postkontoret er åbent</h2>
+                <p>Har I spørgsmål om lejren, tilmelding eller frivillige opgaver, så send en mail. Vi vender tilbage.</p>
+                <p class="adr"><a href="mailto:@SiteLinks.Mail">@SiteLinks.Mail</a></p>
+                <a class="knap" href="mailto:@SiteLinks.Mail">Send en mail</a>
+            </div>
+            <div class="bag">
+                <img class="frim" src="~/site/img/ds28-logo.png" asp-append-version="true" alt="">
+                <address><span>DS28</span><span>Tydal Spejdercenter</span><span>Tydal 1</span><span>24852 Eggebek, Tyskland</span></address>
+            </div>
+        </div>
+        <partial name="_PageText" model="Model.Intro" />
+        <div class="tre afsnit">
+            <div class="tavle">
+                <site-icon name="spørgsmål" size="64" />
+                <h2>Tilmelding og HQ</h2>
+                <p>Mange svar om tilmelding, brugere og koder står i vores FAQ.</p>
+                <a href="/hq-faq">Læs HQ FAQ</a>
+            </div>
+            <div class="tavle" id="frivillig">
+                <site-icon name="staben" size="64" />
+                <h2>Vil du være frivillig?</h2>
+                <p>Har du lyst til at give en hånd med? Skriv, og hør om opgaverne.</p>
+                <a href="/@SiteNavigation.StaffPath">Mød staben</a>
+            </div>
+            <div class="tavle">
+                <site-icon name="hængelås" size="64" />
+                <h2>Sletning af data</h2>
+                <p>Ønsker I jeres data slettet fra HQ, så skriv til os på mail.</p>
+                @if (Model.PrivacyPublished)
+                {
+                    <a href="/@SiteNavigation.PrivacyPath">Læs privatlivspolitikken</a>
+                }
+            </div>
+        </div>
+    </div>
+</section>
