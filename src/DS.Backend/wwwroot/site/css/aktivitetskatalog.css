@@ -1,0 +1,43 @@
+main { --grund: #AE5A2B; --på: #fff; }
+.værktøj { display: flex; flex-wrap: wrap; gap: 14px 24px; justify-content: space-between; align-items: center; }
+.værktøj input[type="search"] { flex: 1 1 240px; max-width: 340px; min-height: 48px; font: 600 17px var(--slab); color: var(--brun); padding: 6px 16px 6px 48px; border: 3px solid var(--brun); border-radius: 6px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23000' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='20' cy='20' r='13'/%3E%3Cpath d='M30,30 L42,42'/%3E%3C/g%3E%3C/svg%3E") 14px 50% / 24px no-repeat #fff; }
+.værktøj input::placeholder { color: var(--mellembrun); opacity: 1; }
+.status { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; padding: 18px 24px; margin-bottom: 28px; }
+.antal { font-weight: 800; margin: 24px 0 14px; }
+.katalog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.aktivitet { display: flex; flex-direction: column; text-align: left; font: inherit; color: var(--brun); background: var(--papir); border: 3px solid var(--brun); border-radius: 8px; padding: 0; cursor: pointer; overflow: hidden; }
+.aktivitet .billede, dialog .billede { background: var(--himmel); width: 100%; height: 190px; display: grid; place-items: center; border-bottom: 3px solid var(--brun); }
+.aktivitet:nth-child(3n+2) .billede { background: var(--gul); }
+.aktivitet:nth-child(3n) .billede { background: #E6C9AC; }
+.aktivitet .billede > * { transition: scale .2s; }
+.aktivitet:hover .billede > * { scale: 1.08; }
+.aktivitet .om { padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.aktivitet b { font-size: 25px; }
+.aktivitet .fakta { margin-top: auto; padding-top: 6px; font-weight: 800; font-size: 15px; }
+.aktivitet:focus-visible { outline-color: var(--gul); }
+.ingen { text-align: center; margin-top: 28px; }
+dialog { color: var(--brun); background: var(--papir); border: 4px solid var(--brun); border-radius: 8px; padding: 0; width: min(600px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); }
+dialog::backdrop { background: rgba(31,40,67,.75); }
+dialog .billede { height: 220px; }
+dialog .luk { display: flex; align-items: center; gap: 8px; position: absolute; right: 12px; top: 12px; min-height: 44px; padding: 6px 16px; font: 800 16px var(--slab); color: var(--brun); background: var(--papir); border: 3px solid var(--brun); border-radius: 6px; cursor: pointer; }
+dialog .om { padding: 24px 28px 28px; }
+dialog h2 { font-size: 34px; margin-bottom: 10px; }
+dialog dl { margin: 16px 0 20px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 18px; }
+dialog dt { font-weight: 800; }
+dialog dd { margin: 0; }
+@media (max-width: 1050px) {
+  .katalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .katalog { grid-template-columns: minmax(0, 1fr); }
+  .værktøj input[type="search"] { max-width: none; }
+}
+.statustekst { flex: 1 1 300px; }
+.cms { margin-bottom: 28px; }
+.værktøj form { display: flex; gap: 10px; flex: 1 1 320px; max-width: 440px; }
+.værktøj form .knap { min-height: 48px; box-shadow: none; }
+.aktivitet .billede, dialog .billede { overflow: hidden; }
+.billede img { width: 100%; height: 100%; object-fit: cover; }
+.aktivitet b { font-weight: 400; font-family: var(--western); line-height: 1.1; }
+.beskrivelse { white-space: pre-line; }
+dialog ul { display: grid; gap: 2px; }
