@@ -1,26 +1,39 @@
+@using DS.Application.Services.Site
 @model DS.Domain.DTOs.PublishedSitePageDto
 @{
+    Layout = "_StreetLayout";
     ViewData["Title"] = Model.Title;
+    ViewData["Stylesheet"] = "indhold.css";
+    ViewData[SiteScene.Key] = new SiteScene
+    {
+        Title = Model.Title,
+        Lead = Model.Summary,
+        Kind = SiteSceneKind.Landscape
+    };
+    var outline = SitePageOutline.Create(Model.BodyHtml);
+    var hasContents = outline.Sections.Count > 1;
 }
-<section class="sidebanner">
-    <div class="sidebanner-kort">
-        <h1>@Model.Title</h1>
-        <p class="brødkrumme"><a href="/">Forside</a> · @Model.Title</p>
+<section class="felt">
+    <div class="bredde politik@(hasContents ? "" : " uden-indeks")">
+        @if (hasContents)
+        {
+            <nav class="toc" aria-labelledby="indeks">
+                <b id="indeks">På denne side</b>
+                <ol>
+                    @foreach (var part in outline.Sections)
+                    {
+                        <li><a href="#@part.Id">@part.Title</a></li>
+                    }
+                </ol>
+            </nav>
+        }
+        <article class="brødtekst">
+            <p class="opdateret">Senest opdateret: @SiteFormat.Date(Model.UpdatedAt)</p>
+            @if (Model.HeroImagePublicId is Guid imageId)
+            {
+                <img src="@Links.PublicFile(imageId)" alt="">
+            }
+            @Html.Raw(outline.Html)
+        </article>
     </div>
-</section>
-
-<div class="planke"></div>
-
-<section>
-    <article class="indhold tekst">
-        @if (!string.IsNullOrWhiteSpace(Model.Summary))
-        {
-            <p class="ingress">@Model.Summary</p>
-        }
-        @if (Model.HeroImagePublicId != null)
-        {
-            <img class="hovedbillede" src="@Links.Hq/api/v1/files/public/@Model.HeroImagePublicId" alt="">
-        }
-        @Html.Raw(Model.BodyHtml)
-    </article>
 </section>

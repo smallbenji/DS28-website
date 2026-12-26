@@ -1,0 +1,28 @@
+main { --grund: var(--papir); }
+.politik { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 56px; align-items: start; max-width: 1080px; }
+.toc { position: sticky; top: 24px; border-top: 6px double var(--brun); padding-top: 14px; }
+.toc b { font: 400 23px var(--western); }
+.toc ol { margin-top: 8px; }
+.toc a { display: block; padding: 7px 0; text-decoration: none; font-weight: 600; font-size: 16px; line-height: 1.35; }
+.toc a:hover { text-decoration: underline; }
+.brødtekst > h2 { font-size: clamp(25px, 3vw, 33px); margin: 46px 0 12px; scroll-margin-top: 20px; }
+.brødtekst > p, .brødtekst > ul { max-width: 68ch; margin-bottom: 14px; }
+.brødtekst ul { list-style: disc; padding-left: 22px; }
+.brødtekst li::marker { color: var(--rød); }
+.brødtekst th { text-align: left; padding: 12px 14px 12px 0; }
+.brødtekst td { padding: 12px 14px 12px 0; vertical-align: top; border-top: 2px solid var(--pergament); }
+.brødtekst code { font-size: 14px; background: var(--pergament); padding: 1px 5px; overflow-wrap: anywhere; }
+@media (max-width: 899px) {
+  .politik { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .toc { position: static; }
+}
+@media (max-width: 600px) {
+  .brødtekst thead { display: none; }
+  .brødtekst tr { display: block; border-top: 2px solid var(--vej); padding: 10px 0; }
+  .brødtekst td { display: block; border: 0; padding: 4px 0; }
+  .brødtekst td::before { content: attr(data-l); display: block; font-weight: 800; font-size: 14px; }
+  .brødtekst tbody tr:first-child { border: 0; }
+}
+.politik.uden-indeks { grid-template-columns: minmax(0, 1fr); max-width: 780px; }
+.politik .brødtekst > img { width: 100%; }
+.opdateret { font-size: 16px; }

@@ -48,6 +48,11 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
   på `/` og en catch-all, der viser en udgivet side af typen `Page` med samme
   slug og ellers 404-siden med status 404. Kodede sider har forrang, fordi
   catch-all har lavest prioritet. Nyheder vises ikke af catch-all.
+- En almindelig side har landskabet øverst med titel og resumé, "Senest
+  opdateret", forsidebilledet og brødteksten. Har den mindst to overskrifter
+  (h2), vises boksen "På denne side" med links til dem. Overskrifternes id'er
+  og tabellernes kolonnenavne på mobil sættes ved visning
+  (`SitePageOutline`) og gemmes ikke i databasen.
   Layoutet har
   header med logo, menu og knap til HQ samt en bund. Menuen er Forside,
   Nyt fra lejren og Praktisk info efterfulgt af udgivne sider med en
@@ -343,6 +348,10 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
 - 2026-12-26, DS-206: Kontakt os er en kodet specialside og et fast punkt i
   menuen. Links til den vises derfor altid. Afløser, at den var en CMS-side.
   CMS-siden `kontakt-os` bruges stadig til tekst på siden.
+- 2026-12-26, DS-207: Indholdsfortegnelsen bygges af sidens overskrifter med
+  AngleSharp, som følger med HtmlSanitizer. Redaktørerne skal ikke vedligeholde
+  den. Mockuppets gule "Kort fortalt" er ikke bygget, fordi editoren ikke har
+  en boks til det. Resuméet øverst bruges i stedet.
 
 ## Plan
 

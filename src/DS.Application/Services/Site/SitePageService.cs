@@ -91,6 +91,7 @@ namespace DS.Application.Services.Site
                     BodyHtml = page.BodyHtml,
                     HeroImagePublicId = page.HeroImageFile != null && page.HeroImageFile.IsPublic ? page.HeroImageFile.PublicId : null,
                     PublishedAt = page.PublishedAt,
+                    UpdatedAt = page.UpdatedAt,
                     SeoDescription = page.SeoDescription
                 })
                 .SingleOrDefaultAsync();

@@ -73,6 +73,7 @@ namespace DS.Domain.DTOs
         public string BodyHtml { get; set; }
         public Guid? HeroImagePublicId { get; set; }
         public DateTime? PublishedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
         public string SeoDescription { get; set; }
     }
 }
