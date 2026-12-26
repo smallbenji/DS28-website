@@ -1,95 +1,60 @@
 @model DS.Backend.Areas.Site.Models.RegistrationPageViewModel
 @{
+    Layout = "_StreetLayout";
     ViewData["Title"] = "Tilmelding";
-    var steps = new[]
+    ViewData["Stylesheet"] = "tilmelding.css";
+    ViewData[SiteScene.Key] = new SiteScene
     {
-        (Number: "1", Title: "Forhåndstilmelding", Who: "For gruppen. Én leder melder gruppen til.", Open: Model.Registration.IsPreSignupOpen == true, Flow: new (string Text, string Href)[] { (Text: "Angiv gruppenummer", Href: null), (Text: "Indtast gruppens oplysninger", Href: null), (Text: "Opret bruger", Href: null) }, Note: "Når gruppen er oprettet, kan I invitere flere ledere, så enhederne selv kan stå for resten."),
-        (Number: "2", Title: "Endelig tilmelding", Who: "For lederne i hver enhed.", Open: Model.Registration.IsSignupOpen == true, Flow: new (string Text, string Href)[] { (Text: "Log ind på HQ", Href: null), (Text: "Opret spejdere og patruljer", Href: null), (Text: "Fordel spejderne i patruljer", Href: null) }, Note: ""),
-        (Number: "3", Title: "Ønskerunde", Who: "Spejderne vælger, lederen melder ønskerne ind.", Open: Model.Registration.IsActivityWishRoundOpen == true, Flow: new (string Text, string Href)[] { (Text: "Spejderne kigger i aktivitetskataloget", Href: "/aktivitetskatalog"), (Text: "Lederen logger ind", Href: null), (Text: "Lederen melder ønsker ind", Href: null) }, Note: "Når ønskerunden er lukket, fordeler vi aktiviteterne ud fra ønskerne."),
-        (Number: "4", Title: "Aktivitetstilmelding", Who: "Først til mølle på de pladser, der er tilbage.", Open: Model.Registration.IsActivitySignupOpen == true, Flow: new (string Text, string Href)[] { (Text: "Lederen logger ind igen", Href: null), (Text: "Tilmelder til ledige pladser", Href: null) }, Note: "")
+        Title = "Tilmelding",
+        Lead = Model.Intro?.Summary ?? "Hele tilmeldingen foregår på DS28 HQ. Følg sporet, ét stop ad gangen.",
+        House = SiteHouses.Station
     };
+    var timeline = Model.Timeline;
+    var camp = timeline.Camp;
 }
-<section class="sidebanner">
-    <div class="sidebanner-kort">
-        <h1>Tilmelding</h1>
-        <p class="brødkrumme"><a href="/">Forside</a> · <a href="/praktisk-info">Praktisk info</a> · Tilmelding</p>
-    </div>
-</section>
-
-<div class="planke"></div>
-
-<section>
-    <div class="indhold">
-        @{ ViewData["DefaultIntro"] = "Hele tilmeldingen foregår på DS28 HQ. Følg trailen fra forhåndstilmelding til lejrbålet, ét trin ad gangen."; }
-        <partial name="_SpecialIntro" model="Model.Intro" view-data="ViewData" />
-
-        <ol class="trail">
-            @foreach (var step in steps)
+<section class="felt">
+    <div class="bredde">
+        <ol class="rute">
+            @foreach (var phase in timeline.Phases)
             {
-                <li class="trin@(step.Open ? " åben" : "")">
-                    <div class="skilt" aria-hidden="true">@step.Number</div>
-                    <div class="trin-kort">
-                        <span class="hq-mærke">@(step.Open ? "Åben nu" : "Ikke åben")</span>
-                        <h2>@step.Title</h2>
-                        <p class="trin-hvem">@step.Who</p>
-                        <ol class="flow">
-                            @foreach (var item in step.Flow)
-                            {
-                                <li>
-                                    @if (item.Href != null)
-                                    {
-                                        <a href="@item.Href">@item.Text</a>
-                                    }
-                                    else
-                                    {
-                                        @item.Text
-                                    }
-                                </li>
-                            }
-                        </ol>
-                        @if (!string.IsNullOrEmpty(step.Note))
-                        {
-                            <p class="note">@step.Note</p>
-                        }
-                        @if (step.Open)
-                        {
-                            <a class="knap knap-primær hq-knap" href="@Links.Hq">Gå til HQ</a>
-                        }
-                    </div>
-                </li>
+                <li><partial name="_RegistrationStep" model="phase" /></li>
             }
-            <li class="trin">
-                <div class="skilt" aria-hidden="true">$</div>
-                <div class="trin-kort">
-                    <h2>Betaling</h2>
-                    <p class="trin-hvem">For gruppen.</p>
-                    <p class="note">Se <a href="/priser-og-betaling">Priser og betaling</a>.</p>
+            <li>
+                <div class="tavle">
+                    <div>
+                        <h2>Betaling</h2>
+                        <p class="hvem">For gruppen.</p>
+                        <dl><dt>Frist</dt><dd>@SiteFormat.LongDate(timeline.PaymentDueOn)</dd></dl>
+                    </div>
+                    <div><p>Gruppen får én regning ud fra spejdernes dage. Se <a href="/priser-og-betaling">Priser og betaling</a>.</p></div>
                 </div>
             </li>
-            <li class="trin mål">
-                <div class="skilt" aria-hidden="true">★</div>
-                <div class="trin-kort">
-                    <h2>Vi ses på prærien!</h2>
-                    <p class="trin-hvem">
-                        @if (Model.Dates.Arrival != null && Model.Dates.Departure != null)
+            <li>
+                <div class="tavle mål">
+                    <div>
+                        <h2>Vi ses på prærien!</h2>
+                        @if (camp.Arrival != null)
                         {
-                            @($"Ankomst {SiteFormat.Day(Model.Dates.Arrival.Value)} på Tydal Spejdercenter. Afrejse {SiteFormat.Day(Model.Dates.Departure.Value)}.")
+                            <p class="hvem">Ankomst @SiteFormat.LongDate(camp.Arrival) på Tydal Spejdercenter. Afrejse @SiteFormat.LongDate(camp.Departure).</p>
                         }
                         else
                         {
-                            @("Lejren foregår på Tydal Spejdercenter.")
+                            <p class="hvem">Lejren foregår på Tydal Spejdercenter.</p>
                         }
-                    </p>
+                    </div>
                 </div>
             </li>
         </ol>
-
-        <div class="hjælpeboks">
+        <partial name="_PageText" model="Model.Intro" />
+        <div class="hjælp">
             <div>
-                <h2 class="hjælpeboks-titel">Klar til at sadle op?</h2>
-                <p>Tilmeldingen foregår på DS28 HQ.</p>
+                <h2>Klar til at sadle op?</h2>
+                <p>Log ind på HQ, eller læs svar på de typiske spørgsmål.</p>
             </div>
-            <div class="knapper"><a class="knap knap-primær" href="@Links.Hq">Til DS28 HQ</a></div>
+            <div class="valg">
+                <a class="knap" href="@Links.Hq">Gå til DS28 HQ<site-icon name="ekstern" size="20" /></a>
+                <a class="knap lys" href="/hq-faq">HQ FAQ</a>
+            </div>
         </div>
     </div>
 </section>

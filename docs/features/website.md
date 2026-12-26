@@ -107,11 +107,10 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
     Derefter CMS-teksten og tre tavler: "Før lejren", "Under lejren" og
     "Kontakt og nyt". Et kort til en CMS-side, der ikke er udgivet, vises med
     "Kommer snart".
-  - `/tilmelding`: trinene forhåndstilmelding, endelig tilmelding,
-    ønskerunde og aktivitetstilmelding med "Åben nu" eller "Ikke åben" fra
-    tilmeldingsflagene og en knap til HQ på åbne trin, derefter betaling og
-    ankomst og afrejse fra lejrdagene. Der vises ingen frister, fordi datoerne
-    ikke er besluttet.
+  - `/tilmelding`: trinene langs et togspor: de fire faser med "Åben nu"
+    eller "Ikke åben", åbnings- og lukkedato fra lejrindstillingerne, hvad
+    man gør, og en knap til HQ på åbne trin. Derefter betaling med frist og
+    ankomst og afrejse. Teksterne til faserne ligger i `SiteTimeline`.
   - `/aktivitetskatalog`: aktiviteter, der er godkendt og markeret til
     kataloget, med katalognavn, resumé, beskrivelse, billede, kategorier og
     starttidspunkter. Filtrering på kategori (`?kategori=`) og søgning

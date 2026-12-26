@@ -10,6 +10,9 @@ namespace DS.Backend.Areas.Site
         public string AlsoAction { get; init; }
         public string Preparation { get; init; }
         public string PreparationLink { get; init; }
+        public string Audience { get; init; }
+        public string[] Tasks { get; init; } = [];
+        public string Note { get; init; }
     }
 
     public record SiteStop(string Title, string Text, string Path = null, string State = "", string Status = "");
@@ -42,7 +45,10 @@ namespace DS.Backend.Areas.Site
                     Action = "Meld gruppen til",
                     AlsoAction = "melde gruppen til",
                     Preparation = "Find gruppenummeret og gruppens oplysninger frem.",
-                    PreparationLink = "Se, hvordan I gør"
+                    PreparationLink = "Se, hvordan I gør",
+                    Audience = "For gruppen. Én leder melder gruppen til.",
+                    Tasks = ["Angiv gruppenummer", "Indtast gruppens oplysninger", "Opret bruger"],
+                    Note = "Når gruppen er oprettet, kan I invitere flere ledere, så enhederne selv kan stå for resten."
                 },
                 Signup = new SitePhase("Endelig tilmelding", "tilmelding", settings.IsSignupOpen == true, dates.SignupOpensOn, dates.SignupClosesOn)
                 {
@@ -50,7 +56,10 @@ namespace DS.Backend.Areas.Site
                     Action = "Opret spejdere og patruljer",
                     AlsoAction = "oprette spejdere og patruljer",
                     Preparation = "Saml navne og dage på de spejdere, der skal med.",
-                    PreparationLink = "Se, hvordan I gør"
+                    PreparationLink = "Se, hvordan I gør",
+                    Audience = "For lederne i hver enhed.",
+                    Tasks = ["Log ind på HQ", "Opret spejdere og patruljer", "Vælg hel eller halv uge for hver spejder", "Fordel spejderne i patruljer"],
+                    Note = "Vi bruger kun spejdernes alder og køn til ansøgninger hos korpset. Navnet bruges kun til at kende spejderen."
                 },
                 WishRound = new SitePhase("Ønske\u00adrunde", "aktivitetskatalog", settings.IsActivityWishRoundOpen == true, dates.ActivityWishRoundOpensOn, dates.ActivityWishRoundClosesOn)
                 {
@@ -58,7 +67,10 @@ namespace DS.Backend.Areas.Site
                     Action = "Meld patruljernes ønsker ind",
                     AlsoAction = "melde patruljernes ønsker ind",
                     Preparation = "Kig kataloget igennem med patruljerne.",
-                    PreparationLink = "Se aktivitetskataloget"
+                    PreparationLink = "Se aktivitetskataloget",
+                    Audience = "Spejderne vælger, lederen melder ønskerne ind.",
+                    Tasks = ["Spejderne kigger i aktivitetskataloget", "Lederen logger ind", "Lederen melder ønsker ind"],
+                    Note = "Når ønskerunden er lukket, fordeler vi aktiviteterne ud fra ønskerne. I kan se jeres aktiviteter på HQ."
                 },
                 ActivitySignup = new SitePhase("Aktivitets\u00adtilmelding", "aktivitetskatalog", settings.IsActivitySignupOpen == true, dates.ActivitySignupOpensOn, dates.ActivitySignupClosesOn)
                 {
@@ -66,7 +78,10 @@ namespace DS.Backend.Areas.Site
                     Action = "Tilmeld patruljerne til aktiviteter",
                     AlsoAction = "tilmelde patruljerne til aktiviteter",
                     Preparation = "Kig kataloget igennem med patruljerne.",
-                    PreparationLink = "Se aktivitetskataloget"
+                    PreparationLink = "Se aktivitetskataloget",
+                    Audience = "Først til mølle på de pladser, der er tilbage.",
+                    Tasks = ["Lederen logger ind igen", "Tilmelder til ledige pladser"],
+                    Note = "Ønskerne er fordelt, før tilmeldingen åbner."
                 },
                 PaymentDueOn = dates.PaymentDueOn,
                 Camp = CampDatesViewModel.From(campDays),

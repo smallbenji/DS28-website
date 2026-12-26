@@ -42,8 +42,7 @@ namespace DS.Backend.Areas.Site.Models
     public class RegistrationPageViewModel
     {
         public PublishedSitePageDto Intro { get; set; }
-        public RegistrationSettingsDto Registration { get; set; }
-        public CampDatesViewModel Dates { get; set; }
+        public SiteTimeline Timeline { get; set; }
     }
 
     public class CatalogPageViewModel
