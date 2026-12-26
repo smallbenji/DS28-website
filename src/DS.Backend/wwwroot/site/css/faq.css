@@ -1,0 +1,13 @@
+.faq { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.faq aside { text-align: center; background: var(--gul); }
+.faq aside p { margin: 8px 0 0; }
+@media (max-width: 899px) {
+  .faq { grid-template-columns: minmax(0, 1fr); }
+}
+.faq aside > .ik { margin: 0 auto 8px; display: block; }
+.faq aside .valg { justify-content: center; margin-top: 16px; }
+.svar .brødtekst { padding: 0 20px 18px; }
+.svar details { scroll-margin-top: 20px; }
+.svar details .brødtekst p { padding: 0; }
+.spørgsmål { display: grid; gap: 24px; }
+.spørgsmål > .afsnit { margin-top: 0; }

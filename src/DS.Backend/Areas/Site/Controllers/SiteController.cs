@@ -21,6 +21,7 @@ namespace DS.Backend.Areas.Site.Controllers
         PublicCatalogService publicCatalogService,
         ParticipantPriceService participantPriceService,
         SiteStaffService siteStaffService,
+        SiteFaqService siteFaqService,
         FileService fileService) : Controller
     {
         private const int NewsPageSize = 9;
@@ -162,6 +163,18 @@ namespace DS.Backend.Areas.Site.Controllers
             Response.Headers.CacheControl = StaffPictureCacheControl;
 
             return File(file.Content, file.ContentType);
+        }
+
+        [HttpGet("/" + SiteNavigation.FaqPath)]
+        public async Task<IActionResult> Faq()
+        {
+            var model = new FaqPageViewModel
+            {
+                Intro = await sitePageService.GetPublishedPage(SiteNavigation.FaqPath, SitePageType.Page),
+                Items = await siteFaqService.GetPublishedItems()
+            };
+
+            return View(model);
         }
 
         [HttpGet("/" + SiteNavigation.ContactPath)]

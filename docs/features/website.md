@@ -4,7 +4,7 @@
 
 Under opbygning. Hjemmesiden på distriktssommerlejr.dk flyttes fra WordPress
 til HQ (DS-162). Arbejdet sker i epicen DS-161 med DS-163 til DS-170, DS-175
-til DS-177 og DS-9.
+til DS-178 og DS-9.
 Opdelingen efter værtsnavn, layoutet, en statisk forside og 404-siden er
 bygget (DS-163). Indholdssider med API, HTML-rensning og cache er bygget
 (DS-164), sider og nyheder redigeres i HQ (DS-165), nyhederne vises på
@@ -12,8 +12,8 @@ hjemmesiden (DS-166), og specialsiderne for tilmelding, aktivitetskatalog,
 priser og transport er bygget (DS-167). Praktisk info, menuen, bunden og
 forsidens genveje følger mockuppen (DS-175). Udvalgene til Mød staben kan
 markeres i organisationsdiagrammet (DS-176), stabslisten styres i HQ
-(DS-177), og Mød staben vises på hjemmesiden (DS-9). Resten af planen er
-ikke bygget.
+(DS-177), og Mød staben vises på hjemmesiden (DS-9). HQ FAQ har sine
+egne spørgsmål, der redigeres i HQ (DS-178). Resten af planen er ikke bygget.
 Mockups af siderne ligger uden for repositoryet i designprojektet
 `ds-design/hjemmeside`. Hjemmesiden flyttes til version 2 af designet i DS-196
 til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
@@ -60,9 +60,8 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
   Sider med adressen på Praktisk info eller en specialside står ikke i
   menuen. Praktisk info er markeret i menuen på Praktisk info og på
   specialsiderne. Linket til HQ er `DS:PublicBaseUrl`.
-- Bunden linker til DS28 HQ, Praktisk info, Tilmelding og Kontakt os og til HQ
-  FAQ (`hq-faq`), Privatlivspolitik
-  (`privatlivspolitik`) og Cookiepolitik (`cookiepolitik`), når der findes en
+- Bunden linker til DS28 HQ, Praktisk info, Tilmelding, HQ FAQ og Kontakt os
+  og til Privatlivspolitik (`privatlivspolitik`) og Cookiepolitik (`cookiepolitik`), når der findes en
   udgivet CMS-side med den adresse (`SiteFooterLinksViewComponent`).
 - Udvalgene til Mød staben er stillinger i organisationsdiagrammet, der er
   markeret i `site_staff_area` med offentligt navn, rækkefølge, logo og
@@ -147,6 +146,10 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
     ukendt værdi viser alle. "Er dette dig?" og boksen "Vi søger frivillige"
     linker til `kontakt-os#frivillig`. Siden har stien "Forside" og står i
     menuen.
+  - `/hq-faq`: de udgivne spørgsmål fra `site_faq_item` som
+    sammenklappelige `<details>` i den valgte rækkefølge, hvert med et anker
+    `#faq-<id>`. Uden spørgsmål står der, at de lægges ind snart. Ved siden af
+    er en boks med knapper til Kontakt os og HQ.
   - `/kontakt-os`: natscenen med lejrbålet, lejrens mail som et postkort og
     kort om HQ, frivillige (`#frivillig`) og sletning af data. Linket til
     privatlivspolitikken vises, når den er udgivet.
@@ -173,6 +176,14 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
   fra titlen, indtil den rettes. Typen kan ikke ændres efter oprettelse.
   Knapperne er Gem, Udgiv (gemmer først), Afpublicér og Slet. Editoren
   advarer, før man forlader den med ændringer, der ikke er gemt.
+- Fanen "HQ FAQ" på `/site` viser spørgsmålene i den rækkefølge, de står
+  på hjemmesiden, med status og seneste ændring. Pilene flytter et spørgsmål
+  op eller ned. "Nyt spørgsmål" og et klik på et spørgsmål åbner en dialog med
+  spørgsmål, svar (samme editor som sider) og "Udgivet". Dialogen kan også
+  slette spørgsmålet. `SiteFaqApiController` på `api/v1/site/faq` har liste,
+  opret, ret, sæt rækkefølge (`PUT order` med alle id'er) og slet og kræver
+  `WordPressEditor` eller `WordPressAdmin`. Hver ændring rydder hjemmesidens
+  cache.
 - Brødteksten skrives i `SiteRichTextEditor.vue` (Nuxt UI's `UEditor`) med
   overskrifter på niveau 2 til 4, fed, kursiv, understregning, links,
   lister, citat og billeder. Links skal starte med `https://`, `http://`,
@@ -290,6 +301,14 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
   kommer ikke på listen for nu.
 - 2026-12-08, DS-177: Samtykke til navn og billede er givet mundtligt, så der
   bygges ikke et samtykkeflow nu.
+- 2026-12-11, DS-178: HQ FAQ får sin egen datamodel (`site_faq_item`) med
+  spørgsmål, svar, rækkefølge og udgivet, og `/hq-faq` bliver en kodet
+  specialside under Praktisk info (brugerens valg frem for en
+  "Spørgsmål og svar"-blok i editoren). Teksten over spørgsmålene kommer fra
+  CMS-siden `hq-faq`. Afløser, at HQ FAQ var en almindelig CMS-side, og at
+  kortet, genvejen og linket i bunden først vistes, når den var udgivet.
+- 2026-12-11, DS-178: Spørgsmålene slettes helt, ikke med soft delete. De
+  indeholder ikke persondata, og der er intet at gendanne til.
 - 2026-12-08, DS-163: Lokalt dækker udviklercertifikatet kun `localhost`, så
   hjemmesiden ses over HTTP på `http://ds28.localhost:<port>`.
 - 2026-12-11, DS-9: Mød staben er en kodet specialside og ikke en CMS-side.
@@ -355,7 +374,7 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
 
 ## Plan
 
-DS-163 til DS-167, DS-175 til DS-177 og DS-9 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
+DS-163 til DS-167, DS-175 til DS-178 og DS-9 er bygget. Resten er ikke bygget. Hvert punkt er ét kort og én pull
 request.
 
 | Kort | Indhold |
@@ -368,6 +387,7 @@ request.
 | DS-175 | Praktisk info, menu og sti som i mockuppen, links i bunden og forsidens genveje |
 | DS-176 | Udvalg i organisationsdiagrammet og rettigheden `SiteStaffManage` |
 | DS-177 | Stabslisten: hvem der vises, med navn, titel, distrikt og rækkefølge |
+| DS-178 | HQ FAQ: spørgsmål i HQ og sammenklappelige svar på `/hq-faq` |
 | DS-9 | Mød staben på hjemmesiden med plakatvæg, filtre pr. udvalg og profilbilleder |
 | DS-195 | Midlertidig `robots.txt`, der holder crawlere væk, indtil DS-168 |
 | DS-168 | `sitemap.xml`, endelig `robots.txt`, meta- og OG-tags, canonical-URL og WordPress-redirects |
@@ -413,6 +433,11 @@ genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
 - `src/DS.Backend/Controllers/ApiControllers/SiteStaffAreaApiController.cs`
 - `src/DS.Domain/Migrations/045_site_staff_area.sql`
 - `src/DS.Backend/Areas/Site/SiteNavigation.cs`
+- `src/DS.Backend/Areas/Site/Views/Site/Faq.cshtml`
+- `src/DS.Application/Services/Site/SiteFaqService.cs`
+- `src/DS.Backend/Controllers/ApiControllers/SiteFaqApiController.cs`
+- `src/DS.Domain/Migrations/053_site_faq_item.sql`
+- `src/DS.Frontend/src/Components/Site/SiteFaqItems.vue`
 - `src/DS.Backend/Areas/Site/Views/Site/PracticalInfo.cshtml`
 - `src/DS.Backend/Areas/Site/Components/SiteFooterLinksViewComponent.cs`
 - `src/DS.Backend/wwwroot/site/img/info`
