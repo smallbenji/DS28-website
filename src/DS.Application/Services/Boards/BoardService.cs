@@ -947,6 +947,7 @@ namespace DS.Application.Services.Boards
             var card = await dataDb.BoardCards
                 .Include(card => card.Tags)
                 .Include(card => card.WorkItem).ThenInclude(item => item.Assignees)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync(card => card.BoardId == id && card.WorkItemId == workItemId && card.WorkItem.DeletedAt == null);
             if (card == null) return new ServiceResult(ServiceOutcome.NotFound);
 

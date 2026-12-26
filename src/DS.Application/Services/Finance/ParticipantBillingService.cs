@@ -14,6 +14,7 @@ namespace DS.Application.Services.Finance
             var periods = await GetCampPeriods(cancellationToken);
             var groups = await dataDb.Groups
                 .AsNoTracking()
+                .AsSplitQuery()
                 .Where(group => group.Scouts.Any())
                 .OrderBy(group => group.Name)
                 .ThenBy(group => group.Id)
