@@ -14,3 +14,8 @@ for (const button of document.querySelectorAll("[data-copy-link]")) {
         setTimeout(() => { label.textContent = copyLinkLabel; }, 2500);
     });
 }
+
+for (const button of document.querySelectorAll("[data-print]")) {
+    button.hidden = false;
+    button.addEventListener("click", () => print());
+}

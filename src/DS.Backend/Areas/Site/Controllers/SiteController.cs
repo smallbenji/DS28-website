@@ -22,6 +22,7 @@ namespace DS.Backend.Areas.Site.Controllers
         ParticipantPriceService participantPriceService,
         SiteStaffService siteStaffService,
         SiteFaqService siteFaqService,
+        SiteProgramService siteProgramService,
         FileService fileService) : Controller
     {
         private const int NewsPageSize = 9;
@@ -177,6 +178,22 @@ namespace DS.Backend.Areas.Site.Controllers
             return View(model);
         }
 
+        [HttpGet("/" + SiteNavigation.ProgramPath)]
+        public async Task<IActionResult> Program([FromQuery] string dag)
+        {
+            var days = await siteProgramService.GetPublishedDays();
+            DateOnly? requested = DateOnly.TryParseExact(dag, "yyyy-MM-dd", out var date) ? date : null;
+            var model = new ProgramPageViewModel
+            {
+                Intro = await sitePageService.GetPublishedPage(SiteNavigation.ProgramPath, SitePageType.Page),
+                Days = days,
+                Selected = ProgramPageViewModel.Select(days, requested, SiteFormat.Today()),
+                Camp = CampDatesViewModel.From(await campDayService.GetDays())
+            };
+
+            return View(model);
+        }
+
         [HttpGet("/" + SiteNavigation.SafetyPath)]
         public async Task<IActionResult> Safety()
         {
@@ -238,7 +255,9 @@ namespace DS.Backend.Areas.Site.Controllers
             var dates = await registrationSettingsService.GetDates();
             var campDays = await campDayService.GetDays();
 
-            return SiteTimeline.Create(settings, dates, campDays, SiteFormat.Today());
+            var hasProgram = await siteProgramService.HasPublishedDays();
+
+            return SiteTimeline.Create(settings, dates, campDays, SiteFormat.Today(), hasProgram);
         }
 
         private ViewResult PageNotFound()

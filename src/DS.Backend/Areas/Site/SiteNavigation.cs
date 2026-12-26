@@ -11,6 +11,7 @@ namespace DS.Backend.Areas.Site
         public const string PracticalInfoPath = "praktisk-info";
         public const string PracticalInfoTitle = "Praktisk info";
         public const string FaqPath = "hq-faq";
+        public const string ProgramPath = "program";
         public const string SafetyPath = "sikkerhed-og-forstehjaelp";
         public const string StaffPath = "mod-staben";
         public const string PrivacyPath = "privatlivspolitik";
@@ -22,6 +23,7 @@ namespace DS.Backend.Areas.Site
         [
             new("Forside", ""),
             new("Tilmelding", "tilmelding"),
+            new("Program", ProgramPath),
             new(PracticalInfoTitle, PracticalInfoPath),
             new("Nyt fra lejren", "nyt"),
             new("Mød staben", StaffPath),
@@ -44,7 +46,7 @@ namespace DS.Backend.Areas.Site
             new("Under lejren",
             [
                 new("Transport og bus", "Sådan kommer I til og fra Tydal.", "transport-og-bus", "transport"),
-                new("Program", "Dag for dag fra ankomst til afrejse.", "program", "program", true),
+                new("Program", "Dag for dag fra ankomst til afrejse.", ProgramPath, "program"),
                 new("Lejrområdet", "Kort over lejren, og hvor I bor.", "lejromradet", "kort", true),
                 new("Sikkerhed og førstehjælp", "Hvad I gør, hvis uheldet er ude.", SafetyPath, "sikkerhed", true)
             ]),

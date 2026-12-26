@@ -58,6 +58,7 @@ namespace DS.Application.Data
         DbSet<SiteStaffMember> SiteStaffMembers { get; }
         DbSet<SiteRedirect> SiteRedirects { get; }
         DbSet<SiteFaqItem> SiteFaqItems { get; }
+        DbSet<SiteProgramDay> SiteProgramDays { get; }
 
         DbSet<UserNotificationPreference> NotificationPreferences { get; }
         DbSet<UserAccessToken> AccessTokens { get; }

@@ -7,7 +7,7 @@
                 </template>
                 <template #right>
                     <UButton v-if="tab === 'Faq'" icon="i-lucide-plus" label="Nyt spørgsmål" @click="faqItems?.openCreate()" />
-                    <UButton v-else icon="i-lucide-plus" :label="tab === 'News' ? 'Ny nyhed' : 'Ny side'" :to="{ path: '/site/new', query: { type: tab } }" />
+                    <UButton v-else-if="tab !== 'Program'" icon="i-lucide-plus" :label="tab === 'News' ? 'Ny nyhed' : 'Ny side'" :to="{ path: '/site/new', query: { type: tab } }" />
                 </template>
             </UDashboardNavbar>
         </template>
@@ -17,6 +17,8 @@
                 <UTabs v-model="tab" :items="tabs" :content="false" class="w-full" />
 
                 <SiteFaqItems v-if="tab === 'Faq'" ref="faqItems" />
+
+                <SiteProgramDays v-else-if="tab === 'Program'" />
 
                 <template v-else>
                     <UAlert v-if="error" color="error" variant="subtle" icon="i-lucide-circle-alert" :title="error" :actions="[{ label: 'Prøv igen', color: 'error', variant: 'outline', onClick: load }]" />
@@ -46,6 +48,7 @@ import SitePageService, { type SitePageListItem, type SitePageType } from "@/Ser
 import { getErrorMessage } from "@/lib/api";
 import { formatSiteDateTime } from "@/lib/site";
 import SiteFaqItems from "@/Components/Site/SiteFaqItems.vue";
+import SiteProgramDays from "@/Components/Site/SiteProgramDays.vue";
 
 const UBadge = resolveComponent("UBadge");
 const ULink = resolveComponent("ULink");
@@ -57,13 +60,14 @@ const router = useRouter();
 const tabs: TabsItem[] = [
     { label: "Sider", value: "Page", icon: "i-lucide-file-text" },
     { label: "Nyheder", value: "News", icon: "i-lucide-newspaper" },
+    { label: "Program", value: "Program", icon: "i-lucide-calendar-days" },
     { label: "HQ FAQ", value: "Faq", icon: "i-lucide-circle-help" }
 ];
 
-type SiteTab = SitePageType | "Faq";
+type SiteTab = SitePageType | "Program" | "Faq";
 
 function tabFromQuery(value: unknown): SiteTab {
-    return value === "News" || value === "Faq" ? value : "Page";
+    return value === "News" || value === "Program" || value === "Faq" ? value : "Page";
 }
 
 const tab = ref<SiteTab>(tabFromQuery(route.query.type));

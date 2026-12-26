@@ -30,9 +30,10 @@ namespace DS.Backend.Areas.Site
         public DateOnly? PaymentDueOn { get; private init; }
         public CampDatesViewModel Camp { get; private init; }
         public DateOnly Today { get; private init; }
+        public bool HasProgram { get; private init; }
         public List<SitePhase> Phases => [PreSignup, Signup, WishRound, ActivitySignup];
 
-        public static SiteTimeline Create(RegistrationSettingsDto settings, RegistrationDatesDto dates, List<CampDayDto> campDays, DateOnly today)
+        public static SiteTimeline Create(RegistrationSettingsDto settings, RegistrationDatesDto dates, List<CampDayDto> campDays, DateOnly today, bool hasProgram)
         {
             settings ??= new RegistrationSettingsDto();
             dates ??= new RegistrationDatesDto();
@@ -85,7 +86,8 @@ namespace DS.Backend.Areas.Site
                 },
                 PaymentDueOn = dates.PaymentDueOn,
                 Camp = CampDatesViewModel.From(campDays),
-                Today = today
+                Today = today,
+                HasProgram = hasProgram
             };
         }
 
@@ -119,6 +121,8 @@ namespace DS.Backend.Areas.Site
         public SiteNextStep NextStep(string hqUrl)
         {
             if (Camp.Departure < Today) return new SiteNextStep("Tak for en god lejr", "Læs, hvad der skete i byen.", "Nyt fra lejren", "/nyt");
+
+            if (Camp.Arrival <= Today && HasProgram) return new SiteNextStep("Velkommen til lejren", "Se, hvad der sker i dag.", "Se programmet", "/" + SiteNavigation.ProgramPath);
 
             if (Camp.Arrival <= Today) return new SiteNextStep("Velkommen til lejren", "Find det praktiske om dagene i Tydal.", "Se praktisk info", "/" + SiteNavigation.PracticalInfoPath);
 

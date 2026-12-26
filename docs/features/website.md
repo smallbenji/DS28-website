@@ -150,6 +150,11 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
     sammenklappelige `<details>` i den valgte rækkefølge, hvert med et anker
     `#faq-<id>`. Uden spørgsmål står der, at de lægges ind snart. Ved siden af
     er en boks med knapper til Kontakt os og HQ.
+  - `/program`: de udgivne dage som faner, og den valgte dag delt i Morgen
+    (05-10), Dag (10-18), Aften (18-22) og Nat. Punkter kun for ledere har
+    mærkatet "Ledere". `?dag=2028-07-18` vælger en dag. Ellers vises dagen i
+    dag eller den første. "Udskriv alle dage" giver én side pr. dag og vises
+    kun med JavaScript. Uden udgivne dage står der, at programmet er på vej.
   - `/sikkerhed-og-forstehjaelp`: 112 med adresse og sætninger på tysk,
     politi, lægevagt og giftlinje, fire korte vejledninger og råd om
     forberedelse, bål og telte. Siden giver 404, og kortet på Praktisk info
@@ -190,6 +195,12 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
   opret, ret, sæt rækkefølge (`PUT order` med alle id'er) og slet og kræver
   `WordPressEditor` eller `WordPressAdmin`. Hver ændring rydder hjemmesidens
   cache.
+- Fanen "Program" på `/site` viser lejrdagene med overskrift, antal punkter og
+  status. Et klik åbner en dialog med dagens overskrift, beskrivelse, punkter
+  (tidspunkt, titel, beskrivelse, ikon, kun for ledere) og "Udgivet".
+  `SiteProgramApiController` på `api/v1/site/program` henter alle dage og
+  gemmer én dag samlet (`PUT {campDayId}`) og kræver `WordPressEditor` eller
+  `WordPressAdmin`.
 - Brødteksten skrives i `SiteRichTextEditor.vue` (Nuxt UI's `UEditor`) med
   overskrifter på niveau 2 til 4, fed, kursiv, understregning, links,
   lister, citat og billeder. Links skal starte med `https://`, `http://`,
@@ -380,6 +391,13 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
 - 2026-12-26, DS-208: Sikkerhedssiden vises først, når dens CMS-side er
   udgivet. Udgivelsen er stabens godkendelse af rådene, og lejrens egne numre
   og steder skrives i teksten. Førstehjælp vises aldrig med rødt kors.
+- 2026-12-26, DS-209: Programmet er data i HQ, knyttet til lejrdagene, og ikke
+  en CMS-side. Retter lejrchefen en dato, følger programmet med. Fanen Program
+  er et fast punkt i menuen. Under lejren peger "Det skal I gøre nu" på
+  programmet, når der er udgivet dage.
+- 2026-12-26, DS-209: Mockuppets eksempelprogram er ikke lagt ind, og dagene har
+  ikke deres eget billede. Aktiviteternes tidspunkter hentes ikke
+  automatisk ind i programmet.
 
 ## Plan
 
@@ -448,6 +466,11 @@ genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
 - `src/DS.Application/Services/Site/SiteFaqService.cs`
 - `src/DS.Backend/Controllers/ApiControllers/SiteFaqApiController.cs`
 - `src/DS.Domain/Migrations/053_site_faq_item.sql`
+- `src/DS.Backend/Areas/Site/Views/Site/Program.cshtml`
+- `src/DS.Application/Services/Site/SiteProgramService.cs`
+- `src/DS.Backend/Controllers/ApiControllers/SiteProgramApiController.cs`
+- `src/DS.Domain/Migrations/054_site_program.sql`
+- `src/DS.Frontend/src/Components/Site/SiteProgramDays.vue`
 - `src/DS.Frontend/src/Components/Site/SiteFaqItems.vue`
 - `src/DS.Backend/Areas/Site/Views/Site/PracticalInfo.cshtml`
 - `src/DS.Backend/Areas/Site/Components/SiteFooterLinksViewComponent.cs`
