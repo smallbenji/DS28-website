@@ -2,7 +2,7 @@ namespace DS.Backend.Areas.Site
 {
     public record SiteHouse(string Partial, string ViewBox, bool Wide = false);
 
-    public record SiteStreetHouse(string Partial, string Title, string Path, string ViewBox);
+    public record SiteStreetHouse(string Partial, string Title, string Path, string ViewBox, string SignPosition);
 
     public record SiteCrumb(string Title, string Href);
 
@@ -40,12 +40,12 @@ namespace DS.Backend.Areas.Site
 
         public static readonly List<SiteStreetHouse> Street =
         [
-            new(Barn.Partial, "Transport og bus", "transport-og-bus", "-15 555 370 473"),
-            new(TownHall.Partial, "Mød staben", SiteNavigation.StaffPath, "290 555 370 473"),
-            new(Sheriff.Partial, "Aktiviteter", "aktivitetskatalog", "555 555 370 473"),
-            new(Saloon.Partial, SiteNavigation.PracticalInfoTitle, SiteNavigation.PracticalInfoPath, "835 555 370 473"),
-            new(Newspaper.Partial, "Nyt fra lejren", "nyt", "1125 555 370 473"),
-            new(Bank.Partial, "Priser og betaling", "priser-og-betaling", "1365 555 370 473")
+            new(Barn.Partial, "Transport og bus", "transport-og-bus", "-15 555 370 473", "8.85%"),
+            new(TownHall.Partial, "Mød staben", SiteNavigation.StaffPath, "290 555 370 473", "24.74%"),
+            new(Sheriff.Partial, "Aktiviteter", "aktivitetskatalog", "555 555 370 473", "38.54%"),
+            new(Saloon.Partial, SiteNavigation.PracticalInfoTitle, SiteNavigation.PracticalInfoPath, "835 555 370 473", "53.12%"),
+            new(Newspaper.Partial, "Nyt fra lejren", "nyt", "1125 555 370 473", "68.23%"),
+            new(Bank.Partial, "Priser og betaling", "priser-og-betaling", "1365 555 370 473", "80.73%")
         ];
     }
 }

@@ -52,13 +52,6 @@ namespace DS.Backend.Areas.Site
             ])
         ];
 
-        public static readonly List<SiteLinkCard> FrontPageShortcuts =
-        [
-            Staff with { Description = "Se hvem der står bag DS28." },
-            Faq with { Description = "Tilmelding, brugere, glemt kode og jeres data på DS28 HQ." },
-            Contact with { Description = "Spørgsmål eller lyst til at give en hånd? Skriv til os." }
-        ];
-
         public static readonly List<SiteLinkCard> FooterLinks =
         [
             new(PracticalInfoTitle, "", PracticalInfoPath, "", ""),

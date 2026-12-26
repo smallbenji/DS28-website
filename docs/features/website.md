@@ -91,8 +91,8 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
   opslagstavle, nyeste først, 9 pr. side med `?side=` og sidetal.
   `/nyt/{slug}` viser en nyhed som et ark med dato, titel, resumé som
   ingress, hovedbillede og brødtekst, efterfulgt af links til den ældre og
-  nyere nyhed og tre andre seneste opslag. Forsiden viser de tre seneste
-  nyheder og skjuler afsnittet, når der ingen er. Datoer vises på dansk i
+  nyere nyhed og tre andre seneste opslag. Forsiden viser de to nyeste
+  nyheder og skjuler avisen, når der ingen er. Datoer vises på dansk i
   dansk tid. En nyhed vises kun, når den er udgivet og udgivelsestidspunktet
   er nået.
 - Specialsider er kodede sider, der læser fra HQ. Hver viser en udgivet
@@ -145,11 +145,14 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
     Filen forbliver privat i HQ. Svaret caches ikke af OutputCache, men har
     `Cache-Control: public, max-age=3600`, så en browser kan vise et fjernet
     billede i op til en time.
-- Forsiden viser en status for tilmeldingen ud fra de fire flag med link til
-  `/tilmelding`. Herokortets anden knap går til Praktisk info. Nederst er
-  "Find vej på lejren" med genveje til Mød staben, HQ FAQ og Kontakt os.
-  Mød staben vises altid. HQ FAQ og Kontakt os vises kun, når CMS-siden er
-  udgivet.
+- Forsiden har hovedgaden som menu, hvor hvert hus fører til sin side. På
+  mobil står husene to og to. "Det skal I gøre nu" viser den åbne fase med
+  nærmeste frist, ellers den næste, der åbner, ud fra flagene og
+  tilmeldingens datoer. Derefter kommer nedtælling til ankomsten, et togspor
+  med datoerne, "Tydal Tidende" med de to nyeste nyheder og natscenen med
+  kontakt. `SiteTimeline` samler flag, datoer og lejrdage, og nedtællingen
+  skjules, når der ingen lejrdage er. Alt beregnes på serveren uden
+  JavaScript.
 - Ændringer af tilmeldingsflag, lejrdage, deltagerpriser, aktiviteters
   godkendelse og katalogvisning rydder hjemmesidens cache, så de vises med
   det samme. Det gør ændringer af udvalg, stabslisten, stillinger og
@@ -319,6 +322,9 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
   DS-165's menu, der kun blev bygget af sidernes menuplacering.
 - 2026-12-26, DS-197: Tilmeldingens datoer hentes fra lejrindstillingerne i HQ.
   Afløser DS-175's beslutning om, at datoerne kun kan stå i CMS-teksten.
+- 2026-12-26, DS-198: Forsiden beregnes på serveren, også nedtællingen og "Det
+  skal I gøre nu". Cachen på 5 minutter er kort nok til, at dagen skifter
+  rigtigt. Afløser forsidens genveje fra DS-175.
 
 ## Plan
 

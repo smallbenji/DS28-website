@@ -1,0 +1,30 @@
+@model List<SiteStop>
+@{
+    var withTrain = ViewData["Train"] is true;
+}
+<ol class="spor@(withTrain ? " med-tog" : "")" style="--stop: @Model.Count">
+    @if (withTrain)
+    {
+        <li><partial name="Scene/_Tog" /></li>
+    }
+    @foreach (var stop in Model)
+    {
+        <li class="stop @stop.State">
+            @if (stop.Path != null)
+            {
+                <a href="/@stop.Path">
+                    <b>@stop.Title</b>
+                    <span>@stop.Text</span>
+                    @if (stop.Status != "")
+                    {
+                        <span class="status">@stop.Status</span>
+                    }
+                </a>
+            }
+            else
+            {
+                <div><b>@stop.Title</b><span>@stop.Text</span></div>
+            }
+        </li>
+    }
+</ol>
