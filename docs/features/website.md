@@ -15,7 +15,8 @@ markeres i organisationsdiagrammet (DS-176), stabslisten styres i HQ
 (DS-177), og Mød staben vises på hjemmesiden (DS-9). Resten af planen er
 ikke bygget.
 Mockups af siderne ligger uden for repositoryet i designprojektet
-`ds-design/hjemmeside`.
+`ds-design/hjemmeside`. Hjemmesiden flyttes til version 2 af designet i DS-196
+til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
 
 ## Nuværende adfærd
 
@@ -308,6 +309,14 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   Cloudflare sætter sin egen blok med `User-agent: *` og `Allow: /` ind i
   `robots.txt` på domænet, og ved lige lange regler vinder `Allow`. Den længere
   regel vinder over Cloudflares.
+- 2026-12-26, DS-196: Hjemmesiden følger version 2 af mockuppen. Hver side har
+  en scene øverst med et hus fra hovedgaden, og alle sider slutter med
+  "Videre ned ad gaden". Husene er Razor-partials i `Shared/Scene`, så teksten
+  på skiltene kan bruge Rye. Ikonerne er kopieret fra `ds-design/ikoner` til
+  `wwwroot/site/img/ikoner.svg` og vises med tag helperen `site-icon`.
+- 2026-12-26, DS-196: Menuen er fast og ligger i `SiteNavigation.MenuItems`.
+  CMS-sider med en menuplacering kommer efter de faste punkter. Afløser
+  DS-165's menu, der kun blev bygget af sidernes menuplacering.
 
 ## Plan
 
@@ -354,6 +363,11 @@ genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
 
 ## Kodehenvisninger
 
+- `src/DS.Backend/Areas/Site/SiteScene.cs`
+- `src/DS.Backend/Areas/Site/Views/Shared/_StreetLayout.cshtml`
+- `src/DS.Backend/Areas/Site/Views/Shared/Scene`
+- `src/DS.Backend/Areas/Site/TagHelpers/SiteIconTagHelper.cs`
+- `src/DS.Backend/wwwroot/site/css/gade.css`
 - `src/DS.Backend/Program.cs`
 - `src/DS.Backend/Routing/HostSettings.cs`
 - `src/DS.Backend/Routing/HostRoutingConvention.cs`

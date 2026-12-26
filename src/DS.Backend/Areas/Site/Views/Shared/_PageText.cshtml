@@ -1,0 +1,7 @@
+@model DS.Domain.DTOs.PublishedSitePageDto
+@if (!string.IsNullOrWhiteSpace(Model?.BodyHtml))
+{
+    <div class="tavle brødtekst afsnit">
+        @Html.Raw(Model.BodyHtml)
+    </div>
+}
