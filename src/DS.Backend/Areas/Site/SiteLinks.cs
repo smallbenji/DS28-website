@@ -12,6 +12,11 @@ namespace DS.Backend.Areas.Site
 
         public string Hq => string.IsNullOrWhiteSpace(settings.Value.PublicBaseUrl) ? DefaultHqUrl : settings.Value.PublicBaseUrl;
 
+        public string PublicFile(Guid? publicId)
+        {
+            return $"{Hq}/api/v1/files/public/{publicId}";
+        }
+
         public string For(SiteLinkCard card)
         {
             return card.Path == null ? Hq : "/" + card.Path;

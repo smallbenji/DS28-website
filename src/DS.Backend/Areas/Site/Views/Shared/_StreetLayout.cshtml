@@ -14,6 +14,10 @@
     {
         <link rel="stylesheet" href="~/site/css/@stylesheet" asp-append-version="true">
     }
+    @if (ViewData["Script"] is true)
+    {
+        <script type="module" src="~/site/js/site.js" asp-append-version="true"></script>
+    }
 </head>
 <body>
     @if (scene != null)

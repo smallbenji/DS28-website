@@ -87,11 +87,13 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
   eller `WordPressAdmin` og har liste, hent, opret, ret, udgiv, afpublicér og
   slet (soft delete). Ændringer gemmes som kladde eller ændrer den udgivne
   side direkte. Der er ingen separat kladdeversion af en udgivet side.
-- Nyt fra lejren: `/nyt` viser udgivne nyheder som opslag på en
-  opslagstavle, nyeste først, 9 pr. side med `?side=` og sidetal.
-  `/nyt/{slug}` viser en nyhed som et ark med dato, titel, resumé som
-  ingress, hovedbillede og brødtekst, efterfulgt af links til den ældre og
-  nyere nyhed og tre andre seneste opslag. Forsiden viser de to nyeste
+- Nyt fra lejren: `/nyt` viser udgivne nyheder som avisen "Tydal Tidende",
+  nyeste først og stort på side 1, 9 pr. side med `?side=` og sidetal.
+  `/nyt/{slug}` viser en nyhed med dato, titel, resumé som ingress,
+  hovedbillede og brødtekst, tre andre seneste nyheder ved siden af og links
+  til den ældre og nyere nyhed. En nyhed uden hovedbillede får en tegning af
+  lejren i oversigten. "Kopiér link" kræver JavaScript (`site.js`) og er
+  skjult uden. Forsiden viser de to nyeste
   nyheder og skjuler avisen, når der ingen er. Datoer vises på dansk i
   dansk tid. En nyhed vises kun, når den er udgivet og udgivelsestidspunktet
   er nået.
@@ -321,6 +323,8 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
 - 2026-12-26, DS-198: Forsiden beregnes på serveren, også nedtællingen og "Det
   skal I gøre nu". Cachen på 5 minutter er kort nok til, at dagen skifter
   rigtigt. Afløser forsidens genveje fra DS-175.
+- 2026-12-26, DS-201: Mockuppets kategorifiltre på nyhederne er ikke bygget,
+  fordi nyheder ikke har kategorier. Det står stadig som åbent spørgsmål.
 
 ## Plan
 
