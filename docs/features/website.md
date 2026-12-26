@@ -126,7 +126,9 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
     hver) og åbner først, når begge priser er sat. Prisen for enkelte dage
     vises ikke.
   - `/transport-og-bus`: lejrens adresse med link til Google Maps og
-    ankomst, skiftedage og afrejse fra lejrdagene.
+    ankomst, skiftedage og afrejse fra lejrdagene. Busplan, parkering og
+    togforbindelse skrives i CMS-teksten. Uden den står der, at oplysningerne
+    følger.
   - `/mod-staben`: stabslisten som en plakatvæg grupperet efter udvalg i
     udvalgenes rækkefølge. En plakat viser profilbilledet skåret til 4:5
     eller initialerne, udvalgets logo i hjørnet, hele navnet, titlen og
@@ -340,6 +342,8 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
 - 2026-12-26, DS-204: Oplysninger, der ikke er besluttet, fx hvad der er med i
   prisen, priser for ledere og regler for afbud, står ikke i koden. De
   skrives i sidens CMS-tekst, når de er besluttet.
+- 2026-12-26, DS-205: Mockuppets køreplan, tre måder at komme frem på og regler
+  for grej er ikke kodet, fordi transporten ikke er planlagt.
 
 ## Plan
 

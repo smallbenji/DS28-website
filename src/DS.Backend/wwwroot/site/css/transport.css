@@ -1,0 +1,15 @@
+.vejskilt { display: grid; grid-template-columns: repeat(calc(var(--dage) + 1), minmax(0, 1fr)); padding: 0; overflow: hidden; }
+.vejskilt > div { padding: 24px; border-left: 3px solid var(--brun); }
+.vejskilt > div:first-child { border: 0; background: var(--brun); color: var(--pergament); }
+.vejskilt h2 { font-size: 25px; }
+.vejskilt .dag { font: 400 58px/1 var(--western); color: var(--rød); }
+.vejskilt .knap { margin-top: 14px; }
+@media (max-width: 899px) {
+  .vejskilt { grid-template-columns: minmax(0, 1fr); }
+  .vejskilt > div { border: 0; border-top: 3px solid var(--brun); padding: 18px 20px; }
+  .vejskilt > div:not(:first-child) { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 14px; align-items: center; }
+  .vejskilt .dag { grid-row: span 2; }
+}
+.følger { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; background: #B5DDF6; }
+.følger > div { flex: 1 1 260px; }
+.følger p { margin-top: 8px; }
