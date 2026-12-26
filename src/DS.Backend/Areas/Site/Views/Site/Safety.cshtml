@@ -1,0 +1,101 @@
+@model DS.Domain.DTOs.PublishedSitePageDto
+@{
+    Layout = "_StreetLayout";
+    ViewData["Title"] = "Sikkerhed";
+    ViewData["Stylesheet"] = "sikkerhed.css";
+    ViewData[SiteScene.Key] = new SiteScene
+    {
+        Title = "Sikkerhed",
+        Lead = Model.Summary ?? "Hvem I ringer til, og hvad I gør, når der sker noget på lejren.",
+        House = SiteHouses.FireBell,
+        Crumbs = [SiteScene.FrontPage, SiteScene.PracticalInfo]
+    };
+}
+<section class="felt">
+    <div class="bredde">
+        <div class="nød">
+            <a class="stort" href="tel:112"><span>Ring</span><b>112</b><span>Ambulance og brand</span></a>
+            <div class="sig">
+                <h2>Sig det her</h2>
+                <p class="adresse">Tydal Spejdercenter<br>Tydal 1, 24852 Eggebek</p>
+                <ol>
+                    <li>Hvad er der sket?</li>
+                    <li>Hvor mange er kommet til skade?</li>
+                    <li>Hvem ringer, og fra hvilket nummer?</li>
+                </ol>
+                <p>Læg ikke på, før vagtcentralen siger til. Send en ned til vejen for at tage imod.</p>
+            </div>
+            <div class="tysk">
+                <h2>På tysk</h2>
+                <dl lang="de">
+                    <dt lang="da">Vi har brug for en ambulance</dt><dd>Wir brauchen einen Rettungswagen</dd>
+                    <dt lang="da">Et barn er kommet til skade</dt><dd>Ein Kind ist verletzt</dd>
+                    <dt lang="da">Det brænder</dt><dd>Es brennt</dd>
+                    <dt lang="da">Vi er på spejderlejr i Tydal</dt><dd>Wir sind im Pfadfinderlager in Tydal</dd>
+                </dl>
+            </div>
+        </div>
+        <ul class="numre">
+            <li><span>Politi</span><a href="tel:110">110</a><small>I Tyskland har politiet sit eget nummer.</small></li>
+            <li><span>Lægevagt</span><a href="tel:116117">116 117</a><small>Når det ikke er livsfarligt, men ikke kan vente.</small></li>
+            <li><span>Giftlinje</span><a href="tel:+4955119240">0551 19240</a><small>Døgnåben rådgivning for Nordtyskland.</small></li>
+        </ul>
+        <partial name="_PageText" model="Model" />
+        <div class="afsnit">
+            <h2>Hvad gør I, når der sker noget?</h2>
+            <div class="to">
+                <div class="tavle">
+                    <h3 class="medik"><site-icon name="sikkerhed" size="44" />Et uheld</h3>
+                    <ol class="trin">
+                        <li>Stop ulykken, og skab ro omkring den, der er kommet til skade.</li>
+                        <li>Er det alvorligt, så ring 112. Ellers gå til førstehjælpen.</li>
+                        <li>Giv lejrens vagt besked.</li>
+                    </ol>
+                </div>
+                <div class="tavle">
+                    <h3 class="medik"><site-icon name="brand" size="44" />Brand</h3>
+                    <ol class="trin">
+                        <li>Få alle væk fra ilden og de nærmeste telte.</li>
+                        <li>Ring 112.</li>
+                        <li>Saml gruppen, og tæl alle.</li>
+                    </ol>
+                </div>
+                <div class="tavle">
+                    <h3 class="medik"><site-icon name="leder" size="44" />En spejder er væk</h3>
+                    <ol class="trin">
+                        <li>Spørg patruljen, hvor spejderen sidst blev set.</li>
+                        <li>Ring til lejrens vagt med det samme. Vagten leder eftersøgningen.</li>
+                        <li>Lad en leder blive på gruppens plads.</li>
+                    </ol>
+                </div>
+                <div class="tavle">
+                    <h3 class="medik"><site-icon name="uvejr" size="44" />Torden og storm</h3>
+                    <ol class="trin">
+                        <li>Sluk bålet.</li>
+                        <li>Gå væk fra høje træer, master og åbne marker.</li>
+                        <li>Søg indendørs, og vent på besked fra staben.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+        <div class="to afsnit">
+            <div class="tavle">
+                <h2 class="medik"><site-icon name="tilmelding" size="36" /><span>Klar hjemmefra</span></h2>
+                <ul class="punkter">
+                    <li>Hver spejder har det blå EU-sygesikringskort med</li>
+                    <li>Lederen har numre på de pårørende</li>
+                    <li>Lederen ved, hvem der får medicin</li>
+                </ul>
+                <p class="lille">Send ikke helbredsoplysninger på mail eller HQ. Det blå kort dækker ikke hjemtransport.</p>
+            </div>
+            <div class="tavle">
+                <h2 class="medik"><site-icon name="lejrbål" size="36" /><span>Bål og telte</span></h2>
+                <ul class="punkter">
+                    <li>Hav altid en spand vand ved bålet</li>
+                    <li>Gå aldrig fra et bål, der brænder</li>
+                    <li>Brug aldrig ild i teltene</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>

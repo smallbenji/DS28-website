@@ -150,6 +150,12 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
     sammenklappelige `<details>` i den valgte rækkefølge, hvert med et anker
     `#faq-<id>`. Uden spørgsmål står der, at de lægges ind snart. Ved siden af
     er en boks med knapper til Kontakt os og HQ.
+  - `/sikkerhed-og-forstehjaelp`: 112 med adresse og sætninger på tysk,
+    politi, lægevagt og giftlinje, fire korte vejledninger og råd om
+    forberedelse, bål og telte. Siden giver 404, og kortet på Praktisk info
+    står som "Kommer snart", indtil CMS-siden med samme adresse er udgivet.
+    CMS-teksten vises lige under numrene og skal have lejrens vagtnummer,
+    mødested, førstehjælpens sted og åbningstid og nærmeste skadestue.
   - `/kontakt-os`: natscenen med lejrbålet, lejrens mail som et postkort og
     kort om HQ, frivillige (`#frivillig`) og sletning af data. Linket til
     privatlivspolitikken vises, når den er udgivet.
@@ -371,6 +377,9 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
   AngleSharp, som følger med HtmlSanitizer. Redaktørerne skal ikke vedligeholde
   den. Mockuppets gule "Kort fortalt" er ikke bygget, fordi editoren ikke har
   en boks til det. Resuméet øverst bruges i stedet.
+- 2026-12-26, DS-208: Sikkerhedssiden vises først, når dens CMS-side er
+  udgivet. Udgivelsen er stabens godkendelse af rådene, og lejrens egne numre
+  og steder skrives i teksten. Førstehjælp vises aldrig med rødt kors.
 
 ## Plan
 
@@ -403,6 +412,8 @@ genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
 - Om apex eller www er det kanoniske værtsnavn.
 - Hvem der ud over `WordPressEditor` og `WordPressAdmin` skal kunne redigere,
   fx PR.
+- Sikkerhed: staben skal godkende rådene på siden og fastlægge vagtnummer,
+  mødested, førstehjælp og kontaktperson.
 - Transport: om der kommer fælles bus, køreplan og stoppesteder, og om de
   skal ligge som data i HQ eller som tekst på CMS-siden.
 - Om nyhederne skal have kategorier, fastgjorte opslag eller tags som i

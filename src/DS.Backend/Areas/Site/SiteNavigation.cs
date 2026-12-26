@@ -11,11 +11,12 @@ namespace DS.Backend.Areas.Site
         public const string PracticalInfoPath = "praktisk-info";
         public const string PracticalInfoTitle = "Praktisk info";
         public const string FaqPath = "hq-faq";
+        public const string SafetyPath = "sikkerhed-og-forstehjaelp";
         public const string StaffPath = "mod-staben";
         public const string PrivacyPath = "privatlivspolitik";
         public const string ContactPath = "kontakt-os";
 
-        public static readonly string[] PracticalInfoChildPaths = ["tilmelding", "aktivitetskatalog", FaqPath, "priser-og-betaling", "transport-og-bus"];
+        public static readonly string[] PracticalInfoChildPaths = ["tilmelding", "aktivitetskatalog", FaqPath, "priser-og-betaling", "transport-og-bus", SafetyPath];
 
         public static readonly List<SiteMenuItem> MenuItems =
         [
@@ -45,7 +46,7 @@ namespace DS.Backend.Areas.Site
                 new("Transport og bus", "Sådan kommer I til og fra Tydal.", "transport-og-bus", "transport"),
                 new("Program", "Dag for dag fra ankomst til afrejse.", "program", "program", true),
                 new("Lejrområdet", "Kort over lejren, og hvor I bor.", "lejromradet", "kort", true),
-                new("Sikkerhed og førstehjælp", "Hvad I gør, hvis uheldet er ude.", "sikkerhed-og-forstehjaelp", "sikkerhed", true)
+                new("Sikkerhed og førstehjælp", "Hvad I gør, hvis uheldet er ude.", SafetyPath, "sikkerhed", true)
             ]),
             new("Kontakt og nyt",
             [

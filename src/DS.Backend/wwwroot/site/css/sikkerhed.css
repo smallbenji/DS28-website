@@ -1,0 +1,27 @@
+.nød { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.15fr); border: 3px solid var(--brun); border-radius: 8px; overflow: hidden; background: var(--papir); }
+.nød > div { padding: clamp(18px, 2.4vw, 30px); border-left: 3px solid var(--brun); }
+.nød h2 { font-size: 27px; margin-bottom: 10px; }
+.stort { display: grid; align-content: center; justify-items: center; padding: 24px 12px; background: var(--rød); color: #fff; text-decoration: none; font-weight: 800; font-size: 19px; }
+.stort b { font: 400 clamp(88px, 10.5vw, 140px)/1 var(--western); }
+.stort:hover { background: #9E2821; }
+.sig .adresse { font-weight: 800; font-size: 20px; line-height: 1.4; }
+.sig ol { list-style: disc; padding-left: 20px; margin: 10px 0; }
+.tysk dt { font-size: 15px; }
+.tysk dd { margin: 0 0 10px; font-weight: 800; font-size: 18px; line-height: 1.35; }
+.numre { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.numre li { background: var(--papir); border: 3px solid var(--brun); border-radius: 8px; padding: 16px 18px; }
+.numre span { display: block; font-weight: 600; }
+.numre a, .numre b { display: inline-block; font-weight: 800; font-size: 27px; line-height: 1.5; }
+.numre small { display: block; font-size: 15px; line-height: 1.4; }
+.tavle h3 { font-size: 26px; }
+.trin { counter-reset: t; margin-top: 10px; }
+.trin li { counter-increment: t; position: relative; padding: 6px 0 6px 40px; }
+.trin li::before { content: counter(t); position: absolute; left: 0; top: 6px; width: 27px; height: 27px; border-radius: 50%; background: var(--brun); color: var(--papir); font-weight: 800; font-size: 15px; line-height: 27px; text-align: center; }
+.tavle p { margin-top: 10px; }
+@media (max-width: 899px) {
+  .nød { grid-template-columns: minmax(0, 1fr); }
+  .nød > div { border-left: 0; border-top: 3px solid var(--brun); }
+  .numre { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .numre li { padding: 12px; }
+  .numre a { font-size: 22px; }
+}

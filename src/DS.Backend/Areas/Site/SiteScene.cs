@@ -37,6 +37,7 @@ namespace DS.Backend.Areas.Site
         public static readonly SiteHouse Newspaper = new("_Tidende", "1140 555 340 447");
         public static readonly SiteHouse Bank = new("_Bank", "1380 555 340 447");
         public static readonly SiteHouse Station = new("_Station", "1090 625 810 387", true);
+        public static readonly SiteHouse FireBell = new("_Brandklokke", "34 114 132 138");
 
         public static readonly List<SiteStreetHouse> Street =
         [
