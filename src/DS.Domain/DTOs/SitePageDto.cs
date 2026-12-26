@@ -42,6 +42,7 @@ namespace DS.Domain.DTOs
         public string Title { get; set; }
         public string Summary { get; set; }
         public DateTime? PublishedAt { get; set; }
+        public Guid? HeroImagePublicId { get; set; }
     }
 
     public class SiteNewsPageDto

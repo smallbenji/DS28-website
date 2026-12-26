@@ -92,7 +92,14 @@
             </header>
             <div class="spalter">
                 <article class="hoved">
-                    <div class="billede" role="img" aria-label="Tegning af lejren på prærien med telte, bål og heste"></div>
+                    @if (headline.HeroImagePublicId != null)
+                    {
+                        <img class="billede" src="@Links.PublicFile(headline.HeroImagePublicId)" alt="">
+                    }
+                    else
+                    {
+                        <div class="billede" role="img" aria-label="Tegning af lejren på prærien med telte, bål og heste"></div>
+                    }
                     <h3>@headline.Title</h3>
                     <p>@headline.Summary</p>
                     <a href="/nyt/@headline.Slug" aria-label="Læs hele historien: @headline.Title">Læs hele historien</a>

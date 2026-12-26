@@ -30,6 +30,7 @@
 .avis header p { display: flex; justify-content: space-between; gap: 4px 20px; flex-wrap: wrap; border-top: 2px solid var(--brun); margin-top: 12px; padding-top: 8px; font-size: 15px; }
 .avis .spalter { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 32px; padding-top: 24px; }
 .avis .billede { height: clamp(190px, 27vw, 330px); background: url("../img/landskab.svg") 50% 88% / cover; border: 2px solid var(--brun); }
+.avis img.billede { width: 100%; object-fit: cover; }
 .avis h3 { font-size: 25px; }
 .avis .hoved h3 { font-size: clamp(30px, 4vw, 46px); margin: 18px 0 10px; }
 .avis .hoved p { max-width: 65ch; }

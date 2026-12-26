@@ -1,67 +1,75 @@
 @model DS.Backend.Areas.Site.Models.NewsPostViewModel
 @{
     var post = Model.Post;
+    Layout = "_StreetLayout";
     ViewData["Title"] = post.Title;
+    ViewData["Stylesheet"] = "nyheder.css";
+    ViewData["Script"] = true;
+    ViewData[SiteScene.Key] = new SiteScene
+    {
+        Title = "Nyt fra lejren",
+        TitleIsHeading = false,
+        House = SiteHouses.Newspaper,
+        Crumbs = [SiteScene.FrontPage, SiteScene.News]
+    };
 }
-<section class="sidebanner">
-    <div class="sidebanner-kort">
-        <p class="sidebanner-titel">Nyt fra lejren</p>
-        <p class="brødkrumme"><a href="/">Forside</a> · <a href="/nyt">Nyt fra lejren</a> · @post.Title</p>
-    </div>
-</section>
-
-<div class="planke"></div>
-
-<section class="tavle">
-    <div class="indhold">
-        <article class="artikel">
-            <div class="meta"><time datetime="@SiteFormat.IsoDate(post.PublishedAt)">@SiteFormat.Date(post.PublishedAt)</time></div>
-            <h1>@post.Title</h1>
-            @if (!string.IsNullOrWhiteSpace(post.Summary))
-            {
-                <p class="ingress">@post.Summary</p>
-            }
-            @if (post.HeroImagePublicId != null)
-            {
-                <figure>
-                    <img src="@Links.Hq/api/v1/files/public/@post.HeroImagePublicId" alt="">
-                </figure>
-            }
-            <div class="tekst">
-                @Html.Raw(post.BodyHtml)
+<section class="felt">
+    <div class="avis bredde enkelt">
+        <header class="masthead">
+            <p>Tydal Tidende</p>
+            <div>
+                <span>Nyt fra lejren</span>
+                <span>Udgivet af IT &amp; PR</span>
+                <span><time datetime="@SiteFormat.IsoDate(post.PublishedAt)">@SiteFormat.Date(post.PublishedAt)</time></span>
             </div>
-        </article>
-
+        </header>
+        <div class="ark@(Model.More.Count == 0 ? " alene" : "")">
+            <article>
+                <h1 class="titel">@post.Title</h1>
+                @if (!string.IsNullOrWhiteSpace(post.Summary))
+                {
+                    <p class="ingress">@post.Summary</p>
+                }
+                @if (post.HeroImagePublicId != null)
+                {
+                    <figure class="foto"><img src="@Links.PublicFile(post.HeroImagePublicId)" alt=""></figure>
+                }
+                <div class="brødtekst">
+                    @Html.Raw(post.BodyHtml)
+                </div>
+                <div class="fod">
+                    <button class="knap lys" type="button" data-copy-link hidden><site-icon name="kopiér-link" size="22" /><span aria-live="polite">Kopiér link</span></button>
+                </div>
+            </article>
+            @if (Model.More.Count > 0)
+            {
+                <aside>
+                    <h2>Flere nyheder</h2>
+                    <ul>
+                        @foreach (var item in Model.More)
+                        {
+                            <li>
+                                <a href="/nyt/@item.Slug">@item.Title</a>
+                                <p>@SiteFormat.Date(item.PublishedAt)</p>
+                            </li>
+                        }
+                    </ul>
+                    <a class="læs" href="/nyt">Se alle nyheder</a>
+                </aside>
+            }
+        </div>
         @if (Model.Neighbours.Older != null || Model.Neighbours.Newer != null)
         {
-            <nav class="indlæg-nav" aria-label="Andre opslag">
+            <nav class="blad" aria-label="Ældre og nyere">
                 @if (Model.Neighbours.Older != null)
                 {
-                    <a href="/nyt/@Model.Neighbours.Older.Slug"><small>← Ældre</small><span>@Model.Neighbours.Older.Title</span></a>
-                }
-                else
-                {
-                    <span></span>
+                    <a href="/nyt/@Model.Neighbours.Older.Slug"><small>Ældre</small>@Model.Neighbours.Older.Title</a>
                 }
                 @if (Model.Neighbours.Newer != null)
                 {
-                    <a class="næste" href="/nyt/@Model.Neighbours.Newer.Slug"><small>Nyere →</small><span>@Model.Neighbours.Newer.Title</span></a>
+                    <a class="nyere" href="/nyt/@Model.Neighbours.Newer.Slug"><small>Nyere</small>@Model.Neighbours.Newer.Title</a>
                 }
             </nav>
-        }
-
-        @if (Model.More.Count > 0)
-        {
-            <div class="flere">
-                <h2>Flere opslag</h2>
-                <div class="opslag-gitter">
-                    @foreach (var item in Model.More)
-                    {
-                        <partial name="_NewsCard" model="item" />
-                    }
-                </div>
-                <div class="knap-midt"><a class="knap knap-sekundær" href="/nyt">Se alle opslag</a></div>
-            </div>
         }
     </div>
 </section>
