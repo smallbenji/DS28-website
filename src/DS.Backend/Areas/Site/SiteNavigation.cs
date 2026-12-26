@@ -4,6 +4,8 @@ namespace DS.Backend.Areas.Site
 
     public record SiteLinkGroup(string Title, List<SiteLinkCard> Cards);
 
+    public record SiteMenuItem(string Title, string Path);
+
     public static class SiteNavigation
     {
         public const string PracticalInfoPath = "praktisk-info";
@@ -11,6 +13,15 @@ namespace DS.Backend.Areas.Site
         public const string StaffPath = "mod-staben";
 
         public static readonly string[] PracticalInfoChildPaths = ["tilmelding", "aktivitetskatalog", "priser-og-betaling", "transport-og-bus"];
+
+        public static readonly List<SiteMenuItem> MenuItems =
+        [
+            new("Forside", ""),
+            new("Tilmelding", "tilmelding"),
+            new(PracticalInfoTitle, PracticalInfoPath),
+            new("Nyt fra lejren", "nyt"),
+            new("Mød staben", StaffPath)
+        ];
 
         public static readonly SiteLinkCard Staff = new("Mød staben", "Hvem står for hvad i hovedstaben.", StaffPath, "mod-staben.svg", "Mød staben");
         public static readonly SiteLinkCard Faq = new("HQ FAQ", "Brugere, glemt kode og hvad vi bruger jeres data til.", "hq-faq", "hq-faq.svg", "Læs FAQ", true);
@@ -66,6 +77,14 @@ namespace DS.Backend.Areas.Site
         public static bool IsAvailable(SiteLinkCard card, ISet<string> publishedPaths)
         {
             return !card.IsCmsPage || publishedPaths.Contains(card.Path);
+        }
+
+        public static string ActiveMenuPath(string path, List<SiteMenuItem> items)
+        {
+            var match = items.FirstOrDefault(item => item.Path == path || (item.Path.Length > 0 && path.StartsWith(item.Path + "/")));
+            if (match != null) return match.Path;
+
+            return IsUnderPracticalInfo(path) ? PracticalInfoPath : null;
         }
 
         public static bool IsUnderPracticalInfo(string path)

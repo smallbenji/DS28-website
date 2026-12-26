@@ -1,0 +1,22 @@
+@model List<SiteMenuItem>
+@{
+    var currentPath = Context.Request.Path.Value?.Trim('/').ToLowerInvariant() ?? "";
+    var activePath = SiteNavigation.ActiveMenuPath(currentPath, Model);
+}
+<nav aria-label="Hovedmenu">
+    @foreach (var item in Model)
+    {
+        <a href="/@item.Path" aria-current="@(item.Path == activePath ? "page" : null)">@item.Title</a>
+    }
+    <a class="hq" href="@Links.Hq">DS28 HQ</a>
+</nav>
+<details>
+    <summary>Menu<site-icon name="menu" size="22" /></summary>
+    <ul>
+        @foreach (var item in Model)
+        {
+            <li><a href="/@item.Path" aria-current="@(item.Path == activePath ? "page" : null)">@item.Title</a></li>
+        }
+        <li><a href="@Links.Hq">DS28 HQ</a></li>
+    </ul>
+</details>

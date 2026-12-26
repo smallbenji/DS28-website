@@ -1,0 +1,20 @@
+@{
+    var currentPath = Context.Request.Path.Value?.Trim('/').ToLowerInvariant() ?? "";
+}
+<section class="aftenby">
+    <h2>Videre ned ad gaden</h2>
+    <ul>
+        @foreach (var house in SiteHouses.Street)
+        {
+            <li>
+                <a href="/@house.Path" aria-current="@(currentPath == house.Path ? "page" : null)">
+                    <svg viewBox="@house.ViewBox" aria-hidden="true">
+                        <partial name="Scene/@house.Partial" />
+                        <rect x="-20" y="1000" width="1960" height="26" fill="#A0703F" stroke="#5A3210" stroke-width="4" />
+                    </svg>
+                    <div><span>@house.Title</span></div>
+                </a>
+            </li>
+        }
+    </ul>
+</section>
