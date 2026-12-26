@@ -41,6 +41,8 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
   serveres på alle værtsnavne. Et ukendt værtsnavn får 404.
 - Traefik sender kun `ny.distriktssommerlejr.dk` til Website ud over HQ. Apex
   og www kommer med ved DNS-skiftet (DS-169).
+- `/robots.txt` på hjemmesidens værtsnavne beder alle crawlere om at holde sig
+  væk fra hele siden. HQ's værtsnavne er ikke berørt.
 - Hjemmesiden er området `Areas/Site` med `SiteController`: en statisk forside
   på `/` og en catch-all, der viser en udgivet side af typen `Page` med samme
   slug og ellers 404-siden med status 404. Kodede sider har forrang, fordi
@@ -299,6 +301,13 @@ Mockups af siderne ligger uden for repositoryet i designprojektet
 - 2026-12-11, DS-9: Udvalgenes logoer uploades som PNG, fordi
   billedbehandlingen ikke kan læse SVG. De runde logoer fra designprojektet
   eksporteres derfor til PNG, før de uploades.
+- 2026-12-26, DS-195: Hjemmesiden må ikke crawles endnu. Spærringen gælder alle
+  hjemmesidens værtsnavne, også apex og www, og skal derfor erstattes af den
+  endelige `robots.txt` i DS-168, før DNS skiftes i DS-169.
+- 2026-12-26, DS-195: `robots.txt` har både `Disallow: /` og `Disallow: /*`.
+  Cloudflare sætter sin egen blok med `User-agent: *` og `Allow: /` ind i
+  `robots.txt` på domænet, og ved lige lange regler vinder `Allow`. Den længere
+  regel vinder over Cloudflares.
 
 ## Plan
 
@@ -316,7 +325,8 @@ request.
 | DS-176 | Udvalg i organisationsdiagrammet og rettigheden `SiteStaffManage` |
 | DS-177 | Stabslisten: hvem der vises, med navn, titel, distrikt og rækkefølge |
 | DS-9 | Mød staben på hjemmesiden med plakatvæg, filtre pr. udvalg og profilbilleder |
-| DS-168 | `sitemap.xml`, `robots.txt`, meta- og OG-tags, canonical-URL og WordPress-redirects |
+| DS-195 | Midlertidig `robots.txt`, der holder crawlere væk, indtil DS-168 |
+| DS-168 | `sitemap.xml`, endelig `robots.txt`, meta- og OG-tags, canonical-URL og WordPress-redirects |
 | DS-169 | Flytning af indhold fra WordPress og DNS-skift |
 | DS-170 | Fjernelse af WordPress-klienten og -flisen og omdøbning af rollerne |
 

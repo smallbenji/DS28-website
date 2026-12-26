@@ -27,6 +27,7 @@ namespace DS.Backend.Areas.Site.Controllers
         private const int LatestNewsCount = 3;
         private const int MaxCalculatorCount = 10_000;
         private const string StaffPictureCacheControl = "public, max-age=3600";
+        private const string RobotsText = "User-agent: *\nDisallow: /\nDisallow: /*\n";
 
         [HttpGet("/")]
         public async Task<IActionResult> Index()
@@ -42,6 +43,12 @@ namespace DS.Backend.Areas.Site.Controllers
             };
 
             return View(model);
+        }
+
+        [HttpGet("/robots.txt")]
+        public IActionResult Robots()
+        {
+            return Content(RobotsText, "text/plain");
         }
 
         [HttpGet("/" + SiteNavigation.PracticalInfoPath)]
