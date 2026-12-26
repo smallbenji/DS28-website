@@ -1,6 +1,5 @@
 @model DS.Backend.Areas.Site.Models.FrontPageViewModel
 @{
-    Layout = "_StreetLayout";
     ViewData["Stylesheet"] = "forside.css";
     var timeline = Model.Timeline;
     var nextStep = timeline.NextStep(Links.Hq);

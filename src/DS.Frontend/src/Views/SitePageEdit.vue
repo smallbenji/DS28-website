@@ -181,13 +181,13 @@ const publishedAtLocal = computed({
 
 const previewHtml = computed(() => {
     const title = escapeHtml(form.title || "Uden titel");
-    const summary = form.summary?.trim() ? `<p class="ingress">${escapeHtml(form.summary.trim())}</p>` : "";
-    const hero = form.heroImagePublicId ? `<img class="hovedbillede" src="${service.publicImageUrl(form.heroImagePublicId)}" alt="">` : "";
-    const origin = window.location.origin;
+    const summary = form.summary?.trim() ? `<p>${escapeHtml(form.summary.trim())}</p>` : "";
+    const hero = form.heroImagePublicId ? `<img src="${service.publicImageUrl(form.heroImagePublicId)}" alt="">` : "";
+    const styles = ["gade", "indhold"].map((name) => `<link rel="stylesheet" href="${window.location.origin}/site/css/${name}.css">`).join("");
 
-    return `<!DOCTYPE html><html lang="da"><head><meta charset="utf-8"><link rel="stylesheet" href="${origin}/site/css/site.css"></head><body>`
-        + `<main><section class="sidebanner"><div class="sidebanner-kort"><h1>${title}</h1><p class="brødkrumme">Forside · ${title}</p></div></section>`
-        + `<div class="planke"></div><section><article class="indhold tekst">${summary}${hero}${form.bodyHtml}</article></section></main></body></html>`;
+    return `<!DOCTYPE html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">${styles}</head><body>`
+        + `<main><section class="scene landskab"><div class="indre" style="padding-top: 32px"><div class="tekst"><h1>${title}</h1>${summary}</div></div></section>`
+        + `<section class="felt"><div class="bredde politik uden-indeks"><article class="brødtekst">${hero}${form.bodyHtml}</article></div></section></main></body></html>`;
 });
 
 function emptyForm(type: SitePageType): SitePageForm {

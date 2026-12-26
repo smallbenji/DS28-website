@@ -31,11 +31,6 @@ namespace DS.Backend.Areas.Site
             return Danish.TextInfo.ToTitleCase(date.ToString("dddd", Danish)[..3]);
         }
 
-        public static string ShortDay(DateOnly date)
-        {
-            return date.ToString("d. MMMM", Danish);
-        }
-
         public static string LongDate(DateOnly? date)
         {
             return date == null ? NotSet : date.Value.ToString("d. MMMM yyyy", Danish).Replace(' ', '\u00a0');
