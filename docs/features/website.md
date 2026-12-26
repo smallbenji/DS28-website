@@ -116,7 +116,9 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
   - `/aktivitetskatalog`: aktiviteter, der er godkendt og markeret til
     kataloget, med katalognavn, resumé, beskrivelse, billede, kategorier og
     starttidspunkter. Filtrering på kategori (`?kategori=`) og søgning
-    (`?q=`) sker på serveren. Status for ønskerunden står øverst.
+    (`?q=`) sker på serveren. Status for ønskerunden eller, når den er åben,
+    aktivitetstilmeldingen står øverst. Et kort åbner en dialog med
+    beskrivelse og tidspunkter via `popover`, så det virker uden JavaScript.
   - `/priser-og-betaling`: deltagerpriserne for halv uge, hel uge og enkelte
     dage fra `participant_price`, eller "Ikke fastsat". Prisberegneren er en
     GET-formular (`?hel=`, `?halv=`, `?dage=`, højst 10.000 af hver) og åbner
@@ -327,6 +329,9 @@ til DS-210 og DS-178, som samles i branchen `feature/site-v2`.
   fordi nyheder ikke har kategorier. Det står stadig som åbent spørgsmål.
 - 2026-12-26, DS-202: Stabsbilledet fra mockuppet har ikke sit eget felt. Det
   kan stå i CMS-teksten til Mød staben, som vises over plakaterne.
+- 2026-12-26, DS-203: Aktiviteternes varighed fra mockuppet vises ikke, fordi
+  det ikke er besluttet, om den skal være offentlig, se
+  [activities.md](activities.md).
 
 ## Plan
 

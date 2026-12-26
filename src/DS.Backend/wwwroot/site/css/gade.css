@@ -14,6 +14,7 @@ h2 { font-size: clamp(32px, 4.4vw, 52px); }
 :focus-visible { outline: 3px solid var(--brun); outline-offset: 3px; border-radius: 4px; box-shadow: 0 0 0 3px var(--papir) !important; }
 .bredde { max-width: 1240px; margin-inline: auto; }
 .knap { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 24px; border-radius: 6px; font-weight: 800; text-decoration: none; background: var(--rød); color: #fff; border: 3px solid var(--brun); box-shadow: 0 4px 0 var(--brun); }
+button.knap { font: 800 17px/1.6 var(--slab); cursor: pointer; }
 .knap:hover { background: #9E2821; }
 .knap:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--brun); }
 .knap.lys { background: var(--papir); color: var(--brun); }
