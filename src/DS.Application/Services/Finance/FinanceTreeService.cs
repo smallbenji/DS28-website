@@ -9,7 +9,7 @@ namespace DS.Application.Services.Finance
     {
         private const int MaxNameLength = 160;
         private const decimal MaxStoredAmountDkk = 999_999_999_999.99m;
-        private const string ParticipantPaymentActualMessage = "Realiseret på deltagerbetaling beregnes ud fra tilmeldingen og kan ikke rettes.";
+        private const string ParticipantPaymentActualMessage = "Modtaget deltagerbetaling kan ikke tastes, før kilden til betalingsbekræftelser er aftalt.";
 
         public async Task<FinanceTreeDto> GetTree(CancellationToken cancellationToken)
         {
@@ -217,7 +217,8 @@ namespace DS.Application.Services.Finance
                 ActivityId = entry.ActivityId,
                 Name = entry.Name,
                 BudgetDkk = entry.BudgetDkk,
-                ActualDkk = isParticipantPayment ? participantPayment.TotalAmountDkk : entry.ActualDkk,
+                ExpectedDkk = isParticipantPayment ? participantPayment.TotalAmountDkk : null,
+                ActualDkk = entry.ActualDkk,
                 ParticipantPayment = isParticipantPayment
                     ? new FinanceParticipantPaymentDto
                     {

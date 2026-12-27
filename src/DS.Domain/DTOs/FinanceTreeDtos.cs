@@ -18,6 +18,7 @@ namespace DS.Domain.DTOs
         public int? ActivityId { get; set; }
         public string Name { get; set; }
         public decimal? BudgetDkk { get; set; }
+        public decimal? ExpectedDkk { get; set; }
         public decimal? ActualDkk { get; set; }
         public FinanceParticipantPaymentDto ParticipantPayment { get; set; }
         public long Version { get; set; }

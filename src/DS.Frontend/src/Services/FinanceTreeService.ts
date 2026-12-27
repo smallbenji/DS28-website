@@ -21,6 +21,7 @@ export interface FinanceEntryDto {
     activityId: number | null;
     name: string;
     budgetDkk: number | null;
+    expectedDkk: number | null;
     actualDkk: number | null;
     participantPayment: FinanceParticipantPaymentDto | null;
     version: number;

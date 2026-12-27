@@ -23,12 +23,13 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
   endnu ingen redigering af økonomitræet.
 - Økonomi i HQ's navigation er en gruppe for brugere med `FinanceView`.
   Overblikket viser budget, realiserede beløb, kategorisummer og resultat.
+  Indtægter har kolonnerne Budget, Forventet og Modtaget.
   Summer omfatter udfyldte beløb; nul vises som nul og tomme beløb forbliver
   tomme. Resultatet vises, når der er beløb på begge sider for den kolonne.
 - API'et `GET /api/v1/finance/tree` kræver `FinanceView` og returnerer
   kategorier og poster med deres relationer, uden summer. Indtægter og
   Udgifter er to faste typer, men kategorierne oprettes af brugerne.
-  Realiseret på posten med deltagerbetaling udfyldes ved læsning, se
+  Forventet på posten med deltagerbetaling udfyldes ved læsning, se
   nedenfor.
   `POST`/`PUT` på `categories` og `entries` kræver også
   `FinanceManage`. En ændring kræver den senest læste version og afvises
@@ -88,11 +89,15 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
   0 deltagere. Excel-udtræk og selve faktureringen er ude af scope.
 - Højst én post i træet er markeret som deltagerbetaling
   (`finance_entry.is_participant_payment`). Den skal ligge i en kategori under
-  Indtægter. Realiseret på posten er `TotalAmountDkk` fra
+  Indtægter. Forventet (`expectedDkk`) på posten er `TotalAmountDkk` fra
   `ParticipantBillingService.GetBilling`, altså samme beløb som totalen på
   `/finance/billing`. Beløbet beregnes, hver gang træet læses, og gemmes ikke;
-  `actual_dkk` er altid `NULL` for posten. Summerne op gennem træet og
-  resultatet på overblikket regner det beregnede beløb med.
+  `actual_dkk` er altid `NULL` for posten, og modtaget betaling vises derfor
+  som "Ukendt", ikke som 0 eller som det forventede beløb. Nye tilmeldinger,
+  ændrede dage og afmeldinger slår igennem på forventet, næste gang træet
+  læses. Så længe deltagerbetalingen er ukendt, vises det realiserede resultat
+  også som "Ukendt", og summen af modtagne indtægter er mærket "Uden
+  deltagerbetaling".
 - Budgettet på posten tastes som på andre poster af brugere med
   `FinanceManage`. `POST` og `PUT` på `entries` afviser posten med 400, hvis
   realiseret sendes med en værdi, og databasen har en check-constraint, der
@@ -191,6 +196,10 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
   gemning uden deltagernavne. Et ufuldstændigt grundlag kan ikke gemmes.
 - 2026-12-27, DS-186: Sammenligningen beregnes ved læsning mod det seneste
   grundlag og gemmes ikke. Korrektion af en sendt faktura sker uden for HQ.
+- 2026-12-27, DS-182: Den beregnede deltagerbetaling er forventet indtægt og
+  vises adskilt fra budget og modtaget betaling. Afløser DS-80's valg om at
+  vise beløbet som realiseret. Modtaget står som ukendt, indtil kilden til
+  betalingsbekræftelser er aftalt (DS-185).
 
 ## Åbne spørgsmål
 

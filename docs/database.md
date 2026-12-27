@@ -526,7 +526,8 @@ databasen, men har ingen tilsvarende entitet i `DataDbContext`.
   (`uq_finance_entry_participant_payment`, `WHERE is_participant_payment`)
   tillader højst én markeret post, og check-constrainten
   `ck_finance_entry_participant_payment_actual` kræver, at `actual_dkk` er
-  `NULL` på den, fordi realiseret beregnes ved læsning.
+  `NULL` på den. Den beregnede indtægt er forventet og gemmes ikke, og
+  modtaget betaling har endnu ingen kilde.
 - `billing_basis`: et uforanderligt fakturagrundlag for en gruppe med
   identitetsnøgle, påkrævet `group_id` (FK `scout_group.id`, RESTRICT),
   `full_week_count`, `half_week_count`, `single_day_scout_count` og
