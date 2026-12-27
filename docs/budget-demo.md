@@ -57,8 +57,8 @@ demo-checkliste i DS-181 er ikke dækket af dette datasæt.
 
 - Bruges HQ til hele tilmeldingen, og hvad skal distriktet have i
   Medlemsservice?
-- Hvem opretter, afgiver og annullerer bestillinger, og hvem må se reserverede
-  og disponible beløb?
+- Hvem må se reserverede og disponible beløb? Det er besluttet, at kun
+  materialeansvarlige og systemadministratorer afgiver bestillinger.
 - Hvor kommer bekræftet forbrug og betaling fra, og hvem afstemmer? Se
   spørgsmålene under DS-185 i [finance.md](features/finance.md).
 - Er manuel bekræftelse i HQ nok, eller skal der undersøges en integration?

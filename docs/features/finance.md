@@ -231,7 +231,9 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
   økonomien deler samme række. Afgivelse svarer til godkendelse med kilden Køb
   og kræver `MaterialManage`. Budgetposten vælges på bestillingen i stedet for
   at blive udledt af aktiviteten, fordi en aktivitet kan have flere poster.
-  Udkast til valg, der skal bekræftes: om kassereren også må afgive.
+- 2026-12-27, DS-184: Kun materialeansvarlige og systemadministratorer må
+  afgive, rette og annullere bestillinger. Kassereren og lejrchefen kan se dem,
+  men ikke ændre dem.
 
 ## Åbne spørgsmål
 
@@ -258,8 +260,8 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
   kan senere udfylde de samme felter. Indtil det er afklaret, erstatter HQ
   ikke en reservation automatisk, så en udgift, der tastes som realiseret på
   en post, mens bestillingen stadig er afgivet, tæller dobbelt i disponibelt.
-- Må kassereren også afgive bestillinger, og skal de materialeansvarlige kunne
-  se disponibelt beløb pr. budgetpost (DS-184)?
+- Skal de materialeansvarlige kunne se disponibelt beløb pr. budgetpost
+  (DS-184)? Det kan de i dag.
 - Registreres og betaler ledere og hjælpere (DS-97)?
 - Særlige priser for ledere eller aldersgrupper? I dag findes kun de tre
   pristyper.

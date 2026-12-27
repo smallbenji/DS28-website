@@ -125,7 +125,7 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
 - Ledere og hjælperes deltagelse og kassererens øvrige behov (DS-97, DS-4).
   ([finance.md](features/finance.md))
 - Hvilke kilder giver faktisk forbrug og modtagne betalinger, og hvem afstemmer
-  (DS-185)? Hvem må afgive materialebestillinger (DS-184)?
+  (DS-185)? Må materialeansvarlige se disponible beløb (DS-184)?
   ([finance.md](features/finance.md))
 - Skal markeringen af deltagerbetaling kunne fjernes eller flyttes (DS-77)?
   ([finance.md](features/finance.md))
