@@ -188,6 +188,7 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
 | Filer, billeder, S3-lagring og Google Drev | [features/files-google-drive.md](features/files-google-drive.md) | DS-93, DS-125 til DS-128 |
 | Adminområde, baggrundsjob, dataudtræk, auditlog | [features/admin-exports.md](features/admin-exports.md) | DS-70, DS-71, DS-83 |
 | Økonomi | [features/finance.md](features/finance.md) | DS-17, DS-72 til DS-82, DS-167, DS-181 til DS-187 |
+| Budgetdemo til lejr- og distriktschefer | [budget-demo.md](budget-demo.md) | DS-183 |
 | Historiske tilmeldinger fra 2024 | [features/historic-registration.md](features/historic-registration.md) | DS-22, DS-32 |
 | Formularskabeloner | [features/forms.md](features/forms.md) | |
 | Frontend, navigation, søgning, PWA, rolletjek | [features/frontend.md](features/frontend.md) | DS-94, DS-145, DS-165 |
