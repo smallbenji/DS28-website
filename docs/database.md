@@ -527,6 +527,17 @@ databasen, men har ingen tilsvarende entitet i `DataDbContext`.
   tillader højst én markeret post, og check-constrainten
   `ck_finance_entry_participant_payment_actual` kræver, at `actual_dkk` er
   `NULL` på den, fordi realiseret beregnes ved læsning.
+- `billing_basis`: et uforanderligt fakturagrundlag for en gruppe med
+  identitetsnøgle, påkrævet `group_id` (FK `scout_group.id`, RESTRICT),
+  `full_week_count`, `half_week_count`, `single_day_scout_count` og
+  `single_day_count` (påkrævede, `>= 0`), priserne `full_week_price_dkk`,
+  `half_week_price_dkk` og `day_price_dkk` i hele kroner (nullable),
+  `total_amount_dkk` som `BIGINT`, `created_by_user_id` (FK
+  `asp_net_users.id`, SET NULL) og `created_at`. Check-constraints kræver en
+  pris for hver prisgruppe med deltagere (`ck_billing_basis_prices`) og at
+  totalen passer med antal og priser (`ck_billing_basis_total`). Indekseret på
+  `(group_id, id)` og `created_by_user_id`. Rækker rettes og slettes ikke af
+  koden, og deltagernavne gemmes ikke. Højeste `id` er det seneste grundlag.
 
 ## Materialer
 

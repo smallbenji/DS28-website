@@ -88,6 +88,7 @@
                                     <span class="text-xs text-muted">
                                         Gruppenummer {{ row.original.groupId }} · {{ districtLabel(row.original.district) }}
                                     </span>
+                                    <UBadge v-if="row.original.isDeleted" color="neutral" variant="subtle" label="Gruppen er slettet i HQ" class="self-start" />
                                     <UBadge
                                         v-if="row.original.scoutsWithoutDays > 0"
                                         color="warning"
@@ -122,9 +123,36 @@
                                     <UBadge v-if="row.original.isMissingPrice" color="warning" variant="subtle" label="Ufuldstændig" />
                                 </div>
                             </template>
+                            <template #basis-cell="{ row }">
+                                <div class="flex min-w-40 flex-col items-end gap-1">
+                                    <template v-if="row.original.latestBasis">
+                                        <span class="font-medium">{{ formatAmount(row.original.latestBasis.totalAmountDkk) }}</span>
+                                        <span class="text-xs text-muted">Gemt {{ formatDate(row.original.latestBasis.createdAt) }}</span>
+                                    </template>
+                                    <span v-else class="text-sm text-muted">Intet gemt grundlag</span>
+                                    <UButton
+                                        color="neutral"
+                                        variant="outline"
+                                        size="xs"
+                                        icon="i-lucide-file-check"
+                                        label="Fakturagrundlag"
+                                        :aria-label="`Fakturagrundlag for ${row.original.groupName}`"
+                                        @click="openBasis(row.original)"
+                                    />
+                                </div>
+                            </template>
                         </UTable>
                     </UCard>
                 </template>
+
+                <BillingBasisModal
+                    v-if="billing && selectedGroup"
+                    v-model:open="basisOpen"
+                    :group="selectedGroup"
+                    :prices="billing.prices"
+                    :can-manage="canManage"
+                    @changed="refresh"
+                />
             </div>
         </template>
     </UDashboardPanel>
@@ -136,11 +164,20 @@ import type { TableColumn } from "@nuxt/ui";
 import ParticipantBillingService, { type ParticipantBilling, type ParticipantBillingGroup, type ParticipantBillingLine } from "@/Services/ParticipantBillingService";
 import { districtLabel } from "@/types/group.types";
 import { getErrorMessage } from "@/lib/api";
+import { formatDate } from "@/lib/util";
+import { usePermissions } from "@/lib/permissions";
+import { AppRole } from "@/lib/roles";
+import BillingBasisModal from "@/Components/Finance/BillingBasisModal.vue";
 
 const service = new ParticipantBillingService();
 const loading = ref(true);
 const error = ref("");
 const billing = ref<ParticipantBilling | null>(null);
+const { hasAppRole } = usePermissions();
+const canManage = computed(() => hasAppRole(AppRole.FinanceManage));
+const basisOpen = ref(false);
+const selectedGroupId = ref<number | null>(null);
+const selectedGroup = computed(() => billing.value?.groups.find(group => group.groupId === selectedGroupId.value));
 
 const amountColumn = { class: { th: "text-right", td: "text-right tabular-nums" } };
 const columns: TableColumn<ParticipantBillingGroup>[] = [
@@ -148,7 +185,8 @@ const columns: TableColumn<ParticipantBillingGroup>[] = [
     { id: "fullWeek", header: "Hel uge", meta: amountColumn },
     { id: "halfWeek", header: "Halv uge", meta: amountColumn },
     { id: "singleDay", header: "Enkelte dage", meta: amountColumn },
-    { id: "total", header: "Total", meta: amountColumn }
+    { id: "total", header: "Aktuel total", meta: amountColumn },
+    { id: "basis", header: "Gemt grundlag", meta: amountColumn }
 ];
 const currency = new Intl.NumberFormat("da-DK", {
     style: "currency",
@@ -210,16 +248,24 @@ function missingDaysLabel(count: number): string {
     return count === 1 ? "1 spejder mangler dage" : `${count} spejdere mangler dage`;
 }
 
-async function load() {
-    loading.value = true;
-    error.value = "";
+function openBasis(group: ParticipantBillingGroup) {
+    selectedGroupId.value = group.groupId;
+    basisOpen.value = true;
+}
+
+async function refresh() {
     try {
         billing.value = await service.get();
     } catch (e) {
         error.value = getErrorMessage(e, "Prøv igen om lidt.");
-    } finally {
-        loading.value = false;
     }
+}
+
+async function load() {
+    loading.value = true;
+    error.value = "";
+    await refresh();
+    loading.value = false;
 }
 
 onMounted(load);

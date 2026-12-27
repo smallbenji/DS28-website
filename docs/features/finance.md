@@ -64,8 +64,21 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 - Hvis en pris ikke er fastsat, vises antallet, men beløbet for den pristype
   vises som "Ikke fastsat" og regnes ikke med. Totalen markeres som
   ufuldstændig. En pristype uden deltagere giver 0 kr.
-- Kun grupper med mindst én spejder vises. Soft-slettede grupper og spejdere
-  tæller ikke med. Excel-udtræk og selve faktureringen er ude af scope.
+- Brugere med `FinanceManage` kan gemme et fakturagrundlag pr. gruppe på
+  `/finance/billing` (`billing_basis`): antal og pris pr. prisgruppe, total,
+  tidspunkt og hvem der gemte det. Deltagernavne gemmes ikke. Et grundlag kan
+  hverken rettes eller slettes; et nyt grundlag lægges oven på de gamle, og
+  alle kan ses under gruppen. Et gemt grundlag betyder ikke, at HQ har sendt
+  en faktura eller modtaget en betaling.
+- `POST /api/v1/finance/billing/{groupId}/bases` genbruger beregningen i
+  `ParticipantBillingService`. Klienten sender de viste tal med, og kaldet
+  afvises med 409, hvis tilmeldingen eller priserne er ændret imens. Mangler
+  gruppen dage eller en pris, den bruger, afvises kaldet med 400. `GET` på
+  samme sti giver historikken og kræver `FinanceView`.
+- Grupper med mindst én spejder eller et gemt grundlag vises, så en gruppe,
+  der har meldt alle fra eller er slettet, ikke forsvinder for kassereren.
+  Soft-slettede spejdere tæller ikke med, og en slettet gruppe regnes som
+  0 deltagere. Excel-udtræk og selve faktureringen er ude af scope.
 - Højst én post i træet er markeret som deltagerbetaling
   (`finance_entry.is_participant_payment`). Den skal ligge i en kategori under
   Indtægter. Realiseret på posten er `TotalAmountDkk` fra
@@ -167,6 +180,9 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 - 2026-12-11, DS-74: Økonomitræet gemmes som kategorier og poster. Beløb i
   DKK har højst to decimaler; tomme felter gemmes som `NULL`.
 
+- 2026-12-27, DS-187: Fakturagrundlaget gemmes som en uforanderlig række pr.
+  gemning uden deltagernavne. Et ufuldstændigt grundlag kan ikke gemmes.
+
 ## Åbne spørgsmål
 
 - Registreres og betaler ledere og hjælpere (DS-97)?
@@ -182,7 +198,11 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 - `src/DS.Domain/Migrations/038_scout_camp_days.sql`
 - `src/DS.Domain/Migrations/047_finance_tree.sql`
 - `src/DS.Domain/Migrations/051_finance_entry_participant_payment.sql`
+- `src/DS.Domain/Migrations/055_billing_basis.sql`
 - `src/DS.Domain/Models/FinanceTree.cs`
+- `src/DS.Domain/Models/BillingBasis.cs`
+- `src/DS.Application/Services/Finance/BillingBasisService.cs`
+- `src/DS.Frontend/src/Components/Finance/BillingBasisModal.vue`
 - `src/DS.Domain/DTOs/FinanceTreeDtos.cs`
 - `src/DS.Infrastructure/Data/Configurations/FinanceTreeConfiguration.cs`
 - `src/DS.Application/Services/Finance/FinanceTreeService.cs`
