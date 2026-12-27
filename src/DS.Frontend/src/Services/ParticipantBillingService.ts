@@ -21,6 +21,16 @@ export interface ParticipantBillingGroup extends ParticipantBillingLine {
     district: District;
     isDeleted: boolean;
     latestBasis: BillingBasis | null;
+    change: BillingChange | null;
+}
+
+export interface BillingChange {
+    hasChanges: boolean;
+    fullWeekCount: number;
+    halfWeekCount: number;
+    singleDayScoutCount: number;
+    singleDayCount: number;
+    amountDkk: number | null;
 }
 
 export interface BillingBasis {
@@ -83,7 +93,15 @@ function toGroup(group: ParticipantBillingGroup): ParticipantBillingGroup {
     return {
         ...toLine(group),
         groupId: Number(group.groupId),
-        latestBasis: group.latestBasis && toBasis(group.latestBasis)
+        latestBasis: group.latestBasis && toBasis(group.latestBasis),
+        change: group.change && {
+            hasChanges: group.change.hasChanges,
+            fullWeekCount: Number(group.change.fullWeekCount),
+            halfWeekCount: Number(group.change.halfWeekCount),
+            singleDayScoutCount: Number(group.change.singleDayScoutCount),
+            singleDayCount: Number(group.change.singleDayCount),
+            amountDkk: toOptionalNumber(group.change.amountDkk)
+        }
     };
 }
 

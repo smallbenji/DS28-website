@@ -31,7 +31,13 @@ namespace DS.Application.Services.Finance
             var groups = billing.Groups.ToList();
             groups.AddRange(await GetGroupsWithoutScouts(latest.Keys.Except(groups.Select(group => group.GroupId)).ToList(), cancellationToken));
 
-            foreach (var group in groups) group.LatestBasis = latest.GetValueOrDefault(group.GroupId);
+            foreach (var group in groups)
+            {
+                if (!latest.TryGetValue(group.GroupId, out var basis)) continue;
+
+                group.LatestBasis = basis;
+                group.Change = Compare(group, basis, billing.Prices);
+            }
 
             billing.Groups = groups;
 
@@ -57,6 +63,8 @@ namespace DS.Application.Services.Finance
             if (group.IsMissingPrice) return new ServiceResult(ServiceOutcome.Invalid, "Fakturagrundlaget kan ikke gemmes, før alle priser, gruppen bruger, er fastsat.");
             if (!MatchesShown(group, data)) return new ServiceResult(ServiceOutcome.Conflict, "Tilmeldingen eller priserne er ændret, siden siden blev hentet. Kontrollér de nye tal, og gem igen.");
 
+            if (group.Change is { HasChanges: false }) return new ServiceResult(ServiceOutcome.Conflict, "Der er ingen ændringer siden det seneste fakturagrundlag.");
+
             dataDb.BillingBases.Add(new BillingBasis
             {
                 GroupId = groupId,
@@ -74,6 +82,34 @@ namespace DS.Application.Services.Finance
             await dataDb.SaveChangesAsync(cancellationToken);
 
             return new ServiceResult(ServiceOutcome.Success);
+        }
+
+        private static BillingChangeDto Compare(ParticipantBillingGroupDto group, BillingBasisDto basis, ParticipantPricesDto prices)
+        {
+            var change = new BillingChangeDto
+            {
+                FullWeekCount = group.FullWeekCount - basis.FullWeekCount,
+                HalfWeekCount = group.HalfWeekCount - basis.HalfWeekCount,
+                SingleDayScoutCount = group.SingleDayScoutCount - basis.SingleDayScoutCount,
+                SingleDayCount = group.SingleDayCount - basis.SingleDayCount,
+                AmountDkk = group.IsMissingPrice ? null : group.TotalAmountDkk - basis.TotalAmountDkk
+            };
+            change.HasChanges = change.FullWeekCount != 0
+                || change.HalfWeekCount != 0
+                || change.SingleDayScoutCount != 0
+                || change.SingleDayCount != 0
+                || change.AmountDkk != 0
+                || group.ScoutsWithoutDays > 0
+                || PriceChanged(group.FullWeekCount, prices.FullWeek, basis.FullWeekPriceDkk)
+                || PriceChanged(group.HalfWeekCount, prices.HalfWeek, basis.HalfWeekPriceDkk)
+                || PriceChanged(group.SingleDayCount, prices.Day, basis.DayPriceDkk);
+
+            return change;
+        }
+
+        private static bool PriceChanged(int units, int? currentPrice, int? savedPrice)
+        {
+            return units > 0 && currentPrice != savedPrice;
         }
 
         private static bool MatchesShown(ParticipantBillingGroupDto group, BillingBasisCreateDto data)

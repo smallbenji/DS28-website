@@ -75,6 +75,13 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
   afvises med 409, hvis tilmeldingen eller priserne er ændret imens. Mangler
   gruppen dage eller en pris, den bruger, afvises kaldet med 400. `GET` på
   samme sti giver historikken og kræver `FinanceView`.
+- Faktureringsoversigten sammenligner det seneste grundlag med den aktuelle
+  beregning: gemt beløb, aktuelt beløb, forskel i kroner med fortegn og
+  ændring i antal pr. prisgruppe. Ændrede grupper fremhæves, og grupper uden
+  grundlag vises med "Intet gemt grundlag". En gruppe er også ændret, når en
+  pris, den bruger, er ændret, eller når spejdere mangler dage. Mangler en
+  pris, vises forskellen som "Kan ikke beregnes". Et grundlag uden ændringer
+  kan ikke gemmes igen. HQ laver hverken faktura eller kreditnota.
 - Grupper med mindst én spejder eller et gemt grundlag vises, så en gruppe,
   der har meldt alle fra eller er slettet, ikke forsvinder for kassereren.
   Soft-slettede spejdere tæller ikke med, og en slettet gruppe regnes som
@@ -182,6 +189,8 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 
 - 2026-12-27, DS-187: Fakturagrundlaget gemmes som en uforanderlig række pr.
   gemning uden deltagernavne. Et ufuldstændigt grundlag kan ikke gemmes.
+- 2026-12-27, DS-186: Sammenligningen beregnes ved læsning mod det seneste
+  grundlag og gemmes ikke. Korrektion af en sendt faktura sker uden for HQ.
 
 ## Åbne spørgsmål
 
@@ -219,4 +228,5 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 - `src/DS.Frontend/src/lib/financeOverview.ts`
 - `src/DS.Frontend/src/Services/FinanceTreeService.ts`
 - `src/DS.Frontend/src/Views/FinanceBilling.vue`
+- `src/DS.Frontend/src/lib/billingChange.ts`
 - `src/DS.Frontend/src/lib/campDays.ts`

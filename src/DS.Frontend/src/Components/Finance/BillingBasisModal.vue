@@ -8,7 +8,7 @@
         <template #body>
             <div class="flex flex-col gap-6">
                 <section>
-                    <h3 class="mb-2 font-semibold text-highlighted">Aktuel beregning</h3>
+                    <h3 class="mb-2 font-semibold text-highlighted">{{ group.latestBasis ? "Aktuel beregning og seneste grundlag" : "Aktuel beregning" }}</h3>
                     <UTable :data="rows" :columns="columns" />
                 </section>
 
@@ -20,6 +20,8 @@
                     title="Grundlaget er ikke komplet og kan ikke gemmes"
                     :description="blockedReason"
                 />
+
+                <p v-if="unchanged" class="text-sm text-muted">Der er ingen ændringer siden det seneste grundlag.</p>
 
                 <section>
                     <h3 class="mb-2 font-semibold text-highlighted">Gemte grundlag</h3>
@@ -48,7 +50,7 @@
                     icon="i-lucide-save"
                     label="Gem fakturagrundlag"
                     :loading="saving"
-                    :disabled="blockedReason !== ''"
+                    :disabled="blockedReason !== '' || unchanged"
                     @click="save"
                 />
             </div>
@@ -63,12 +65,15 @@ import ParticipantBillingService, { type BillingBasis, type ParticipantBillingGr
 import type { ParticipantPrices } from "@/Services/ParticipantPriceService";
 import { getErrorMessage } from "@/lib/api";
 import { useNotify } from "@/lib/notify";
+import { signedAmount, signedCount } from "@/lib/billingChange";
 
 interface BasisRow {
     label: string;
     count: string;
     price: string;
     amount: string;
+    saved: string;
+    difference: string;
 }
 
 const props = defineProps<{
@@ -89,20 +94,61 @@ const error = ref("");
 const currency = new Intl.NumberFormat("da-DK", { style: "currency", currency: "DKK", maximumFractionDigits: 0 });
 const savedAt = new Intl.DateTimeFormat("da-DK", { dateStyle: "long", timeStyle: "short" });
 const amountColumn = { class: { th: "text-right", td: "text-right tabular-nums" } };
-const columns: TableColumn<BasisRow>[] = [
+const columns = computed<TableColumn<BasisRow>[]>(() => [
     { accessorKey: "label", header: "Prisgruppe" },
     { accessorKey: "count", header: "Antal", meta: amountColumn },
     { accessorKey: "price", header: "Pris", meta: amountColumn },
-    { accessorKey: "amount", header: "Beløb", meta: amountColumn }
-];
-
-const rows = computed<BasisRow[]>(() => [
-    { label: "Hel uge", count: String(props.group.fullWeekCount), price: money(props.prices.fullWeek), amount: money(props.group.fullWeekAmountDkk) },
-    { label: "Halv uge", count: String(props.group.halfWeekCount), price: money(props.prices.halfWeek), amount: money(props.group.halfWeekAmountDkk) },
-    { label: "Enkelte dage", count: dayCount(props.group), price: money(props.prices.day), amount: money(props.group.singleDayAmountDkk) },
-    { label: "I alt", count: "", price: "", amount: money(props.group.totalAmountDkk) }
+    { accessorKey: "amount", header: "Beløb", meta: amountColumn },
+    ...(props.group.latestBasis
+        ? [
+            { accessorKey: "saved", header: "Seneste grundlag", meta: amountColumn },
+            { accessorKey: "difference", header: "Forskel", meta: amountColumn }
+        ]
+        : [])
 ]);
 
+const rows = computed<BasisRow[]>(() => {
+    const { group, prices } = props;
+    const basis = group.latestBasis;
+    const change = group.change;
+
+    return [
+        {
+            label: "Hel uge",
+            count: String(group.fullWeekCount),
+            price: money(prices.fullWeek),
+            amount: money(group.fullWeekAmountDkk),
+            saved: basis ? savedLine(String(basis.fullWeekCount), basis.fullWeekPriceDkk) : "",
+            difference: change ? signedCount(change.fullWeekCount) : ""
+        },
+        {
+            label: "Halv uge",
+            count: String(group.halfWeekCount),
+            price: money(prices.halfWeek),
+            amount: money(group.halfWeekAmountDkk),
+            saved: basis ? savedLine(String(basis.halfWeekCount), basis.halfWeekPriceDkk) : "",
+            difference: change ? signedCount(change.halfWeekCount) : ""
+        },
+        {
+            label: "Enkelte dage",
+            count: dayCount(group),
+            price: money(prices.day),
+            amount: money(group.singleDayAmountDkk),
+            saved: basis ? savedLine(dayCount(basis), basis.dayPriceDkk) : "",
+            difference: change ? `${signedCount(change.singleDayScoutCount)} (${signedCount(change.singleDayCount)} dage)` : ""
+        },
+        {
+            label: "I alt",
+            count: "",
+            price: "",
+            amount: group.isMissingPrice ? "Ufuldstændig" : money(group.totalAmountDkk),
+            saved: basis ? money(basis.totalAmountDkk) : "",
+            difference: change ? signedAmount(change.amountDkk) : ""
+        }
+    ];
+});
+
+const unchanged = computed(() => props.group.change?.hasChanges === false);
 const blockedReason = computed(() => {
     const reasons: string[] = [];
     if (props.group.scoutsWithoutDays > 0) {
@@ -119,6 +165,10 @@ function money(value: number | null): string {
 
 function dayCount(line: { singleDayScoutCount: number; singleDayCount: number }): string {
     return `${line.singleDayScoutCount} (${line.singleDayCount} ${line.singleDayCount === 1 ? "dag" : "dage"})`;
+}
+
+function savedLine(count: string, price: number | null): string {
+    return price === null ? count : `${count} à ${currency.format(price)}`;
 }
 
 function basisSummary(basis: BillingBasis): string {

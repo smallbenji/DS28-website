@@ -23,6 +23,17 @@ namespace DS.Domain.DTOs
         public District District { get; set; }
         public bool IsDeleted { get; set; }
         public BillingBasisDto LatestBasis { get; set; }
+        public BillingChangeDto Change { get; set; }
+    }
+
+    public class BillingChangeDto
+    {
+        public bool HasChanges { get; set; }
+        public int FullWeekCount { get; set; }
+        public int HalfWeekCount { get; set; }
+        public int SingleDayScoutCount { get; set; }
+        public int SingleDayCount { get; set; }
+        public long? AmountDkk { get; set; }
     }
 
     public class BillingBasisDto
