@@ -13,10 +13,10 @@
                     <UIcon name="i-lucide-chevron-right" class="size-4 shrink-0" />
                 </template>
                 <template v-else>
-                    <span class="truncate">{{ store.SelectedBoard?.title ?? 'Tavle' }}</span>
-                    <span aria-hidden="true">/</span>
+                    <span class="hidden truncate sm:inline">{{ store.SelectedBoard?.title ?? 'Tavle' }}</span>
+                    <span class="hidden sm:inline" aria-hidden="true">/</span>
                 </template>
-                <span class="font-mono text-highlighted">{{ isNew ? 'Nyt kort' : `DS-${card?.id}` }}</span>
+                <span class="shrink-0 whitespace-nowrap font-mono text-highlighted">{{ isNew ? 'Nyt kort' : `DS-${card?.id}` }}</span>
                 <UTooltip v-if="!isNew && variant === 'modal'" text="Kopiér link til kortet">
                     <UButton color="neutral" variant="ghost" size="xs" icon="i-lucide-link-2" aria-label="Kopiér link til kortet" @click="copyLink" />
                 </UTooltip>
@@ -34,6 +34,7 @@
                             :icon="currentPlacement.isDoneColumn ? 'i-lucide-check' : 'i-lucide-circle-dot'"
                             :label="currentPlacement.columnTitle"
                             trailing-icon="i-lucide-chevron-down"
+                            class="max-w-44 sm:max-w-none"
                             :disabled="saving"
                             :aria-label="`Status på ${currentPlacement.boardTitle}: ${currentPlacement.columnTitle}. Skift status`"
                         />
@@ -42,7 +43,7 @@
                 </template>
 
                 <UTooltip v-if="!isNew && variant === 'modal'" text="Åbn i fuld skærm">
-                    <UButton color="neutral" variant="ghost" size="sm" icon="i-lucide-maximize-2" aria-label="Åbn i fuld skærm" :disabled="saving" @click="openFullPage" />
+                    <UButton color="neutral" variant="ghost" size="sm" icon="i-lucide-maximize-2" aria-label="Åbn i fuld skærm" class="hidden sm:inline-flex" :disabled="saving" @click="openFullPage" />
                 </UTooltip>
                 <UDropdownMenu v-if="canManage && !isNew" :items="cardMenu" :content="{ align: 'end' }">
                     <UButton color="neutral" variant="ghost" size="sm" icon="i-lucide-ellipsis" aria-label="Korthandlinger" :disabled="saving" />
@@ -53,18 +54,20 @@
         <div class="min-h-0 flex-1 overflow-y-auto">
             <div class="grid min-h-full" :class="variant === 'page' ? 'lg:grid-cols-[minmax(0,1fr)_22rem]' : 'lg:grid-cols-[minmax(0,1fr)_20rem]'" @keydown.capture="onShortcut">
                 <div class="flex min-w-0 flex-col gap-6 p-4" :class="variant === 'page' ? 'w-full max-w-4xl sm:p-8' : 'sm:p-6'">
-                    <UInput
+                    <UTextarea
                         v-if="canManage"
                         v-model="form.title"
+                        :rows="1"
+                        autoresize
                         size="xl"
                         variant="ghost"
                         placeholder="Hvad skal gøres?"
                         aria-label="Kortets titel"
                         class="w-full"
-                        :ui="{ base: 'px-0 text-2xl font-semibold' }"
+                        :ui="{ base: 'resize-none px-0 text-xl font-semibold sm:text-2xl' }"
                         @keydown.enter.prevent="save"
                     />
-                    <h2 v-else class="text-2xl font-semibold text-highlighted">{{ card?.title }}</h2>
+                    <h2 v-else class="text-xl font-semibold wrap-break-word sm:text-2xl text-highlighted">{{ card?.title }}</h2>
 
                     <section aria-label="Beskrivelse">
                         <RichTextEditor v-if="canManage" v-model="form.description" placeholder="Tilføj en beskrivelse…" />
@@ -685,7 +688,7 @@ async function save() {
         const base = {
             tagIds: selectedTags.value.filter((tag) => tag.id > 0).map((tag) => Number(tag.id)),
             newTagNames: selectedTags.value.filter((tag) => tag.id < 0).map((tag) => tag.name),
-            title: form.title.trim(),
+            title: form.title.trim().replace(/\s*\n\s*/g, " "),
             description: htmlToPlainText(form.description) ? form.description : null,
             color: form.color,
             dueDate: form.dueDate ? form.dueDate : null,

@@ -1,5 +1,5 @@
 <template>
-    <UModal v-model:open="open" :dismissible="!busy" :close="false" title="Kort" :ui="{ content: 'sm:max-w-5xl overflow-hidden' }">
+    <UModal v-model:open="open" :dismissible="!busy" :close="false" title="Kort" :ui="{ content: 'overflow-hidden max-sm:inset-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:translate-none max-sm:rounded-none max-sm:ring-0 sm:max-w-5xl' }">
         <template #content>
             <BoardCardDetail
                 v-model:busy="busy"
