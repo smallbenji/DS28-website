@@ -93,6 +93,10 @@ arbejdsgangen for kort i udviklingen står i [AGENTS.md](../../AGENTS.md).
   adresse, status på den åbne tavle som en knap, der flytter kortet til en
   anden kolonne, »Åbn i fuld skærm«, kortmenuen og luk. Fuld skærm kræver, at
   ændringer er gemt eller annulleret.
+- På mobil fylder dialogen hele skærmen. Headeren viser kun kortnummer, link,
+  status, kortmenu og luk; tavlens navn og »Åbn i fuld skærm« er skjult.
+  Lange titler ombrydes over flere linjer på alle skærmstørrelser, og
+  linjeskift i titlen gemmes som mellemrum.
 - Sidens header viser brødkrummerne Tavler › tavle › kortnummer, »Kopiér link«,
   status og kortmenuen. Relationerne står side om side uden faner. Gem bliver
   på siden, »Fortryd« nulstiller ugemte ændringer, og sletning eller fjernelse
