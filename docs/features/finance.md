@@ -235,6 +235,31 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 
 ## Åbne spørgsmål
 
+- Hvor kommer faktisk forbrug og modtagne betalinger fra (DS-185)? Skal
+  aftales med kassereren, og der bygges ingen integration før da. Udlæg bliver
+  i Medlemsservice og bogføring i det eksisterende system.
+  1. Hvilket bogføringssystem bruges, og kan det eksportere bilag med beløb,
+     dato og reference? Kan Medlemsservice eksportere udlæg?
+  2. Hvor ses det, at en gruppe har betalt, og kan betalingen kendes på
+     gruppenummeret?
+  3. Hvem afstemmer, og hvor ofte?
+  4. Hvad er referencen mellem en udgift og en bestilling, fx
+     bestillingsnummeret?
+  5. Hvordan behandles et delvist indkøb: bliver resten stående som
+     reservation, eller lukkes bestillingen?
+  6. Hvad sker der med en udgift uden bestilling og en bestilling uden
+     udgift?
+
+  Forslag til mødet, ikke vedtaget: kassereren bekræfter udgiften på
+  bestillingen i HQ med beløb og dato. Den bekræftede del erstatter
+  reservationen, så den ikke tæller to gange, og resten bliver stående, til
+  bestillingen lukkes. En udgift uden bestilling føres direkte på
+  budgetposten. En betaling bekræftes pr. gruppe med beløb og dato. En import
+  kan senere udfylde de samme felter. Indtil det er afklaret, erstatter HQ
+  ikke en reservation automatisk, så en udgift, der tastes som realiseret på
+  en post, mens bestillingen stadig er afgivet, tæller dobbelt i disponibelt.
+- Må kassereren også afgive bestillinger, og skal de materialeansvarlige kunne
+  se disponibelt beløb pr. budgetpost (DS-184)?
 - Registreres og betaler ledere og hjælpere (DS-97)?
 - Særlige priser for ledere eller aldersgrupper? I dag findes kun de tre
   pristyper.
