@@ -23,6 +23,7 @@ namespace DS.Application.Data
         DbSet<ParticipantPrice> ParticipantPrices { get; }
         DbSet<FinanceCategory> FinanceCategories { get; }
         DbSet<FinanceEntry> FinanceEntries { get; }
+        DbSet<BillingBasis> BillingBases { get; }
         DbSet<ScoutCampDay> ScoutCampDays { get; }
         DbSet<Activity> Activities { get; }
         DbSet<ActivityTimeslot> ActivityTimeslots { get; }

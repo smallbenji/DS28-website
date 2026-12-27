@@ -124,6 +124,9 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
   ([groups-registration.md](features/groups-registration.md))
 - Ledere og hjælperes deltagelse og kassererens øvrige behov (DS-97, DS-4).
   ([finance.md](features/finance.md))
+- Hvilke kilder giver faktisk forbrug og modtagne betalinger, og hvem afstemmer
+  (DS-185)? Må materialeansvarlige se disponible beløb (DS-184)?
+  ([finance.md](features/finance.md))
 - Skal markeringen af deltagerbetaling kunne fjernes eller flyttes (DS-77)?
   ([finance.md](features/finance.md))
 - Hjemmesiden: kanonisk værtsnavn, hvem der ud over WordPress-rollerne må
@@ -184,7 +187,8 @@ Spørgsmålene er samlet her i kort form. Detaljerne står i den linkede fil.
 | Grupper, forhåndstilmelding, endelig tilmelding, lejrdage | [features/groups-registration.md](features/groups-registration.md) | DS-72, DS-92, DS-96, DS-191, DS-197 |
 | Filer, billeder, S3-lagring og Google Drev | [features/files-google-drive.md](features/files-google-drive.md) | DS-93, DS-125 til DS-128 |
 | Adminområde, baggrundsjob, dataudtræk, auditlog | [features/admin-exports.md](features/admin-exports.md) | DS-70, DS-71, DS-83 |
-| Økonomi | [features/finance.md](features/finance.md) | DS-17, DS-72 til DS-82, DS-167 |
+| Økonomi | [features/finance.md](features/finance.md) | DS-17, DS-72 til DS-82, DS-167, DS-181 til DS-187 |
+| Budgetdemo til lejr- og distriktschefer | [budget-demo.md](budget-demo.md) | DS-183 |
 | Historiske tilmeldinger fra 2024 | [features/historic-registration.md](features/historic-registration.md) | DS-22, DS-32 |
 | Formularskabeloner | [features/forms.md](features/forms.md) | |
 | Frontend, navigation, søgning, PWA, rolletjek | [features/frontend.md](features/frontend.md) | DS-94, DS-145, DS-165 |

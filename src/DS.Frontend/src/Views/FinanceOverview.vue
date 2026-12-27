@@ -12,7 +12,7 @@
             <div class="mx-auto flex w-full max-w-5xl flex-col gap-6">
                 <div>
                     <h1 class="text-2xl font-semibold text-highlighted">Økonomioverblik</h1>
-                    <p class="mt-1 text-muted">Budget og realiserede beløb for lejren.</p>
+                    <p class="mt-1 text-muted">Budget, forventede indtægter og realiserede beløb for lejren.</p>
                 </div>
 
                 <div v-if="loading" aria-busy="true" class="grid gap-4 sm:grid-cols-3">
@@ -47,18 +47,12 @@
                                 {{ summary.label }}
                             </h2>
                             <dl class="mt-3 space-y-1.5 text-sm">
-                                <div class="flex justify-between gap-3">
-                                    <dt class="text-muted">Budget</dt>
-                                    <dd class="font-medium tabular-nums">
-                                        {{ formatAmount(summary.budget) }}
-                                        <span v-if="summary.budget === null" class="sr-only">Ikke udfyldt</span>
-                                    </dd>
-                                </div>
-                                <div class="flex justify-between gap-3">
-                                    <dt class="text-muted">Realiseret</dt>
-                                    <dd class="font-medium tabular-nums">
-                                        {{ formatAmount(summary.actual) }}
-                                        <span v-if="summary.actual === null" class="sr-only">Ikke udfyldt</span>
+                                <div v-for="line in summary.lines" :key="line.label" class="flex justify-between gap-3">
+                                    <dt class="text-muted">{{ line.label }}</dt>
+                                    <dd class="text-right font-medium tabular-nums">
+                                        {{ formatAmount(line.value) || line.missing }}
+                                        <span v-if="line.value === null && !line.missing" class="sr-only">Ikke udfyldt</span>
+                                        <span v-if="line.note" class="block text-xs font-normal text-muted">{{ line.note }}</span>
                                     </dd>
                                 </div>
                             </dl>
@@ -67,6 +61,10 @@
 
                     <p class="text-sm text-muted">
                         Summer omfatter kun udfyldte beløb. Resultatet vises, når der er beløb på både indtægter og udgifter.
+                        Reserveret er afgivne materialebestillinger, som ikke er bogført. Disponibelt er budget minus reserveret og realiseret.
+                        <template v-if="overview.paymentUnknown">
+                            Forventet deltagerbetaling følger tilmeldingen og er ikke modtagne penge. Modtaget er ukendt, indtil betalingerne kan bekræftes.
+                        </template>
                     </p>
 
                     <UAlert
@@ -88,7 +86,7 @@
                                 <h2 class="font-semibold text-highlighted">{{ section.title }}</h2>
                             </template>
 
-                            <UTable v-if="section.rows.length" :data="section.rows" :columns="columns" :get-row-id="getRowId">
+                            <UTable v-if="section.rows.length" :data="section.rows" :columns="section.columns" :get-row-id="getRowId">
                                 <template #name-cell="{ row }">
                                     <div
                                         :style="{ paddingInlineStart: `${Math.min(row.original.depth, 6) * 0.75}rem` }"
@@ -98,6 +96,13 @@
                                         <UIcon v-if="row.original.category" name="i-lucide-folder" class="size-4 shrink-0 text-muted" />
                                         <div class="flex flex-col gap-1">
                                             <span>{{ row.original.name }}</span>
+                                            <div v-if="row.original.reservation" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                                                <ULink :to="`/material/orders?entry=${row.original.entryId}`" class="inline-flex items-center gap-1 text-muted hover:text-default">
+                                                    <UIcon name="i-lucide-shopping-cart" class="size-3.5" />
+                                                    {{ row.original.reservation.orderCount === 1 ? "1 bestilling" : `${row.original.reservation.orderCount} bestillinger` }}
+                                                </ULink>
+                                                <UBadge v-if="row.original.reservation.hasMissingPrice" color="warning" variant="subtle" size="sm" label="Vare uden pris" />
+                                            </div>
                                             <div v-if="row.original.participantPayment" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                                                 <ULink to="/finance/billing" class="inline-flex items-center gap-1 text-muted hover:text-default">
                                                     <UIcon name="i-lucide-calculator" class="size-3.5" />
@@ -128,11 +133,29 @@
                                     </span>
                                     <span v-if="row.original.budget === null" class="sr-only">Ikke udfyldt</span>
                                 </template>
-                                <template #actual-cell="{ row }">
+                                <template #expected-cell="{ row }">
                                     <span :class="{ 'font-semibold text-highlighted': row.original.category }">
+                                        {{ formatAmount(row.original.expected) }}
+                                    </span>
+                                    <span v-if="row.original.expected === null" class="sr-only">Ikke udfyldt</span>
+                                </template>
+                                <template #reserved-cell="{ row }">
+                                    <span :class="{ 'font-semibold text-highlighted': row.original.category }">
+                                        {{ formatAmount(row.original.reserved) }}
+                                    </span>
+                                </template>
+                                <template #available-cell="{ row }">
+                                    <span :class="[{ 'font-semibold': row.original.category }, availableClass(row.original)]">
+                                        {{ formatAmount(availableAmount(row.original)) }}
+                                    </span>
+                                    <span v-if="row.original.budget === null" class="sr-only">Budget ikke udfyldt</span>
+                                </template>
+                                <template #actual-cell="{ row }">
+                                    <span v-if="row.original.participantPayment && row.original.actual === null" class="text-muted">Ukendt</span>
+                                    <span v-else :class="{ 'font-semibold text-highlighted': row.original.category }">
                                         {{ formatAmount(row.original.actual) }}
                                     </span>
-                                    <span v-if="row.original.actual === null" class="sr-only">Ikke udfyldt</span>
+                                    <span v-if="row.original.actual === null && !row.original.participantPayment" class="sr-only">Ikke udfyldt</span>
                                 </template>
                             </UTable>
 
@@ -144,7 +167,7 @@
                         <template #header>
                             <h2 class="font-semibold text-highlighted">Deltagerbetaling</h2>
                             <p class="text-sm text-muted">
-                                Tilføj en post under indtægter, hvor realiseret beregnes ud fra tilmeldingen og deltagerpriserne. Budgettet tastes som på andre poster.
+                                Tilføj en post under indtægter, hvor forventet indtægt beregnes ud fra tilmeldingen og deltagerpriserne. Budgettet tastes som på andre poster.
                             </p>
                         </template>
 
@@ -173,12 +196,19 @@
 import { computed, onMounted, ref } from "vue";
 import type { TableColumn } from "@nuxt/ui";
 import FinanceTreeService, { type FinanceCategoryDto, type FinanceTreeDto } from "@/Services/FinanceTreeService";
-import { financeOverview, type FinanceOverviewRow } from "@/lib/financeOverview";
+import { availableAmount, financeOverview, type FinanceOverviewRow } from "@/lib/financeOverview";
 import { getErrorMessage } from "@/lib/api";
 import { usePermissions } from "@/lib/permissions";
 import { useNotify } from "@/lib/notify";
 import { AppRole } from "@/lib/roles";
 import ParticipantPrices from "@/Components/ParticipantPrices.vue";
+
+interface SummaryLine {
+    label: string;
+    value: number | null;
+    missing?: string;
+    note?: string;
+}
 
 const service = new FinanceTreeService();
 const { hasAppRole } = usePermissions();
@@ -191,14 +221,43 @@ const error = ref("");
 const tree = ref<FinanceTreeDto | null>(null);
 const overview = computed(() => financeOverview(tree.value ?? { categories: [], entries: [] }));
 const sections = computed(() => [
-    { ...overview.value.income, title: "Indtægter" },
-    { ...overview.value.expense, title: "Udgifter" }
+    { ...overview.value.income, title: "Indtægter", columns: incomeColumns },
+    { ...overview.value.expense, title: "Udgifter", columns: expenseColumns }
 ]);
-const summaries = computed(() => [
-    { ...overview.value.income, label: "Indtægter i alt", icon: "i-lucide-arrow-down-left" },
-    { ...overview.value.expense, label: "Udgifter i alt", icon: "i-lucide-arrow-up-right" },
-    { ...overview.value.result, label: "Resultat", icon: "i-lucide-calculator" }
-]);
+const summaries = computed<{ label: string; icon: string; lines: SummaryLine[] }[]>(() => {
+    const { income, expense, result, paymentUnknown } = overview.value;
+    const unknown = paymentUnknown ? "Ukendt" : undefined;
+
+    return [
+        {
+            label: "Indtægter i alt",
+            icon: "i-lucide-arrow-down-left",
+            lines: [
+                { label: "Budget", value: income.budget },
+                { label: "Forventet", value: income.expected },
+                { label: "Modtaget", value: income.actual, missing: unknown, note: paymentUnknown && income.actual !== null ? "Uden deltagerbetaling" : undefined }
+            ]
+        },
+        {
+            label: "Udgifter i alt",
+            icon: "i-lucide-arrow-up-right",
+            lines: [
+                { label: "Budget", value: expense.budget },
+                { label: "Reserveret", value: expense.reserved },
+                { label: "Realiseret", value: expense.actual },
+                { label: "Disponibelt", value: availableAmount(expense) }
+            ]
+        },
+        {
+            label: "Resultat",
+            icon: "i-lucide-calculator",
+            lines: [
+                { label: "Budget", value: result.budget },
+                { label: "Realiseret", value: result.actual, missing: unknown }
+            ]
+        }
+    ];
+});
 
 const participantPaymentWarning = computed(() => {
     const participantPayment = overview.value.participantPaymentEntry?.participantPayment;
@@ -230,10 +289,20 @@ const canAddParticipantPayment = computed(() =>
     canManage.value && !overview.value.participantPaymentEntry && incomeCategoryItems.value.length > 0);
 
 const amountColumn = { class: { th: "text-right", td: "text-right tabular-nums" } };
-const columns: TableColumn<FinanceOverviewRow>[] = [
-    { accessorKey: "name", header: "Kategori eller post" },
-    { accessorKey: "budget", header: "Budget", meta: amountColumn },
-    { accessorKey: "actual", header: "Realiseret", meta: amountColumn }
+const nameColumn: TableColumn<FinanceOverviewRow> = { accessorKey: "name", header: "Kategori eller post" };
+const budgetColumn: TableColumn<FinanceOverviewRow> = { accessorKey: "budget", header: "Budget", meta: amountColumn };
+const incomeColumns: TableColumn<FinanceOverviewRow>[] = [
+    nameColumn,
+    budgetColumn,
+    { accessorKey: "expected", header: "Forventet", meta: amountColumn },
+    { accessorKey: "actual", header: "Modtaget", meta: amountColumn }
+];
+const expenseColumns: TableColumn<FinanceOverviewRow>[] = [
+    nameColumn,
+    budgetColumn,
+    { accessorKey: "reserved", header: "Reserveret", meta: amountColumn },
+    { accessorKey: "actual", header: "Realiseret", meta: amountColumn },
+    { id: "available", header: "Disponibelt", meta: amountColumn }
 ];
 const currency = new Intl.NumberFormat("da-DK", {
     style: "currency",
@@ -248,6 +317,13 @@ function getRowId(row: FinanceOverviewRow): string {
 
 function formatAmount(value: number | null): string {
     return value === null ? "" : currency.format(value / 100);
+}
+
+function availableClass(row: FinanceOverviewRow): string {
+    const available = availableAmount(row);
+    if (available !== null && available < 0) return "text-error";
+
+    return row.category ? "text-highlighted" : "";
 }
 
 function missingDaysLabel(count: number): string {

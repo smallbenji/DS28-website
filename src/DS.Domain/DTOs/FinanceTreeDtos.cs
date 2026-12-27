@@ -18,8 +18,10 @@ namespace DS.Domain.DTOs
         public int? ActivityId { get; set; }
         public string Name { get; set; }
         public decimal? BudgetDkk { get; set; }
+        public decimal? ExpectedDkk { get; set; }
         public decimal? ActualDkk { get; set; }
         public FinanceParticipantPaymentDto ParticipantPayment { get; set; }
+        public FinanceReservationDto Reservation { get; set; }
         public long Version { get; set; }
     }
 
@@ -27,6 +29,13 @@ namespace DS.Domain.DTOs
     {
         public bool IsMissingPrice { get; set; }
         public int ScoutsWithoutDays { get; set; }
+    }
+
+    public class FinanceReservationDto
+    {
+        public decimal AmountDkk { get; set; }
+        public int OrderCount { get; set; }
+        public bool HasMissingPrice { get; set; }
     }
 
     public class FinanceTreeDto

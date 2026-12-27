@@ -75,6 +75,12 @@ const meStore = useMeStore();
 const { hasAppRole, hasGroup } = usePermissions();
 const { Me } = storeToRefs(meStore);
 
+const materialOrdersItem: NavigationMenuItem = {
+    label: "Bestillinger",
+    icon: "i-lucide-shopping-cart",
+    to: "/material/orders"
+};
+
 const moduleItems = computed<NavigationMenuItem[]>(() => {
     const items: NavigationMenuItem[] = [
         {
@@ -107,7 +113,8 @@ const moduleItems = computed<NavigationMenuItem[]>(() => {
                     label: "Fakturering",
                     icon: "i-lucide-receipt-text",
                     to: "/finance/billing"
-                }
+                },
+                ...(hasAppRole(AppRole.MaterialView) ? [] : [materialOrdersItem])
             ]
         });
     }
@@ -116,7 +123,17 @@ const moduleItems = computed<NavigationMenuItem[]>(() => {
         items.push({
             label: "Materialer",
             icon: "i-lucide-package",
-            to: "/material"
+            defaultOpen: true,
+            active: route.path.startsWith("/material"),
+            children: [
+                {
+                    label: "Katalog",
+                    icon: "i-lucide-package",
+                    to: "/material",
+                    exact: true
+                },
+                materialOrdersItem
+            ]
         });
     }
 

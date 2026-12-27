@@ -1,7 +1,9 @@
-import type { FinanceCategoryDto, FinanceEntryDto, FinanceKind, FinanceParticipantPaymentDto, FinanceTreeDto } from "@/Services/FinanceTreeService";
+import type { FinanceCategoryDto, FinanceEntryDto, FinanceKind, FinanceParticipantPaymentDto, FinanceReservationDto, FinanceTreeDto } from "@/Services/FinanceTreeService";
 
 interface Amounts {
     budget: number | null;
+    expected: number | null;
+    reserved: number;
     actual: number | null;
 }
 
@@ -11,6 +13,8 @@ export interface FinanceOverviewRow extends Amounts {
     depth: number;
     category: boolean;
     participantPayment: FinanceParticipantPaymentDto | null;
+    reservation: FinanceReservationDto | null;
+    entryId: number | null;
 }
 
 interface FinanceBranch extends Amounts {
@@ -26,8 +30,14 @@ function addAmount(left: number | null, right: number | null): number | null {
 function total(rows: Amounts[]): Amounts {
     return rows.reduce<Amounts>((sum, row) => ({
         budget: addAmount(sum.budget, row.budget),
+        expected: addAmount(sum.expected, row.expected),
+        reserved: sum.reserved + row.reserved,
         actual: addAmount(sum.actual, row.actual)
-    }), { budget: null, actual: null });
+    }), { budget: null, expected: null, reserved: 0, actual: null });
+}
+
+export function availableAmount(amounts: Amounts): number | null {
+    return amounts.budget === null ? null : amounts.budget - amounts.reserved - (amounts.actual ?? 0);
 }
 
 function toOre(value: number | null): number | null {
@@ -69,6 +79,10 @@ export function financeOverview(tree: FinanceTreeDto) {
             category: false,
             participantPayment: entry.participantPayment,
             budget: toOre(entry.budgetDkk),
+            reservation: entry.reservation,
+            entryId: entry.id,
+            expected: toOre(entry.expectedDkk),
+            reserved: toOre(entry.reservation?.amountDkk ?? 0) ?? 0,
             actual: toOre(entry.actualDkk)
         }));
         const amounts = total([...subcategories.map(branch => branch.summary), ...items]);
@@ -78,6 +92,8 @@ export function financeOverview(tree: FinanceTreeDto) {
             depth,
             category: true,
             participantPayment: null,
+            reservation: null,
+            entryId: null,
             ...amounts
         };
 
@@ -91,13 +107,16 @@ export function financeOverview(tree: FinanceTreeDto) {
 
     const income = branch("Income");
     const expense = branch("Expense");
+    const participantPaymentEntry = tree.entries.find(entry => entry.participantPayment !== null) ?? null;
+    const paymentUnknown = participantPaymentEntry !== null && participantPaymentEntry.actualDkk === null;
     return {
         income,
         expense,
-        participantPaymentEntry: tree.entries.find(entry => entry.participantPayment !== null) ?? null,
+        participantPaymentEntry,
+        paymentUnknown,
         result: {
             budget: income.budget === null || expense.budget === null ? null : income.budget - expense.budget,
-            actual: income.actual === null || expense.actual === null ? null : income.actual - expense.actual
+            actual: paymentUnknown || income.actual === null || expense.actual === null ? null : income.actual - expense.actual
         }
     };
 }

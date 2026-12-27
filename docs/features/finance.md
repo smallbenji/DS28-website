@@ -5,8 +5,10 @@
 Økonomitræets database, API og læsevisning er implementeret (DS-74, DS-76).
 Deltagerpriserne redigeres under Økonomi (DS-79), faktureringsoversigten
 pr. gruppe er bygget (DS-81), og deltagerbetaling kan stå som en beregnet
-indtægt i træet (DS-80). Redigering af træet i HQ (DS-77) og forventet
-materialeforbrug (DS-82) er ikke bygget endnu.
+indtægt i træet (DS-80). Fakturagrundlag, ændringer siden grundlaget og
+reservationer fra materialebestillinger er bygget (DS-182, DS-184, DS-186,
+DS-187). Redigering af træet i HQ (DS-77) er ikke bygget endnu, og resten af
+DS-82 afventer materialesystemet.
 Deltagelsesdage (DS-72) er beskrevet i
 [groups-registration.md](groups-registration.md). Aktiviteternes budget ligger
 fortsat i `activity_budget` og er skrivebeskyttet i HQ.
@@ -23,12 +25,14 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
   endnu ingen redigering af økonomitræet.
 - Økonomi i HQ's navigation er en gruppe for brugere med `FinanceView`.
   Overblikket viser budget, realiserede beløb, kategorisummer og resultat.
+  Indtægter har kolonnerne Budget, Forventet og Modtaget. Udgifter har
+  Budget, Reserveret, Realiseret og Disponibelt.
   Summer omfatter udfyldte beløb; nul vises som nul og tomme beløb forbliver
   tomme. Resultatet vises, når der er beløb på begge sider for den kolonne.
 - API'et `GET /api/v1/finance/tree` kræver `FinanceView` og returnerer
   kategorier og poster med deres relationer, uden summer. Indtægter og
   Udgifter er to faste typer, men kategorierne oprettes af brugerne.
-  Realiseret på posten med deltagerbetaling udfyldes ved læsning, se
+  Forventet på posten med deltagerbetaling udfyldes ved læsning, se
   nedenfor.
   `POST`/`PUT` på `categories` og `entries` kræver også
   `FinanceManage`. En ændring kræver den senest læste version og afvises
@@ -64,15 +68,39 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 - Hvis en pris ikke er fastsat, vises antallet, men beløbet for den pristype
   vises som "Ikke fastsat" og regnes ikke med. Totalen markeres som
   ufuldstændig. En pristype uden deltagere giver 0 kr.
-- Kun grupper med mindst én spejder vises. Soft-slettede grupper og spejdere
-  tæller ikke med. Excel-udtræk og selve faktureringen er ude af scope.
+- Brugere med `FinanceManage` kan gemme et fakturagrundlag pr. gruppe på
+  `/finance/billing` (`billing_basis`): antal og pris pr. prisgruppe, total,
+  tidspunkt og hvem der gemte det. Deltagernavne gemmes ikke. Et grundlag kan
+  hverken rettes eller slettes; et nyt grundlag lægges oven på de gamle, og
+  alle kan ses under gruppen. Et gemt grundlag betyder ikke, at HQ har sendt
+  en faktura eller modtaget en betaling.
+- `POST /api/v1/finance/billing/{groupId}/bases` genbruger beregningen i
+  `ParticipantBillingService`. Klienten sender de viste tal med, og kaldet
+  afvises med 409, hvis tilmeldingen eller priserne er ændret imens. Mangler
+  gruppen dage eller en pris, den bruger, afvises kaldet med 400. `GET` på
+  samme sti giver historikken og kræver `FinanceView`.
+- Faktureringsoversigten sammenligner det seneste grundlag med den aktuelle
+  beregning: gemt beløb, aktuelt beløb, forskel i kroner med fortegn og
+  ændring i antal pr. prisgruppe. Ændrede grupper fremhæves, og grupper uden
+  grundlag vises med "Intet gemt grundlag". En gruppe er også ændret, når en
+  pris, den bruger, er ændret, eller når spejdere mangler dage. Mangler en
+  pris, vises forskellen som "Kan ikke beregnes". Et grundlag uden ændringer
+  kan ikke gemmes igen. HQ laver hverken faktura eller kreditnota.
+- Grupper med mindst én spejder eller et gemt grundlag vises, så en gruppe,
+  der har meldt alle fra eller er slettet, ikke forsvinder for kassereren.
+  Soft-slettede spejdere tæller ikke med, og en slettet gruppe regnes som
+  0 deltagere. Excel-udtræk og selve faktureringen er ude af scope.
 - Højst én post i træet er markeret som deltagerbetaling
   (`finance_entry.is_participant_payment`). Den skal ligge i en kategori under
-  Indtægter. Realiseret på posten er `TotalAmountDkk` fra
+  Indtægter. Forventet (`expectedDkk`) på posten er `TotalAmountDkk` fra
   `ParticipantBillingService.GetBilling`, altså samme beløb som totalen på
   `/finance/billing`. Beløbet beregnes, hver gang træet læses, og gemmes ikke;
-  `actual_dkk` er altid `NULL` for posten. Summerne op gennem træet og
-  resultatet på overblikket regner det beregnede beløb med.
+  `actual_dkk` er altid `NULL` for posten, og modtaget betaling vises derfor
+  som "Ukendt", ikke som 0 eller som det forventede beløb. Nye tilmeldinger,
+  ændrede dage og afmeldinger slår igennem på forventet, næste gang træet
+  læses. Så længe deltagerbetalingen er ukendt, vises det realiserede resultat
+  også som "Ukendt", og summen af modtagne indtægter er mærket "Uden
+  deltagerbetaling".
 - Budgettet på posten tastes som på andre poster af brugere med
   `FinanceManage`. `POST` og `PUT` på `entries` afviser posten med 400, hvis
   realiseret sendes med en værdi, og databasen har en check-constraint, der
@@ -91,6 +119,29 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
   under summerne om, at deltagerbetalingen ikke er endelig. Når en pris ikke
   er fastsat, vises det kendte beløb. Overblikket henter træet igen, når
   deltagerpriserne gemmes.
+- En materialebestilling er en række i `material_request` med en valgfri
+  budgetpost under Udgifter (`finance_entry_id`). På `/material/orders` kan
+  brugere med `MaterialManage` oprette en kladde, rette antal og budgetpost,
+  afgive og annullere. Brugere med `MaterialView` eller `FinanceView` kan se
+  bestillingerne.
+  - Kladde er status Afventer eller Spørgsmål og påvirker ikke budgettet.
+  - Afgivet er status Godkendt med kilden Køb og kræver en budgetpost.
+    Beløbet er antal gange varens budgetpris og reserveres på posten.
+  - Annulleret er status Afvist med begrundelse og frigiver beløbet. Når varen
+    er skaffet eller pakket, kan bestillingen ikke længere rettes eller
+    annulleres her.
+- Reservationer beregnes ved læsning i `MaterialReservationService` og gemmes
+  ikke, så ændret antal, budgetpost eller katalogpris slår igennem med det
+  samme. En bestilling har højst én budgetpost og kan derfor ikke tælle på to.
+- Disponibelt er budget minus reserveret og realiseret og er tomt, når
+  budgettet ikke er udfyldt. En overskridelse vises, men blokerer ikke.
+  Posten på overblikket linker til sine bestillinger, hvor beløb, status, hvem
+  og hvornår fremgår. En vare til 0 kr. mærkes som en vare uden pris.
+- Brugere med `MaterialManage` ser navn og disponibelt beløb for budgetposterne
+  under Udgifter, når de bestiller, men ikke resten af økonomien.
+- Der er endnu ingen side til at oprette katalogvarer (DS-132) eller
+  budgetposter (DS-77), så begge dele skal findes i databasen, før der kan
+  bestilles.
 - `Material.Price` er katalogvarens budgetpris pr. enhed som `decimal` og
   gemmes som `numeric(10, 2)`. Indkøb og materialeønskers priser er også
   `decimal`, se Materialer i [database.md](../database.md).
@@ -167,8 +218,50 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 - 2026-12-11, DS-74: Økonomitræet gemmes som kategorier og poster. Beløb i
   DKK har højst to decimaler; tomme felter gemmes som `NULL`.
 
+- 2026-12-27, DS-187: Fakturagrundlaget gemmes som en uforanderlig række pr.
+  gemning uden deltagernavne. Et ufuldstændigt grundlag kan ikke gemmes.
+- 2026-12-27, DS-186: Sammenligningen beregnes ved læsning mod det seneste
+  grundlag og gemmes ikke. Korrektion af en sendt faktura sker uden for HQ.
+- 2026-12-27, DS-182: Den beregnede deltagerbetaling er forventet indtægt og
+  vises adskilt fra budget og modtaget betaling. Afløser DS-80's valg om at
+  vise beløbet som realiseret. Modtaget står som ukendt, indtil kilden til
+  betalingsbekræftelser er aftalt (DS-185).
+- 2026-12-27, DS-184: En bestilling er det eksisterende materialeønske med en
+  budgetpost, ikke en ny ordretabel, så materialesystemet (DS-129) og
+  økonomien deler samme række. Afgivelse svarer til godkendelse med kilden Køb
+  og kræver `MaterialManage`. Budgetposten vælges på bestillingen i stedet for
+  at blive udledt af aktiviteten, fordi en aktivitet kan have flere poster.
+- 2026-12-27, DS-184: Kun materialeansvarlige og systemadministratorer må
+  afgive, rette og annullere bestillinger. Kassereren og lejrchefen kan se dem,
+  men ikke ændre dem.
+
 ## Åbne spørgsmål
 
+- Hvor kommer faktisk forbrug og modtagne betalinger fra (DS-185)? Skal
+  aftales med kassereren, og der bygges ingen integration før da. Udlæg bliver
+  i Medlemsservice og bogføring i det eksisterende system.
+  1. Hvilket bogføringssystem bruges, og kan det eksportere bilag med beløb,
+     dato og reference? Kan Medlemsservice eksportere udlæg?
+  2. Hvor ses det, at en gruppe har betalt, og kan betalingen kendes på
+     gruppenummeret?
+  3. Hvem afstemmer, og hvor ofte?
+  4. Hvad er referencen mellem en udgift og en bestilling, fx
+     bestillingsnummeret?
+  5. Hvordan behandles et delvist indkøb: bliver resten stående som
+     reservation, eller lukkes bestillingen?
+  6. Hvad sker der med en udgift uden bestilling og en bestilling uden
+     udgift?
+
+  Forslag til mødet, ikke vedtaget: kassereren bekræfter udgiften på
+  bestillingen i HQ med beløb og dato. Den bekræftede del erstatter
+  reservationen, så den ikke tæller to gange, og resten bliver stående, til
+  bestillingen lukkes. En udgift uden bestilling føres direkte på
+  budgetposten. En betaling bekræftes pr. gruppe med beløb og dato. En import
+  kan senere udfylde de samme felter. Indtil det er afklaret, erstatter HQ
+  ikke en reservation automatisk, så en udgift, der tastes som realiseret på
+  en post, mens bestillingen stadig er afgivet, tæller dobbelt i disponibelt.
+- Skal de materialeansvarlige kunne se disponibelt beløb pr. budgetpost
+  (DS-184)? Det kan de i dag.
 - Registreres og betaler ledere og hjælpere (DS-97)?
 - Særlige priser for ledere eller aldersgrupper? I dag findes kun de tre
   pristyper.
@@ -182,7 +275,17 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 - `src/DS.Domain/Migrations/038_scout_camp_days.sql`
 - `src/DS.Domain/Migrations/047_finance_tree.sql`
 - `src/DS.Domain/Migrations/051_finance_entry_participant_payment.sql`
+- `src/DS.Domain/Migrations/055_billing_basis.sql`
+- `src/DS.Domain/Migrations/056_material_request_finance_entry.sql`
+- `src/DS.Application/Services/Materials/MaterialOrderService.cs`
+- `src/DS.Application/Services/Materials/MaterialReservationService.cs`
+- `src/DS.Backend/Controllers/ApiControllers/MaterialOrderApiController.cs`
+- `src/DS.Frontend/src/Views/MaterialOrders.vue`
+- `src/DS.Frontend/src/Components/Finance/MaterialOrderModal.vue`
 - `src/DS.Domain/Models/FinanceTree.cs`
+- `src/DS.Domain/Models/BillingBasis.cs`
+- `src/DS.Application/Services/Finance/BillingBasisService.cs`
+- `src/DS.Frontend/src/Components/Finance/BillingBasisModal.vue`
 - `src/DS.Domain/DTOs/FinanceTreeDtos.cs`
 - `src/DS.Infrastructure/Data/Configurations/FinanceTreeConfiguration.cs`
 - `src/DS.Application/Services/Finance/FinanceTreeService.cs`
@@ -199,4 +302,5 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 - `src/DS.Frontend/src/lib/financeOverview.ts`
 - `src/DS.Frontend/src/Services/FinanceTreeService.ts`
 - `src/DS.Frontend/src/Views/FinanceBilling.vue`
+- `src/DS.Frontend/src/lib/billingChange.ts`
 - `src/DS.Frontend/src/lib/campDays.ts`

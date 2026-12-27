@@ -36,6 +36,12 @@ public class MaterialRequestConfiguration : IEntityTypeConfiguration<MaterialReq
             .HasForeignKey(x => x.MaterialId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne<FinanceEntry>()
+            .WithMany()
+            .HasForeignKey(x => x.FinanceEntryId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(x => x.FinanceEntryId);
+
         builder.HasIndex(x => x.Status);
 
         builder.Property(x => x.Title)

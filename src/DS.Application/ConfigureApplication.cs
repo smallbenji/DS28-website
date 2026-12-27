@@ -34,6 +34,8 @@ public static class ConfigureApplication
         services.AddScoped<InvitationService>();
         services.AddScoped<GroupInvitationService>();
         services.AddScoped<MaterialService>();
+        services.AddScoped<MaterialReservationService>();
+        services.AddScoped<MaterialOrderService>();
         services.AddScoped<FileService>();
         services.AddScoped<OrgService>();
         services.AddScoped<EffectiveGroupResolver>();
@@ -48,6 +50,7 @@ public static class ConfigureApplication
         services.AddScoped<ParticipantPriceService>();
         services.AddScoped<FinanceTreeService>();
         services.AddScoped<ParticipantBillingService>();
+        services.AddScoped<BillingBasisService>();
         services.AddScoped<UserService>();
         services.AddScoped<BoardService>();
         services.AddScoped<SearchService>();

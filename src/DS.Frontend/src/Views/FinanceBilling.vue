@@ -75,19 +75,29 @@
                         </UCard>
                     </div>
 
+                    <UAlert
+                        v-if="changedGroups.length"
+                        color="info"
+                        variant="subtle"
+                        icon="i-lucide-git-compare-arrows"
+                        :title="changedGroups.length === 1 ? '1 gruppe er ændret siden sit fakturagrundlag' : `${changedGroups.length} grupper er ændret siden deres fakturagrundlag`"
+                        :description="changeDescription"
+                    />
+
                     <UCard :ui="{ body: 'p-0 sm:p-0' }">
                         <template #header>
                             <h2 class="font-semibold text-highlighted">Grupper</h2>
                             <p class="text-sm text-muted">{{ priceSummary }}</p>
                         </template>
 
-                        <UTable :data="billing.groups" :columns="columns" :get-row-id="getRowId">
+                        <UTable :data="billing.groups" :columns="columns" :get-row-id="getRowId" :meta="tableMeta">
                             <template #group-cell="{ row }">
                                 <div class="flex min-w-40 flex-col gap-1 whitespace-normal">
                                     <span class="font-medium text-highlighted">{{ row.original.groupName }}</span>
                                     <span class="text-xs text-muted">
                                         Gruppenummer {{ row.original.groupId }} · {{ districtLabel(row.original.district) }}
                                     </span>
+                                    <UBadge v-if="row.original.isDeleted" color="neutral" variant="subtle" label="Gruppen er slettet i HQ" class="self-start" />
                                     <UBadge
                                         v-if="row.original.scoutsWithoutDays > 0"
                                         color="warning"
@@ -122,9 +132,47 @@
                                     <UBadge v-if="row.original.isMissingPrice" color="warning" variant="subtle" label="Ufuldstændig" />
                                 </div>
                             </template>
+                            <template #change-cell="{ row }">
+                                <div v-if="row.original.change" class="flex min-w-36 flex-col items-end gap-1">
+                                    <template v-if="row.original.change.hasChanges">
+                                        <span class="font-semibold text-highlighted">{{ signedAmount(row.original.change.amountDkk) }}</span>
+                                        <span v-for="line in countChanges(row.original.change)" :key="line" class="text-xs text-muted">{{ line }}</span>
+                                        <UBadge color="info" variant="subtle" icon="i-lucide-git-compare-arrows" label="Ændret" />
+                                    </template>
+                                    <span v-else class="text-sm text-muted">Uændret</span>
+                                </div>
+                                <span v-else class="text-sm text-muted">Intet at sammenligne med</span>
+                            </template>
+                            <template #basis-cell="{ row }">
+                                <div class="flex min-w-40 flex-col items-end gap-1">
+                                    <template v-if="row.original.latestBasis">
+                                        <span class="font-medium">{{ formatAmount(row.original.latestBasis.totalAmountDkk) }}</span>
+                                        <span class="text-xs text-muted">Gemt {{ formatDate(row.original.latestBasis.createdAt) }}</span>
+                                    </template>
+                                    <span v-else class="text-sm text-muted">Intet gemt grundlag</span>
+                                    <UButton
+                                        color="neutral"
+                                        variant="outline"
+                                        size="xs"
+                                        icon="i-lucide-file-check"
+                                        label="Fakturagrundlag"
+                                        :aria-label="`Fakturagrundlag for ${row.original.groupName}`"
+                                        @click="openBasis(row.original)"
+                                    />
+                                </div>
+                            </template>
                         </UTable>
                     </UCard>
                 </template>
+
+                <BillingBasisModal
+                    v-if="billing && selectedGroup"
+                    v-model:open="basisOpen"
+                    :group="selectedGroup"
+                    :prices="billing.prices"
+                    :can-manage="canManage"
+                    @changed="refresh"
+                />
             </div>
         </template>
     </UDashboardPanel>
@@ -136,11 +184,21 @@ import type { TableColumn } from "@nuxt/ui";
 import ParticipantBillingService, { type ParticipantBilling, type ParticipantBillingGroup, type ParticipantBillingLine } from "@/Services/ParticipantBillingService";
 import { districtLabel } from "@/types/group.types";
 import { getErrorMessage } from "@/lib/api";
+import { formatDate } from "@/lib/util";
+import { countChanges, signedAmount } from "@/lib/billingChange";
+import { usePermissions } from "@/lib/permissions";
+import { AppRole } from "@/lib/roles";
+import BillingBasisModal from "@/Components/Finance/BillingBasisModal.vue";
 
 const service = new ParticipantBillingService();
 const loading = ref(true);
 const error = ref("");
 const billing = ref<ParticipantBilling | null>(null);
+const { hasAppRole } = usePermissions();
+const canManage = computed(() => hasAppRole(AppRole.FinanceManage));
+const basisOpen = ref(false);
+const selectedGroupId = ref<number | null>(null);
+const selectedGroup = computed(() => billing.value?.groups.find(group => group.groupId === selectedGroupId.value));
 
 const amountColumn = { class: { th: "text-right", td: "text-right tabular-nums" } };
 const columns: TableColumn<ParticipantBillingGroup>[] = [
@@ -148,8 +206,11 @@ const columns: TableColumn<ParticipantBillingGroup>[] = [
     { id: "fullWeek", header: "Hel uge", meta: amountColumn },
     { id: "halfWeek", header: "Halv uge", meta: amountColumn },
     { id: "singleDay", header: "Enkelte dage", meta: amountColumn },
-    { id: "total", header: "Total", meta: amountColumn }
+    { id: "total", header: "Aktuel total", meta: amountColumn },
+    { id: "basis", header: "Gemt grundlag", meta: amountColumn },
+    { id: "change", header: "Forskel", meta: amountColumn }
 ];
+const tableMeta = { class: { tr: (row: { original: ParticipantBillingGroup }) => row.original.change?.hasChanges ? "bg-info/5" : "" } };
 const currency = new Intl.NumberFormat("da-DK", {
     style: "currency",
     currency: "DKK",
@@ -178,6 +239,17 @@ const priceSummary = computed(() => {
     if (!prices) return "";
 
     return `Priser: hel uge ${formatPrice(prices.fullWeek)}, halv uge ${formatPrice(prices.halfWeek)}, enkelt dag ${formatPrice(prices.day)} pr. dag.`;
+});
+
+const changedGroups = computed(() => billing.value?.groups.filter(group => group.change?.hasChanges) ?? []);
+const changeDescription = computed(() => {
+    const known = changedGroups.value.flatMap(group => group.change?.amountDkk ?? []);
+    const unknown = changedGroups.value.length - known.length;
+    const parts = known.length ? [`Samlet forskel er ${signedAmount(known.reduce((sum, amount) => sum + amount, 0))}`] : [];
+    if (unknown > 0) parts.push(`${unknown === 1 ? "1 gruppe" : `${unknown} grupper`} kan ikke beregnes, fordi en pris mangler.`);
+    parts.push("En eventuel korrektion af fakturaen sker uden for HQ.");
+
+    return parts.join(" ");
 });
 
 function getRowId(row: ParticipantBillingGroup): string {
@@ -210,16 +282,24 @@ function missingDaysLabel(count: number): string {
     return count === 1 ? "1 spejder mangler dage" : `${count} spejdere mangler dage`;
 }
 
-async function load() {
-    loading.value = true;
-    error.value = "";
+function openBasis(group: ParticipantBillingGroup) {
+    selectedGroupId.value = group.groupId;
+    basisOpen.value = true;
+}
+
+async function refresh() {
     try {
         billing.value = await service.get();
     } catch (e) {
         error.value = getErrorMessage(e, "Prøv igen om lidt.");
-    } finally {
-        loading.value = false;
     }
+}
+
+async function load() {
+    loading.value = true;
+    error.value = "";
+    await refresh();
+    loading.value = false;
 }
 
 onMounted(load);

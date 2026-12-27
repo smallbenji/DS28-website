@@ -1,15 +1,16 @@
 using DS.Application.Data;
+using DS.Application.Services.Materials;
 using DS.Domain.DTOs;
 using DS.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace DS.Application.Services.Finance
 {
-    public class FinanceTreeService(IDataDbContext dataDb, ParticipantBillingService billingService)
+    public class FinanceTreeService(IDataDbContext dataDb, ParticipantBillingService billingService, MaterialReservationService reservationService)
     {
         private const int MaxNameLength = 160;
         private const decimal MaxStoredAmountDkk = 999_999_999_999.99m;
-        private const string ParticipantPaymentActualMessage = "Realiseret på deltagerbetaling beregnes ud fra tilmeldingen og kan ikke rettes.";
+        private const string ParticipantPaymentActualMessage = "Modtaget deltagerbetaling kan ikke tastes, før kilden til betalingsbekræftelser er aftalt.";
 
         public async Task<FinanceTreeDto> GetTree(CancellationToken cancellationToken)
         {
@@ -17,6 +18,7 @@ namespace DS.Application.Services.Finance
             var participantPayment = entries.Any(x => x.IsParticipantPayment)
                 ? await GetParticipantPaymentTotals(cancellationToken)
                 : null;
+            var reservations = await reservationService.GetReservations(cancellationToken);
             var categories = await dataDb.FinanceCategories.AsNoTracking().OrderBy(x => x.Id)
                 .Select(x => new FinanceCategoryDto
                 {
@@ -31,7 +33,7 @@ namespace DS.Application.Services.Finance
             return new FinanceTreeDto
             {
                 Categories = categories,
-                Entries = entries.Select(entry => ToEntryDto(entry, participantPayment)).ToList(),
+                Entries = entries.Select(entry => ToEntryDto(entry, participantPayment, reservations.GetValueOrDefault(entry.Id))).ToList(),
             };
         }
 
@@ -202,11 +204,12 @@ namespace DS.Application.Services.Finance
         private async Task<ServiceResult<FinanceEntryDto>> EntryResult(FinanceEntry entry, CancellationToken cancellationToken)
         {
             var participantPayment = entry.IsParticipantPayment ? await GetParticipantPaymentTotals(cancellationToken) : null;
+            var reservations = await reservationService.GetReservations(cancellationToken);
 
-            return new(ServiceOutcome.Success, ToEntryDto(entry, participantPayment));
+            return new(ServiceOutcome.Success, ToEntryDto(entry, participantPayment, reservations.GetValueOrDefault(entry.Id)));
         }
 
-        private static FinanceEntryDto ToEntryDto(FinanceEntry entry, ParticipantBillingLineDto participantPayment)
+        private static FinanceEntryDto ToEntryDto(FinanceEntry entry, ParticipantBillingLineDto participantPayment, MaterialReservation reservation)
         {
             var isParticipantPayment = entry.IsParticipantPayment && participantPayment != null;
 
@@ -217,7 +220,8 @@ namespace DS.Application.Services.Finance
                 ActivityId = entry.ActivityId,
                 Name = entry.Name,
                 BudgetDkk = entry.BudgetDkk,
-                ActualDkk = isParticipantPayment ? participantPayment.TotalAmountDkk : entry.ActualDkk,
+                ExpectedDkk = isParticipantPayment ? participantPayment.TotalAmountDkk : null,
+                ActualDkk = entry.ActualDkk,
                 ParticipantPayment = isParticipantPayment
                     ? new FinanceParticipantPaymentDto
                     {
@@ -225,6 +229,14 @@ namespace DS.Application.Services.Finance
                         ScoutsWithoutDays = participantPayment.ScoutsWithoutDays,
                     }
                     : null,
+                Reservation = reservation == null
+                    ? null
+                    : new FinanceReservationDto
+                    {
+                        AmountDkk = reservation.AmountDkk,
+                        OrderCount = reservation.OrderCount,
+                        HasMissingPrice = reservation.HasMissingPrice,
+                    },
                 Version = entry.Version,
             };
         }

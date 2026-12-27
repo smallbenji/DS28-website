@@ -526,7 +526,19 @@ databasen, men har ingen tilsvarende entitet i `DataDbContext`.
   (`uq_finance_entry_participant_payment`, `WHERE is_participant_payment`)
   tillader højst én markeret post, og check-constrainten
   `ck_finance_entry_participant_payment_actual` kræver, at `actual_dkk` er
-  `NULL` på den, fordi realiseret beregnes ved læsning.
+  `NULL` på den. Den beregnede indtægt er forventet og gemmes ikke, og
+  modtaget betaling har endnu ingen kilde.
+- `billing_basis`: et uforanderligt fakturagrundlag for en gruppe med
+  identitetsnøgle, påkrævet `group_id` (FK `scout_group.id`, RESTRICT),
+  `full_week_count`, `half_week_count`, `single_day_scout_count` og
+  `single_day_count` (påkrævede, `>= 0`), priserne `full_week_price_dkk`,
+  `half_week_price_dkk` og `day_price_dkk` i hele kroner (nullable),
+  `total_amount_dkk` som `BIGINT`, `created_by_user_id` (FK
+  `asp_net_users.id`, SET NULL) og `created_at`. Check-constraints kræver en
+  pris for hver prisgruppe med deltagere (`ck_billing_basis_prices`) og at
+  totalen passer med antal og priser (`ck_billing_basis_total`). Indekseret på
+  `(group_id, id)` og `created_by_user_id`. Rækker rettes og slettes ikke af
+  koden, og deltagernavne gemmes ikke. Højeste `id` er det seneste grundlag.
 
 ## Materialer
 
@@ -546,6 +558,7 @@ erDiagram
         int id PK
         int activity_id FK
         int material_id FK
+        int finance_entry_id FK
     }
     material_request_camp_day {
         int material_request_id PK, FK
@@ -560,6 +573,7 @@ erDiagram
     material ||--o{ material_purchase : "RESTRICT"
     material |o--o{ material_request : "RESTRICT"
     activity ||--o{ material_request : "RESTRICT"
+    finance_entry |o--o{ material_request : "RESTRICT"
     material_request ||--o{ material_request_camp_day : "CASCADE"
     camp_day ||--o{ material_request_camp_day : "RESTRICT"
     asp_net_users |o--o{ material : "fully_purchased_by, buyer, SET NULL"
@@ -662,6 +676,7 @@ URL.
 | `material_id` | `INTEGER` | ja | | FK `material.id`, RESTRICT |
 | `source` | `INTEGER` | ja | CHECK `IN (1, 2, 3)` | |
 | `line_status` | `INTEGER` | ja | CHECK `IN (1, 2, 3)` | |
+| `finance_entry_id` | `INTEGER` | ja | | FK `finance_entry.id`, RESTRICT |
 | `created_by_user_id` | `TEXT` | ja | | FK `asp_net_users.id`, SET NULL |
 | `reviewed_at` | `TIMESTAMPTZ` | ja | | |
 | `reviewed_by_user_id` | `TEXT` | ja | | FK `asp_net_users.id`, SET NULL |
@@ -678,6 +693,7 @@ URL.
 **Nøgler og indeks:** `material_request_pkey` (`id`);
 `idx_material_request_activity_id` (`activity_id`);
 `idx_material_request_material_id` (`material_id`);
+`idx_material_request_finance_entry_id` (`finance_entry_id`);
 `idx_material_request_status` (`status`); et indeks pr. brugerkolonne
 (`idx_material_request_<kolonne>`).
 
