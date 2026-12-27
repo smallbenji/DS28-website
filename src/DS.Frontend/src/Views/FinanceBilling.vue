@@ -245,7 +245,7 @@ const changedGroups = computed(() => billing.value?.groups.filter(group => group
 const changeDescription = computed(() => {
     const known = changedGroups.value.flatMap(group => group.change?.amountDkk ?? []);
     const unknown = changedGroups.value.length - known.length;
-    const parts = known.length ? [`Samlet forskel: ${signedAmount(known.reduce((sum, amount) => sum + amount, 0))}.`] : [];
+    const parts = known.length ? [`Samlet forskel er ${signedAmount(known.reduce((sum, amount) => sum + amount, 0))}`] : [];
     if (unknown > 0) parts.push(`${unknown === 1 ? "1 gruppe" : `${unknown} grupper`} kan ikke beregnes, fordi en pris mangler.`);
     parts.push("En eventuel korrektion af fakturaen sker uden for HQ.");
 

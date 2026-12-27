@@ -61,6 +61,7 @@
 
                     <p class="text-sm text-muted">
                         Summer omfatter kun udfyldte beløb. Resultatet vises, når der er beløb på både indtægter og udgifter.
+                        Reserveret er afgivne materialebestillinger, som ikke er bogført. Disponibelt er budget minus reserveret og realiseret.
                         <template v-if="overview.paymentUnknown">
                             Forventet deltagerbetaling følger tilmeldingen og er ikke modtagne penge. Modtaget er ukendt, indtil betalingerne kan bekræftes.
                         </template>
@@ -95,6 +96,13 @@
                                         <UIcon v-if="row.original.category" name="i-lucide-folder" class="size-4 shrink-0 text-muted" />
                                         <div class="flex flex-col gap-1">
                                             <span>{{ row.original.name }}</span>
+                                            <div v-if="row.original.reservation" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                                                <ULink :to="`/material/orders?entry=${row.original.entryId}`" class="inline-flex items-center gap-1 text-muted hover:text-default">
+                                                    <UIcon name="i-lucide-shopping-cart" class="size-3.5" />
+                                                    {{ row.original.reservation.orderCount === 1 ? "1 bestilling" : `${row.original.reservation.orderCount} bestillinger` }}
+                                                </ULink>
+                                                <UBadge v-if="row.original.reservation.hasMissingPrice" color="warning" variant="subtle" size="sm" label="Vare uden pris" />
+                                            </div>
                                             <div v-if="row.original.participantPayment" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                                                 <ULink to="/finance/billing" class="inline-flex items-center gap-1 text-muted hover:text-default">
                                                     <UIcon name="i-lucide-calculator" class="size-3.5" />
@@ -130,6 +138,17 @@
                                         {{ formatAmount(row.original.expected) }}
                                     </span>
                                     <span v-if="row.original.expected === null" class="sr-only">Ikke udfyldt</span>
+                                </template>
+                                <template #reserved-cell="{ row }">
+                                    <span :class="{ 'font-semibold text-highlighted': row.original.category }">
+                                        {{ formatAmount(row.original.reserved) }}
+                                    </span>
+                                </template>
+                                <template #available-cell="{ row }">
+                                    <span :class="[{ 'font-semibold': row.original.category }, availableClass(row.original)]">
+                                        {{ formatAmount(availableAmount(row.original)) }}
+                                    </span>
+                                    <span v-if="row.original.budget === null" class="sr-only">Budget ikke udfyldt</span>
                                 </template>
                                 <template #actual-cell="{ row }">
                                     <span v-if="row.original.participantPayment && row.original.actual === null" class="text-muted">Ukendt</span>
@@ -177,7 +196,7 @@
 import { computed, onMounted, ref } from "vue";
 import type { TableColumn } from "@nuxt/ui";
 import FinanceTreeService, { type FinanceCategoryDto, type FinanceTreeDto } from "@/Services/FinanceTreeService";
-import { financeOverview, type FinanceOverviewRow } from "@/lib/financeOverview";
+import { availableAmount, financeOverview, type FinanceOverviewRow } from "@/lib/financeOverview";
 import { getErrorMessage } from "@/lib/api";
 import { usePermissions } from "@/lib/permissions";
 import { useNotify } from "@/lib/notify";
@@ -224,7 +243,9 @@ const summaries = computed<{ label: string; icon: string; lines: SummaryLine[] }
             icon: "i-lucide-arrow-up-right",
             lines: [
                 { label: "Budget", value: expense.budget },
-                { label: "Realiseret", value: expense.actual }
+                { label: "Reserveret", value: expense.reserved },
+                { label: "Realiseret", value: expense.actual },
+                { label: "Disponibelt", value: availableAmount(expense) }
             ]
         },
         {
@@ -279,7 +300,9 @@ const incomeColumns: TableColumn<FinanceOverviewRow>[] = [
 const expenseColumns: TableColumn<FinanceOverviewRow>[] = [
     nameColumn,
     budgetColumn,
-    { accessorKey: "actual", header: "Realiseret", meta: amountColumn }
+    { accessorKey: "reserved", header: "Reserveret", meta: amountColumn },
+    { accessorKey: "actual", header: "Realiseret", meta: amountColumn },
+    { id: "available", header: "Disponibelt", meta: amountColumn }
 ];
 const currency = new Intl.NumberFormat("da-DK", {
     style: "currency",
@@ -294,6 +317,13 @@ function getRowId(row: FinanceOverviewRow): string {
 
 function formatAmount(value: number | null): string {
     return value === null ? "" : currency.format(value / 100);
+}
+
+function availableClass(row: FinanceOverviewRow): string {
+    const available = availableAmount(row);
+    if (available !== null && available < 0) return "text-error";
+
+    return row.category ? "text-highlighted" : "";
 }
 
 function missingDaysLabel(count: number): string {

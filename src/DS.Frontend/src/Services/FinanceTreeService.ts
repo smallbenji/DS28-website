@@ -15,6 +15,12 @@ export interface FinanceParticipantPaymentDto {
     scoutsWithoutDays: number;
 }
 
+export interface FinanceReservationDto {
+    amountDkk: number;
+    orderCount: number;
+    hasMissingPrice: boolean;
+}
+
 export interface FinanceEntryDto {
     id: number;
     categoryId: number;
@@ -24,6 +30,7 @@ export interface FinanceEntryDto {
     expectedDkk: number | null;
     actualDkk: number | null;
     participantPayment: FinanceParticipantPaymentDto | null;
+    reservation: FinanceReservationDto | null;
     version: number;
 }
 
@@ -46,6 +53,11 @@ function toEntry(entry: FinanceEntryDto): FinanceEntryDto {
         participantPayment: entry.participantPayment && {
             isMissingPrice: entry.participantPayment.isMissingPrice,
             scoutsWithoutDays: Number(entry.participantPayment.scoutsWithoutDays)
+        },
+        reservation: entry.reservation && {
+            amountDkk: Number(entry.reservation.amountDkk),
+            orderCount: Number(entry.reservation.orderCount),
+            hasMissingPrice: entry.reservation.hasMissingPrice
         }
     };
 }

@@ -94,6 +94,7 @@ public class MaterialRequest : IAuditableEntity, ISoftDeleteable
     public Material Material { get; set; }
     public MaterialSource? Source { get; set; }
     public MaterialLineStatus? LineStatus { get; set; }
+    public int? FinanceEntryId { get; set; }
 
     public List<MaterialRequestCampDay> CampDays { get; set; } = [];
 

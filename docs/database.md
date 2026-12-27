@@ -558,6 +558,7 @@ erDiagram
         int id PK
         int activity_id FK
         int material_id FK
+        int finance_entry_id FK
     }
     material_request_camp_day {
         int material_request_id PK, FK
@@ -572,6 +573,7 @@ erDiagram
     material ||--o{ material_purchase : "RESTRICT"
     material |o--o{ material_request : "RESTRICT"
     activity ||--o{ material_request : "RESTRICT"
+    finance_entry |o--o{ material_request : "RESTRICT"
     material_request ||--o{ material_request_camp_day : "CASCADE"
     camp_day ||--o{ material_request_camp_day : "RESTRICT"
     asp_net_users |o--o{ material : "fully_purchased_by, buyer, SET NULL"
@@ -674,6 +676,7 @@ URL.
 | `material_id` | `INTEGER` | ja | | FK `material.id`, RESTRICT |
 | `source` | `INTEGER` | ja | CHECK `IN (1, 2, 3)` | |
 | `line_status` | `INTEGER` | ja | CHECK `IN (1, 2, 3)` | |
+| `finance_entry_id` | `INTEGER` | ja | | FK `finance_entry.id`, RESTRICT |
 | `created_by_user_id` | `TEXT` | ja | | FK `asp_net_users.id`, SET NULL |
 | `reviewed_at` | `TIMESTAMPTZ` | ja | | |
 | `reviewed_by_user_id` | `TEXT` | ja | | FK `asp_net_users.id`, SET NULL |
@@ -690,6 +693,7 @@ URL.
 **Nøgler og indeks:** `material_request_pkey` (`id`);
 `idx_material_request_activity_id` (`activity_id`);
 `idx_material_request_material_id` (`material_id`);
+`idx_material_request_finance_entry_id` (`finance_entry_id`);
 `idx_material_request_status` (`status`); et indeks pr. brugerkolonne
 (`idx_material_request_<kolonne>`).
 

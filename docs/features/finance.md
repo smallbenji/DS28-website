@@ -5,8 +5,10 @@
 Økonomitræets database, API og læsevisning er implementeret (DS-74, DS-76).
 Deltagerpriserne redigeres under Økonomi (DS-79), faktureringsoversigten
 pr. gruppe er bygget (DS-81), og deltagerbetaling kan stå som en beregnet
-indtægt i træet (DS-80). Redigering af træet i HQ (DS-77) og forventet
-materialeforbrug (DS-82) er ikke bygget endnu.
+indtægt i træet (DS-80). Fakturagrundlag, ændringer siden grundlaget og
+reservationer fra materialebestillinger er bygget (DS-182, DS-184, DS-186,
+DS-187). Redigering af træet i HQ (DS-77) er ikke bygget endnu, og resten af
+DS-82 afventer materialesystemet.
 Deltagelsesdage (DS-72) er beskrevet i
 [groups-registration.md](groups-registration.md). Aktiviteternes budget ligger
 fortsat i `activity_budget` og er skrivebeskyttet i HQ.
@@ -23,7 +25,8 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
   endnu ingen redigering af økonomitræet.
 - Økonomi i HQ's navigation er en gruppe for brugere med `FinanceView`.
   Overblikket viser budget, realiserede beløb, kategorisummer og resultat.
-  Indtægter har kolonnerne Budget, Forventet og Modtaget.
+  Indtægter har kolonnerne Budget, Forventet og Modtaget. Udgifter har
+  Budget, Reserveret, Realiseret og Disponibelt.
   Summer omfatter udfyldte beløb; nul vises som nul og tomme beløb forbliver
   tomme. Resultatet vises, når der er beløb på begge sider for den kolonne.
 - API'et `GET /api/v1/finance/tree` kræver `FinanceView` og returnerer
@@ -116,6 +119,29 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
   under summerne om, at deltagerbetalingen ikke er endelig. Når en pris ikke
   er fastsat, vises det kendte beløb. Overblikket henter træet igen, når
   deltagerpriserne gemmes.
+- En materialebestilling er en række i `material_request` med en valgfri
+  budgetpost under Udgifter (`finance_entry_id`). På `/material/orders` kan
+  brugere med `MaterialManage` oprette en kladde, rette antal og budgetpost,
+  afgive og annullere. Brugere med `MaterialView` eller `FinanceView` kan se
+  bestillingerne.
+  - Kladde er status Afventer eller Spørgsmål og påvirker ikke budgettet.
+  - Afgivet er status Godkendt med kilden Køb og kræver en budgetpost.
+    Beløbet er antal gange varens budgetpris og reserveres på posten.
+  - Annulleret er status Afvist med begrundelse og frigiver beløbet. Når varen
+    er skaffet eller pakket, kan bestillingen ikke længere rettes eller
+    annulleres her.
+- Reservationer beregnes ved læsning i `MaterialReservationService` og gemmes
+  ikke, så ændret antal, budgetpost eller katalogpris slår igennem med det
+  samme. En bestilling har højst én budgetpost og kan derfor ikke tælle på to.
+- Disponibelt er budget minus reserveret og realiseret og er tomt, når
+  budgettet ikke er udfyldt. En overskridelse vises, men blokerer ikke.
+  Posten på overblikket linker til sine bestillinger, hvor beløb, status, hvem
+  og hvornår fremgår. En vare til 0 kr. mærkes som en vare uden pris.
+- Brugere med `MaterialManage` ser navn og disponibelt beløb for budgetposterne
+  under Udgifter, når de bestiller, men ikke resten af økonomien.
+- Der er endnu ingen side til at oprette katalogvarer (DS-132) eller
+  budgetposter (DS-77), så begge dele skal findes i databasen, før der kan
+  bestilles.
 - `Material.Price` er katalogvarens budgetpris pr. enhed som `decimal` og
   gemmes som `numeric(10, 2)`. Indkøb og materialeønskers priser er også
   `decimal`, se Materialer i [database.md](../database.md).
@@ -200,6 +226,12 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
   vises adskilt fra budget og modtaget betaling. Afløser DS-80's valg om at
   vise beløbet som realiseret. Modtaget står som ukendt, indtil kilden til
   betalingsbekræftelser er aftalt (DS-185).
+- 2026-12-27, DS-184: En bestilling er det eksisterende materialeønske med en
+  budgetpost, ikke en ny ordretabel, så materialesystemet (DS-129) og
+  økonomien deler samme række. Afgivelse svarer til godkendelse med kilden Køb
+  og kræver `MaterialManage`. Budgetposten vælges på bestillingen i stedet for
+  at blive udledt af aktiviteten, fordi en aktivitet kan have flere poster.
+  Udkast til valg, der skal bekræftes: om kassereren også må afgive.
 
 ## Åbne spørgsmål
 
@@ -217,6 +249,12 @@ fortsat i `activity_budget` og er skrivebeskyttet i HQ.
 - `src/DS.Domain/Migrations/047_finance_tree.sql`
 - `src/DS.Domain/Migrations/051_finance_entry_participant_payment.sql`
 - `src/DS.Domain/Migrations/055_billing_basis.sql`
+- `src/DS.Domain/Migrations/056_material_request_finance_entry.sql`
+- `src/DS.Application/Services/Materials/MaterialOrderService.cs`
+- `src/DS.Application/Services/Materials/MaterialReservationService.cs`
+- `src/DS.Backend/Controllers/ApiControllers/MaterialOrderApiController.cs`
+- `src/DS.Frontend/src/Views/MaterialOrders.vue`
+- `src/DS.Frontend/src/Components/Finance/MaterialOrderModal.vue`
 - `src/DS.Domain/Models/FinanceTree.cs`
 - `src/DS.Domain/Models/BillingBasis.cs`
 - `src/DS.Application/Services/Finance/BillingBasisService.cs`
