@@ -67,7 +67,7 @@
                             </template>
                             <template #state-cell="{ row }">
                                 <div class="flex min-w-44 flex-col gap-1 whitespace-normal">
-                                    <UBadge :color="states[row.original.state].color" variant="subtle" :label="states[row.original.state].label" class="self-start" />
+                                    <UBadge :color="stateOf(row.original).color" variant="subtle" :label="stateOf(row.original).label" class="self-start" />
                                     <span class="text-xs text-muted">{{ history(row.original) }}</span>
                                     <span v-if="row.original.cancelReason" class="text-xs text-muted">Begrundelse: {{ row.original.cancelReason }}</span>
                                 </div>
@@ -158,6 +158,11 @@ const states: Record<MaterialOrderState, { label: string; color: "neutral" | "su
     Placed: { label: "Afgivet", color: "success" },
     Cancelled: { label: "Annulleret", color: "error" }
 };
+
+function stateOf(order: MaterialOrder) {
+    return states[order.state];
+}
+
 const amountColumn = { class: { th: "text-right", td: "text-right tabular-nums" } };
 const columns: TableColumn<MaterialOrder>[] = [
     { id: "order", header: "Bestilling" },
