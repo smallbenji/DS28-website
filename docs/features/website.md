@@ -173,6 +173,25 @@ til DS-170). Mockups af siderne ligger uden for repositoryet i designprojektet
   kontakt. `SiteTimeline` samler flag, datoer og lejrdage, og nedtællingen
   skjules, når der ingen lejrdage er. Alt beregnes på serveren uden
   JavaScript.
+- Sæsontema: siden skifter selv udseende efter datoen i dansk tid, jul
+  1.-27. december og nytår 28. december-2. januar (`SiteSeason`). Layoutet
+  sætter `data-tema` på `<html>` og henter `sæson.css` og `sæson.js`, som ikke
+  hentes resten af året. Skiftet ved midnat kan være op til fem minutter
+  forsinket på grund af cachen.
+  - Pynten er SVG-partials i `Views/Shared/Season` med samme navne og
+    koordinater som husene i `Shared/Scene`. Flyttes et hus, skal pynten
+    følge med. Husene øverst på siderne, på forsiden og i "Videre ned ad
+    gaden" får pynt. Landskabet har en udgave til hvert tema
+    (`landskab-jul.svg` og `landskab-nytår.svg`), som skal rettes, når
+    `landskab-rolig.svg` ændres.
+  - Farver og pynt virker uden JavaScript. `sæson.js` tegner sne eller
+    fyrværkeri på et canvas og laver pauseknappen ved logoet. Et klik på
+    himlen sender en raket op i nytårstemaet. Ved reduceret bevægelse står alt
+    stille, og knappen vises ikke.
+  - Pauseknappens valg gemmes i `sessionStorage` (`ds28-stop`), først når den
+    besøgende trykker på den. Det skal stå i cookiepolitikken.
+  - `?tema=jul`, `?tema=nytår` og `?tema=ingen` viser et tema uden for
+    sæsonen. Valget følger ikke med til næste side.
 - Ændringer af tilmeldingsflag, lejrdage, deltagerpriser, aktiviteters
   godkendelse og katalogvisning rydder hjemmesidens cache, så de vises med
   det samme. Det gør ændringer af udvalg, stabslisten, stillinger og
@@ -403,6 +422,12 @@ til DS-170). Mockups af siderne ligger uden for repositoryet i designprojektet
   automatisk ind i programmet.
 - 2026-12-26, DS-210: Det første design (`_SiteLayout` og `site.css`) er fjernet.
   Afløser udseendet fra DS-163 og DS-175.
+- 2026-12-31, DS-211: Hjemmesiden får jule- og nytårstema efter den godkendte
+  mockup. Temaet vælges og pynten tegnes på serveren, så det virker uden
+  JavaScript. Mockuppens temavælger er ikke bygget, kun `?tema=`.
+- 2027-01-01, DS-211: Snefladen bag husene er lavere end i mockuppen på brede
+  skærme, og sneen på Kontakt os ligger foran natbilledet, så teksten kan
+  læses, og sneen kan ses.
 
 ## Plan
 
@@ -425,6 +450,7 @@ DS-168 til DS-170 er ikke bygget. Resten er bygget. Hvert punkt er ét kort og
 | DS-197 | Tilmeldingens datoer i HQ |
 | DS-198 til DS-209 | Siderne efter version 2, se beslutningerne |
 | DS-210 | Det gamle design fjernet |
+| DS-211 | Jule- og nytårstema, der skifter efter datoen |
 | DS-195 | Midlertidig `robots.txt`, der holder crawlere væk, indtil DS-168 |
 | DS-168 | `sitemap.xml`, endelig `robots.txt`, meta- og OG-tags, canonical-URL og WordPress-redirects |
 | DS-169 | Flytning af indhold fra WordPress og DNS-skift |
@@ -455,6 +481,10 @@ genbruger den eksisterende fillagring. HtmlSanitizer (NuGet) er tilføjet til
 ## Kodehenvisninger
 
 - `src/DS.Backend/Areas/Site/SiteScene.cs`
+- `src/DS.Backend/Areas/Site/SiteSeason.cs`
+- `src/DS.Backend/Areas/Site/Views/Shared/Season`
+- `src/DS.Backend/wwwroot/site/css/sæson.css`
+- `src/DS.Backend/wwwroot/site/js/sæson.js`
 - `src/DS.Backend/Areas/Site/Views/Shared/_StreetLayout.cshtml`
 - `src/DS.Backend/Areas/Site/Views/Shared/Scene`
 - `src/DS.Backend/Areas/Site/TagHelpers/SiteIconTagHelper.cs`

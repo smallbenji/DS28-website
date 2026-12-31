@@ -1,5 +1,6 @@
 @{
     var currentPath = Context.Request.Path.Value?.Trim('/').ToLowerInvariant() ?? "";
+    var season = SiteSeason.Current(Context.Request);
 }
 <section class="aftenby">
     <h2>Videre ned ad gaden</h2>
@@ -11,6 +12,10 @@
                     <svg viewBox="@house.ViewBox" aria-hidden="true">
                         <partial name="Scene/@house.Partial" />
                         <rect x="-20" y="1000" width="1960" height="26" fill="#A0703F" stroke="#5A3210" stroke-width="4" />
+                        @if (season != null)
+                        {
+                            <partial name="Season/@house.Partial" />
+                        }
                     </svg>
                     <div><span>@house.Title</span></div>
                 </a>

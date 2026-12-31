@@ -11,6 +11,7 @@
         timeline.StopFor(timeline.ActivitySignup)
     };
     stops.AddRange(timeline.CampStops());
+    var season = SiteSeason.Current(Context.Request);
     var headline = Model.LatestNews.FirstOrDefault();
 }
 @section Top {
@@ -19,6 +20,10 @@
         <div class="titel">
             <h1><span>Distriktssommerlejr</span> DS28</h1>
             <p>15.-21. juli 2028 på Tydal Spejdercenter</p>
+            @if (season != null)
+            {
+                <p class="hilsen">@(season == SiteSeason.Christmas ? "Glædelig jul" : "Godt nytår")</p>
+            }
             <section class="gørnu" aria-labelledby="gørnu">
                 <site-icon name="besked" size="52" />
                 <div>
@@ -33,13 +38,25 @@
         <nav class="gade" aria-label="Hovedgaden">
             <svg viewBox="0 545 1920 625" aria-hidden="true">
                 <partial name="Scene/_Gadebaggrund" />
+                @if (season != null)
+                {
+                    <partial name="Season/_Gadebaggrund" />
+                }
                 @foreach (var house in SiteHouses.Street)
                 {
                     <a href="/@house.Path" tabindex="-1">
                         <partial name="Scene/@house.Partial" />
+                        @if (season != null)
+                        {
+                            <partial name="Season/@house.Partial" />
+                        }
                     </a>
                 }
                 <partial name="Scene/_Gadeforgrund" />
+                @if (season != null)
+                {
+                    <partial name="Season/_Gadeforgrund" />
+                }
             </svg>
             <ul>
                 @foreach (var house in SiteHouses.Street)
@@ -52,7 +69,13 @@
             @foreach (var house in SiteHouses.Street)
             {
                 <a href="/@house.Path">
-                    <svg viewBox="@house.ViewBox" aria-hidden="true"><partial name="Scene/@house.Partial" /></svg>
+                    <svg viewBox="@house.ViewBox" aria-hidden="true">
+                        <partial name="Scene/@house.Partial" />
+                        @if (season != null)
+                        {
+                            <partial name="Season/@house.Partial" />
+                        }
+                    </svg>
                     <span>@house.Title</span>
                 </a>
             }

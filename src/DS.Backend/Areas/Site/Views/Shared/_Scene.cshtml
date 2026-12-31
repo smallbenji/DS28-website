@@ -1,5 +1,6 @@
 @model SiteScene
 @{
+    var season = SiteSeason.Current(Context.Request);
     var kindClass = Model.Kind switch
     {
         SiteSceneKind.Landscape => "landskab",
@@ -46,6 +47,10 @@
         {
             <svg class="hus@(Model.House.Wide ? " bred" : "")" viewBox="@Model.House.ViewBox" aria-hidden="true">
                 <partial name="Scene/@Model.House.Partial" />
+                @if (season != null)
+                {
+                    <partial name="Season/@Model.House.Partial" />
+                }
             </svg>
         }
     </div>
