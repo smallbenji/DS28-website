@@ -1,0 +1,73 @@
+.sæson-lærred { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.scene.aften .sæson-lærred { z-index: 1; }
+[data-tema=jul] .kun-nytår, [data-tema=nytår] .kun-jul { display: none; }
+[data-tema] { --vej: #E2EAF3; --solnedgang: #93A5C8; }
+[data-tema] .vej { position: relative; margin-top: -2px; }
+[data-tema] .stop::before { background: #fff; }
+
+[data-tema=jul] .by { background: linear-gradient(#22365A, #33507D 45%, #4F6F9C 72%, #C99A8E); }
+[data-tema=nytår] .by { background: linear-gradient(#10162B, #1B2544 50%, #33406B 78%, #5B4F78); }
+[data-tema] :is(.gade, .mesa) [fill="#E6C9AC"]:not(a *) { fill: #8FA3C4; }
+[data-tema] :is(.gade, .mesa) [fill="#D49A70"]:not(a *) { fill: #B5C4DC; }
+[data-tema] :is(.gade, .mesa) [fill="#C2865C"]:not(a *) { fill: #93A6C6; }
+[data-tema] :is(.gade, .mesa) [fill="#E5BE8E"] { fill: #D3DEEC; }
+[data-tema] .gade [fill="#D9AE78"] { fill: var(--vej); }
+[data-tema] .gade [d^="M1760,1132"] { fill: #fff; }
+[data-tema] .gade :is([d^="M1676,1052"], [d^="M1670,1072"]) { display: none; }
+[data-tema=nytår] :is(.gade, .mesa) [fill="#E6C9AC"]:not(a *) { fill: #4A5784; }
+[data-tema=nytår] :is(.gade, .mesa) [fill="#D49A70"]:not(a *) { fill: #6C7CA8; }
+[data-tema=nytår] :is(.gade, .mesa) [fill="#C2865C"]:not(a *) { fill: #546391; }
+[data-tema=nytår] :is(.gade, .mesa) [fill="#E5BE8E"] { fill: #B9C7DD; }
+[data-tema=jul] .gade :is([fill="#F8E4A6"], [fill="#F5D77A"]) { fill: #F3C9A0; }
+[data-tema=nytår] .gade :is([fill="#F8E4A6"], [fill="#F5D77A"]) { display: none; }
+[data-tema] :is(.himmel, .nat:not(.tid)) [fill="#6E3A22"] { fill: #A9B8D3; }
+[data-tema] :is(.himmel, .nat:not(.tid)) [fill="#4A2616"] { fill: #8496BA; }
+[data-tema] :is(.himmel, .nat:not(.tid)) path[fill="#311809"][d^="M0,"] { fill: #5C6D96; }
+[data-tema=nytår] :is(.himmel, .nat:not(.tid)) [fill="#F5CF3A"][r="120"], [data-tema=nytår] :is(.himmel, .nat:not(.tid)) [fill="url(#sk-glød)"] { display: none; }
+[data-tema=nytår] :is(.himmel, .nat:not(.tid)) stop[stop-color="#C9765A"] { stop-color: #4E4672; }
+[data-tema=nytår] :is(.himmel, .nat:not(.tid)) stop[stop-color="#F0A653"] { stop-color: #7A5C80; }
+
+[data-tema] :is(.himmel, .nat:not(.tid) > svg) > path[fill="#C9765A"] { fill: #7487B0; }
+[data-tema] :is(.himmel, .nat:not(.tid) > svg) > path[fill="#9C5232"] { fill: #8D9FC4; }
+[data-tema] :is(.himmel, .nat:not(.tid) > svg) > path[fill="#87452A"] { fill: #6F82AB; }
+[data-tema=nytår] :is(.himmel, .nat:not(.tid) > svg) > path[fill="#C9765A"] { fill: #4A5784; }
+[data-tema=nytår] :is(.himmel, .nat:not(.tid) > svg) > path[fill="#9C5232"] { fill: #6C7CA8; }
+[data-tema=nytår] :is(.himmel, .nat:not(.tid) > svg) > path[fill="#87452A"] { fill: #546391; }
+
+[data-tema] :is(.kvarter, .aftenby) svg { overflow: visible; }
+
+[data-tema] :is(.gade, .kvarter, .hus) [fill="#9CC9E6"] { fill: var(--gul); }
+[data-tema] .gade { --vindue: #FFF0A8; }
+[data-tema] .scene .hus { overflow: visible; }
+[data-tema=jul] .scene.landskab { background-image: url("../img/landskab-jul.svg"); background-color: #22365A; }
+[data-tema=nytår] .scene.landskab { background-image: url("../img/landskab-nytår.svg"); background-color: #10162B; }
+
+[data-tema] :is(.by, .scene) { color: var(--pergament); position: relative; }
+[data-tema] :is(.by, .scene) :is(.gørnu, .top summary, .top details ul, .gade li a, .kvarter span) { color: var(--brun); }
+[data-tema] :is(.by, .scene) .gørnu h2 { color: var(--rød); }
+[data-tema] :is(.by, .scene) .top nav a:hover { background: rgba(255,255,255,.15); }
+[data-tema] :is(.by, .scene) .top :is(.hq, nav .hq:hover) { background: var(--papir); color: var(--brun); }
+[data-tema] :is(.by, .scene) :focus-visible { outline-color: var(--gul); }
+[data-tema] :is(.by, .scene) .top { position: relative; z-index: 6; }
+[data-tema] :is(.scene .tekst, .gade ul, .kvarter span, .nat:not(.tid) .kontakt, .aftenby h2, .aftenby ul) { z-index: 2; }
+[data-tema] :is(.scene .tekst, .kvarter span, .aftenby, .aftenby h2, .aftenby ul) { position: relative; }
+[data-tema=nytår] :is(.by, .scene) { cursor: crosshair; }
+
+[data-tema] .hilsen { display: block; width: fit-content; margin: 14px auto 0; padding: 7px 20px 9px; font: 400 clamp(20px, 2.2vw, 28px)/1.2 var(--western); background: var(--rød); color: #fff; border: 3px solid var(--brun); border-radius: 6px; }
+[data-tema=nytår] .hilsen { background: var(--gul); color: var(--brun); }
+
+[data-tema] .fortov { position: relative; z-index: 1; }
+[data-tema] .fortov::before { content: ""; position: absolute; inset: -9px 0 auto; height: 17px; background: linear-gradient(#fff 0 0) 0 0 / 100% 9px no-repeat, radial-gradient(ellipse 50% 100% at 50% 0, #fff 96%, transparent) 0 8px / 38px 8px repeat-x; }
+[data-tema] .stop > :is(a, div) { box-shadow: 0 -7px 0 -1px #fff, 0 -7px 0 1px var(--brun); }
+
+.pære { animation: pære 3.6s ease-in-out infinite; }
+.pære.b { animation-delay: -1.2s; }
+.pære.c { animation-delay: -2.4s; }
+@keyframes pære { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.uden-bevægelse .pære { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pære { animation: none; } }
+
+[data-tema] .sæson-stop { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; background: rgba(16,22,43,.55); color: var(--pergament); border: 2px solid var(--pergament); border-radius: 6px; cursor: pointer; }
+[data-tema] .sæson-stop:hover { background: var(--papir); color: var(--brun); }
+@media (min-width: 900px) { [data-tema] .scene.by .mesa { height: 14%; } }
+@media print { .sæson-lærred, [data-tema] .sæson-stop { display: none; } }

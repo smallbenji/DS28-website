@@ -1,9 +1,10 @@
 @{
     var scene = ViewData[SiteScene.Key] as SiteScene;
     var stylesheet = ViewData["Stylesheet"] as string;
+    var season = SiteSeason.Current(Context.Request);
 }
 <!DOCTYPE html>
-<html lang="da">
+<html lang="da" data-tema="@season">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,6 +14,11 @@
     @if (stylesheet != null)
     {
         <link rel="stylesheet" href="~/site/css/@stylesheet" asp-append-version="true">
+    }
+    @if (season != null)
+    {
+        <link rel="stylesheet" href="~/site/css/sæson.css" asp-append-version="true">
+        <script type="module" src="~/site/js/sæson.js" asp-append-version="true"></script>
     }
     @if (ViewData["Script"] is true)
     {
